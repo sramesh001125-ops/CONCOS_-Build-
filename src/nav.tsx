@@ -10,6 +10,7 @@ import { Accounts } from './accounts.tsx';
 import { WagePayments, MyPayments } from './payments.tsx';
 import { Addas } from './addas.tsx';
 import { Measure } from './measure.tsx';
+import { Security } from './security.tsx';
 import { SupplierDesk, Suppliers, Portal, Access } from './portal.tsx';
 import { PostWork, Bookings, Messages, Assist } from './rozgar.tsx';
 import { FindWork, FindWorkers, MyProfile, Earnings, Mastri, Recruit } from './exchange.tsx';
@@ -49,6 +50,7 @@ const BASE: View[] = [
   v('addas', 'labour', '', 'Labour Addas', 'Gathering places, who is available there and work nearby.', ['owner', 'manager', 'supervisor', 'hirer', 'mastri', 'worker'], <Addas />),
   v('search', 'labour', '', 'Find workers', 'Search registered workers, shortlist and send a work offer.', hire, <FindWorkers />),
   v('bookings', 'labour', '', 'My bookings', 'Accept, start, complete and pay for work here.', [...hire, 'worker'], <Bookings />),
+  v('security', 'admin', '', 'Security', 'Change your PIN and save a recovery code.', [...anyone, 'supplier', 'client', 'consultant'], <Security />),
   v('messages', 'labour', '', 'Messages', 'Notifications and the SMS simulator.', [...new Set([...hire, 'worker', ...staff])], <Messages />),
   v('assist', 'labour', '', 'Help register', 'Register a worker who has no smartphone.', hire, <Assist />),
   v('procure', 'buy', '', 'Procurement', 'Vendor checks and bid comparison.', ['owner', 'manager', 'engineer', 'storekeeper', 'accountant'], <Procure />),

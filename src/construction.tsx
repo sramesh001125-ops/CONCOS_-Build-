@@ -118,7 +118,8 @@ export const Dpr = () => <ProjectPicker>{(pid) => <DprFor pid={pid} />}</Project
 export function Team() {
   const [list, reload] = useData<any[]>('/team'); const act = useAct();
   return <><Table head={['Name', 'Mobile', 'Role']} rows={(list ?? []).map((u) => [u.name, u.phone, u.role])} />
-    <Add title="Add team member"><Form fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'pin', label: 'PIN (6 digits or more)', type: 'password' }, { k: 'role', label: 'Role', options: ['supervisor', 'manager', 'engineer', 'storekeeper', 'accountant', 'auditor'] }]} onSubmit={(v) => act(async () => { await api('/team', v); reload(); })} /></Add></>;
+    <Add title="Add team member"><Form fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'pin', label: 'PIN (6 digits or more)', type: 'password' }, { k: 'role', label: 'Role', options: ['supervisor', 'manager', 'engineer', 'storekeeper', 'accountant', 'auditor'] }]} onSubmit={(v) => act(async () => { await api('/team', v); reload(); })} /></Add>
+    <Add title="Set a new PIN for someone"><Form button="Set new PIN" fields={[{ k: 'id', label: 'Person', options: (list ?? []).filter((u) => u.role !== 'owner').map((u) => [u.id, u.name]) }, { k: 'pin', label: 'New PIN (6 digits or more)', type: 'password' }]} onSubmit={(v) => act(async () => { await api('/team/reset-pin', v); }, 'PIN changed')} /></Add></>;
 }
 export function Audit() {
   const [list] = useData<any[]>('/audit');

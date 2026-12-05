@@ -27,6 +27,16 @@ export function createApp(db: Db, file: string | null = null) {
   app.use('/api/backup/restore', express.json({ limit: '8mb' }));
   app.use('/api/procure', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '1mb' }));
+  // Slows scripted sign-up and PIN guessing from one address. Counts are per server process.
+  const hits = new Map<string, { n: number; until: number }>();
+  app.use('/api/auth', (req, res, next) => {
+    const now = Date.now(), key = req.ip ?? '', h = hits.get(key);
+    const n = h && h.until > now ? h.n + 1 : 1;
+    hits.set(key, { n, until: n === 1 ? now + 10 * 60e3 : h!.until });
+    if (hits.size > 5000) hits.clear();
+    if (n > Number(process.env.AUTH_LIMIT || 200)) return void res.status(429).json({ error: 'Too many requests. Try again in a few minutes.' });
+    next();
+  });
   // With PostgreSQL, a reply leaves only after the change it reports has been committed.
   if (db.remote) app.use(['/api', '/mcp'], (_req, res, next) => {
     db.healthy().then(() => {

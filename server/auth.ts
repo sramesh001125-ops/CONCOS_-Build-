@@ -1,11 +1,11 @@
 import crypto from 'node:crypto';
 import type { Router } from 'express';
 import type { Db } from './db.ts';
-import { HttpError, bad, str, phone, pinOf, hashPin, checkPin, audit, num, date } from './core.ts';
+import { HttpError, userOf, bad, str, phone, pinOf, hashPin, checkPin, audit, num, date } from './core.ts';
 import { list, LEVELS, TRAVEL, WORK_TYPES } from '../shared/exchange.ts';
 import { SKILLS } from '../shared/catalog.ts';
 
-export function publicUser(u: any) { const { pin, ...rest } = u; return rest; }
+export function publicUser(u: any) { const { pin, recovery, ...rest } = u; return rest; }
 
 function session(db: Db, userId: string) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -83,5 +83,53 @@ export function authRoutes(db: Db, router: Router) {
     }
     tries.delete(p);
     return session(db, u.id);
+  });
+
+  // There is no SMS provider, so recovery uses a code the person saves in advance. It works once.
+  const digest = (code: string) => crypto.createHash('sha256').update(code.replace(/[^0-9A-F]/gi, '').toUpperCase()).digest('hex');
+  const signOut = (userId: string) => db.list('session').filter((s) => s.userId === userId).forEach((s) => db.del('session', s.id));
+  const signed = (path: string, fn: (u: any, b: any) => unknown) => router.post(path, (req, res, next) => {
+    try {
+      const u = userOf(db, req) as any, b = req.body ?? {};
+      const t = tries.get(u.phone);
+      if (t && t.n >= 5 && t.until > Date.now()) throw new HttpError(429, 'Too many attempts. Try again in 15 minutes.');
+      if (!checkPin(pinOf(b.current), u.pin)) { tries.set(u.phone, { n: (t && t.until > Date.now() ? t.n : 0) + 1, until: Date.now() + 15 * 60e3 }); bad('The current PIN is wrong', 403); }
+      res.json(fn(u, b)); db.flush();
+    } catch (e) { next(e); }
+  });
+  signed('/auth/recovery-code', (u) => {
+    const code = crypto.randomBytes(8).toString('hex').toUpperCase().match(/.{4}/g)!.join('-');
+    db.put('user', { ...u, recovery: digest(code) });
+    audit(db, u, 'recovery-code.created', u.id);
+    return { code };
+  });
+  signed('/auth/pin', (u, b) => {
+    db.put('user', { ...u, pin: hashPin(pinOf(b.pin)) });
+    signOut(u.id); audit(db, u, 'pin.changed', u.id);
+    return session(db, u.id);
+  });
+  open('/auth/recover', (b) => {
+    const p = phone(b.phone), key = `r${p}`, t = tries.get(key);
+    if (t && t.n >= 5 && t.until > Date.now()) throw new HttpError(429, 'Too many attempts. Try again in 15 minutes.');
+    const u = findByPhone(db, p), pin = pinOf(b.pin);
+    if (!u?.recovery || u.recovery !== digest(String(b.code ?? ''))) {
+      tries.set(key, { n: (t && t.until > Date.now() ? t.n : 0) + 1, until: Date.now() + 15 * 60e3 });
+      throw new HttpError(401, 'Mobile or recovery code is wrong');
+    }
+    tries.delete(key); tries.delete(p);
+    db.put('user', { ...u, pin: hashPin(pin), recovery: null });
+    signOut(u.id); audit(db, u as any, 'pin.recovered', u.id);
+    return session(db, u.id);
+  });
+  // An owner can set a new PIN for someone in their own company who has forgotten it.
+  router.post('/team/reset-pin', (req, res, next) => {
+    try {
+      const me = userOf(db, req), u = db.get('user', String(req.body?.id));
+      if (me.role !== 'owner') bad('Only the owner can do this', 403);
+      if (!u || u.org !== me.org || u.id === me.id) bad('Not found', 404);
+      db.put('user', { ...u!, pin: hashPin(pinOf(req.body.pin)), recovery: null });
+      signOut(u!.id); tries.delete(u!.phone); audit(db, me, 'pin.reset', u!.id);
+      res.json({ ok: true }); db.flush();
+    } catch (e) { next(e); }
   });
 }
