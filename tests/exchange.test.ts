@@ -172,10 +172,17 @@ test('8, 9: whole team, quotation, bulk invitations, overlaps and vacancy limits
   const crew = await requirement(south, { title: 'Quoted crew', date: day(70), positions: 2 });
   await ok('/rozgar/quote', { jobId: crew.id, memberIds: [people['Devi Helper'].id, people['Eshwar Mason'].id], rate: 880, notes: 'Two workers' }, mastri.token);
   check(8, 'A mastri cannot quote for someone outside the team', 403, (await call('/rozgar/quote', { jobId: crew.id, memberIds: [people['Asha Mason'].id], rate: 880 }, mastri.token)).status);
+  // Devi allows Mason work from Rs 800 without being asked again; Eshwar keeps the default and confirms for himself.
+  await ok('/rozgar/team/respond', { mastriId: mastri.id, accept: true, delegate: true, limits: { skills: ['Mason'], minRate: 800 } }, people['Devi Helper'].token);
   const [quote] = await ok('/rozgar/quotes', undefined, south);
   await ok('/rozgar/quote/decide', { quoteId: quote.id, action: 'accept' }, south);
   const crewBookings = (await bookingsOf('South Constructions')).filter((b: any) => b.jobId === crew.id);
-  check(8, 'An accepted quotation books the delegated members at the quoted rate', [2, 880, 880], [crewBookings.filter((b: any) => b.state === 'confirmed').length, ...crewBookings.map((b: any) => b.job.rate)]);
+  const byName = (n: string) => crewBookings.find((b: any) => b.worker.name === n);
+  check(8, 'An accepted quotation confirms only the member who delegated; the other must confirm', ['confirmed', 'requested', 880, 880], [byName('Devi Helper').state, byName('Eshwar Mason').state, ...crewBookings.map((b: any) => b.job.rate)]);
+  check(8, 'The member without delegation confirms his own place', 'confirmed', (await ok('/rozgar/respond', { bookingId: byName('Eshwar Mason').id, accept: true }, people['Eshwar Mason'].token)).state);
+  await ok('/rozgar/team/respond', { mastriId: mastri.id, accept: true, delegate: true, limits: { skills: ['Mason'], minRate: 2000 } }, people['Devi Helper'].token);
+  const cheap = await requirement(south, { title: 'Below her limit', date: day(80), positions: 1 });
+  check(8, 'A mastri cannot apply below the wage a worker set', 403, (await call('/rozgar/apply', { jobId: cheap.id, workerId: people['Devi Helper'].id }, mastri.token)).status);
 });
 
 test('10: booking links to the project, attendance, wages, earnings and payment records', async () => {
@@ -232,4 +239,21 @@ test('13, 14: records survive a restart, and can be backed up and restored', asy
   server.closeAllConnections(); await new Promise((r) => server.close(r)); unlinkSync(file);
   const back = recover(file); await listen();
   check(14, 'A lost database file is recovered from the newest server copy', [true, true, was], [!!name && back === name, existsSync(file), await count()]);
+});
+
+test('v4: adda records, daily availability with expiry, and what a mastri may see', async () => {
+  const north = people['North Builders'].token, asha = people['Asha Mason'];
+  const added = await ok('/addas', { name: 'Test Circle Adda', state: 'Telangana', district: 'Medchal', city: 'Hyderabad', locality: 'Miyapur' }, north);
+  const adda = added.addas.find((a: any) => a.name === 'Test Circle Adda');
+  check(13, 'A newly listed adda is user-reported, never verified', 'user-reported', adda.status);
+  check(13, 'A company that is not the platform administrator cannot verify it', 403, (await call('/addas/verify', { id: adda.id }, north)).status);
+  check(14, 'Before declaring, the worker is not in "available tomorrow"', false, (await ok(`/rozgar/workers?on=${day(1)}`, undefined, north)).some((w: any) => w.name === 'Asha Mason'));
+  const mine = await ok('/rozgar/day', { status: 'tomorrow', addaId: adda.id }, asha.token);
+  check(14, 'Declaring tomorrow records the date and an expiry', [day(1), true], [mine.day.from, mine.day.expiresAt > new Date().toISOString()]);
+  check(14, 'The employer finds her for tomorrow at that adda', ['Asha Mason'], names(await ok(`/rozgar/workers?on=${day(1)}&adda=${adda.id}`, undefined, north)));
+  const stored = db.get('user', asha.id)!;
+  db.put('user', { ...stored, profile: { ...stored.profile, day: { ...stored.profile.day, expiresAt: new Date(Date.now() - 1000).toISOString() } } });
+  check(14, 'An expired statement no longer counts', [], names(await ok(`/rozgar/workers?on=${day(1)}&adda=${adda.id}`, undefined, north)));
+  const team = await ok('/rozgar/earnings', undefined, people['Mahesh Mastri'].token);
+  check(15, 'Without separate consent the mastri sees no member earnings', ['Mahesh Mastri'], team.map((x: any) => x.name));
 });

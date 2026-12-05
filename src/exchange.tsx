@@ -1,11 +1,13 @@
 // Employment and Workforce Exchange screens: job search, workforce search, profile, mastri, recruitment and earnings.
 import { useState } from 'react';
 import { Mic } from 'lucide-react';
-import { api, useData, useAct, useApp, listen, Form, Table, today } from './ui.tsx';
+import { api, useData, useAct, useApp, listen, Form, Table, Add, today } from './ui.tsx';
 import { SKILLS } from '../shared/catalog.ts';
+import { DayBox, useAddas, addaOptions } from './addas.tsx';
 import { filterJobs, filterWorkers, freeBetween, PLACE_NAMES, WORK_TYPES, EMPLOYERS, LEVELS, TRAVEL, type JobFilter, type WorkerFilter } from '../shared/exchange.ts';
 
 const go = (path: string) => { location.hash = '/' + path; };
+const plus = (n: number) => new Date(Date.parse(today()) + n * 864e5).toISOString().slice(0, 10);
 const OPEN = ['applied', 'requested', 'waitlisted', 'confirmed', 'started'];
 
 function Search({ value, onChange, hint }: { value: string; onChange: (s: string) => void; hint: string }) {
@@ -43,7 +45,7 @@ const useSaved = () => {
 
 export function FindWork() {
   const { t, user } = useApp(); const act = useAct(); const saved = useSaved();
-  const [jobs] = useData<any[]>('/rozgar/jobs'); const [rec] = useData<any[]>('/rozgar/recommended'); const [bookings, reload] = useData<any[]>('/rozgar/bookings');
+  const [addas] = useAddas(); const [jobs] = useData<any[]>('/rozgar/jobs'); const [rec] = useData<any[]>('/rozgar/recommended'); const [bookings, reload] = useData<any[]>('/rozgar/bookings');
   const [team] = useData<any[]>(user.role === 'mastri' ? '/rozgar/team' : null);
   const [tab, setTab] = useState('All jobs'); const [f, setF] = useState<JobFilter>({}); const [who, setWho] = useState(''); const [name, setName] = useState('');
   const set = (k: keyof JobFilter) => (v: any) => setF((s) => ({ ...s, [k]: v }));
@@ -63,16 +65,23 @@ export function FindWork() {
   return <>
     <Places />
     {user.profile && <div className="row"><button className="alt" onClick={() => act(() => api('/rozgar/availability', { available: true }), 'You are shown as available')}>{t('I am available')}</button><button className="alt" onClick={() => act(() => api('/rozgar/availability', { available: false }), 'You are hidden from search')}>{t('Not available')}</button><button className="alt" onClick={() => go('myprofile')}>{t('My work profile')}</button></div>}
+    {user.profile && <DayBox />}
     {user.role === 'mastri' && <label>{t('Apply for')}<select value={who} onChange={(e) => setWho(e.target.value)}><option value="">{t('Myself')}</option>{team?.filter((w) => w.membership === 'active' && w.delegate).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>}
     <Tabs tabs={['All jobs', 'Recommended', 'Saved', 'Applications', 'Invitations', 'Upcoming']} tab={tab} set={setTab} />
     {tab === 'Applications' && <>{!history.length && <p>{t('No applications yet.')}</p>}{history.map(line)}</>}
     {tab === 'Invitations' && <>{!invites.length && <p>{t('No invitations waiting.')}</p>}{invites.map(line)}</>}
     {tab === 'Upcoming' && <>{!upcoming.length && <p>{t('No upcoming bookings.')}</p>}{upcoming.map(line)}<p><a href="#/bookings">{t('Open My bookings')}</a></p></>}
     {['All jobs', 'Saved'].includes(tab) && <>
+      <div className="chips">{([['Any day', ''], ['Work today', today()], ['Work tomorrow', plus(1)]] as const).map(([label, on]) => <button key={label} aria-pressed={(f.on ?? '') === on} className={(f.on ?? '') === on ? 'small' : 'alt small'} onClick={() => set('on')(on)}>{t(label)}</button>)}</div>
       <Search value={f.q ?? ''} onChange={set('q')} hint="Search jobs, skills, areas or companies" />
       <details className="card"><summary>{t('Filters')}</summary>
         <div className="filters">
           <Box label="Location" value={f.area} onChange={set('area')} list="places" />
+          <Box label="State" value={f.state} onChange={set('state')} />
+          <Box label="District" value={f.district} onChange={set('district')} />
+          <Box label="City" value={f.city} onChange={set('city')} />
+          <Pick label="Labour Adda" value={f.adda ?? ''} options={addaOptions(addas?.addas).slice(1)} onChange={set('adda')} />
+          <Box label="Work on this date" type="date" value={f.on} onChange={set('on')} />
           <Box label="Within km" type="number" value={f.km} onChange={set('km')} />
           <Pick label="Skill" value={f.skill ?? ''} options={SKILLS as unknown as string[]} onChange={set('skill')} />
           <Box label="Minimum wage (Rs/day)" type="number" value={f.min} onChange={set('min')} />
@@ -115,7 +124,7 @@ function OfferForm({ button, defaults, skills, onSubmit }: { button: string; def
 
 export function FindWorkers() {
   const { t, user } = useApp(); const act = useAct(); const saved = useSaved();
-  const [workers] = useData<any[]>('/rozgar/workers'); const [jobs] = useData<any[]>('/rozgar/jobs');
+  const [addas] = useAddas(); const [workers] = useData<any[]>('/rozgar/workers'); const [jobs] = useData<any[]>('/rozgar/jobs');
   const [tab, setTab] = useState('Individuals'); const [f, setF] = useState<WorkerFilter>({}); const [only, setOnly] = useState(false);
   const [invite, setInvite] = useState(''); const [picked, setPicked] = useState<string[]>([]); const [jobId, setJobId] = useState(''); const [compare, setCompare] = useState(false);
   const set = (k: keyof WorkerFilter) => (v: any) => setF((s) => ({ ...s, [k]: v }));
@@ -129,9 +138,16 @@ export function FindWorkers() {
     <p className="hint">{t('Registered workers who are available now. No job posting is needed to browse.')} {t('This is the platform-wide exchange, not your own Workers register.')}</p>
     <Search value={f.q ?? ''} onChange={set('q')} hint="Search by name, skill or area" />
     <Tabs tabs={['Individuals', 'Mastris', 'Teams']} tab={tab} set={setTab} />
+    <div className="chips">{([['Anyone listed', ''], ['Available today', today()], ['Available tomorrow', plus(1)]] as const).map(([label, on]) => <button key={label} aria-pressed={(f.on ?? '') === on} className={(f.on ?? '') === on ? 'small' : 'alt small'} onClick={() => set('on')(on)}>{t(label)}</button>)}</div>
+    {!!f.on && <p className="hint">{t('Shows only people who declared availability for that date and whose declaration has not expired.')}</p>}
     <details className="card"><summary>{t('Filters')}</summary>
       <b>{t('Skills (all selected must match)')}</b><Chips options={SKILLS as unknown as string[]} on={f.skills ?? []} set={set('skills')} />
       <div className="filters">
+        <Box label="State" value={f.state} onChange={set('state')} />
+        <Box label="District" value={f.district} onChange={set('district')} />
+        <Box label="City" value={f.city} onChange={set('city')} />
+        <Pick label="Labour Adda" value={f.adda ?? ''} options={addaOptions(addas?.addas).slice(1)} onChange={set('adda')} />
+        <Box label="Available on" type="date" value={f.on} onChange={set('on')} />
         <Box label="Location" value={f.area} onChange={set('area')} list="places" />
         <Box label="Within km" type="number" value={f.km} onChange={set('km')} />
         <Box label="Years of experience, at least" type="number" value={f.years} onChange={set('years')} />
@@ -143,13 +159,14 @@ export function FindWorkers() {
       </div>
       <Tick label="Has work completed on BuildCOSE" on={!!f.verified} onChange={set('verified')} />
       <Tick label="Shortlisted only" on={only} onChange={setOnly} />
+      <Tick label="Willing to relocate" on={!!f.relocate} onChange={set('relocate')} />
       <button className="alt small" onClick={() => { setF({}); setOnly(false); }}>{t('Clear filters')}</button>
     </details>
     <p><small>{shown.length} {t('found')}</small></p>
     {!shown.length && <p>{t('No matching worker yet.')}</p>}
     {shown.map((w) => <div className="card offer" key={w.id}><h3>{w.name} <span className="tag">{t(w.status)}</span></h3>
       <p>{w.skills.map(t).join(', ')} · {t(w.level ?? 'Skilled')} · {w.experience ?? 0} years experience{w.team > 0 && ` · team of ${w.team + 1}`}<br />
-        <small>{w.workerNo} · {w.area}{w.km !== null && ` · about ${w.km} km`} · {w.passport.days} days of work recorded here{w.passport.rating ? ` · rating ${w.passport.rating}` : ''}{w.certificates?.length ? ` · States: ${w.certificates.join(', ')}` : ''}<br />{t(w.travel ?? 'Local only')} · {w.languages}{w.needsAccommodation ? ' · needs accommodation' : ''}{w.needsTransport ? ' · needs transport' : ''}</small></p>
+        <small>{w.workerNo} · {w.area}{w.km !== null && ` · about ${w.km} km`} · {w.passport.days} days of work recorded here{w.passport.rating ? ` · rating ${w.passport.rating}` : ''}{w.certificates?.length ? ` · States: ${w.certificates.join(', ')}` : ''}{w.day ? ` · declared ${w.day.from} to ${w.day.until}, updated ${new Date(w.day.updatedAt).toLocaleDateString('en-IN')}` : ''}<br />{t(w.travel ?? 'Local only')} · {w.languages}{w.needsAccommodation ? ' · needs accommodation' : ''}{w.needsTransport ? ' · needs transport' : ''}</small></p>
       <div className="pair"><span>{f.from ? <span className="ok">{freeBetween(w, f.from, f.to || f.from) ? t('Free on these dates') : ''}</span> : null}</span><b>₹{w.rate}/day</b></div>
       <div className="row"><button onClick={() => setInvite(invite === w.id ? '' : w.id)}>{t(tab === 'Teams' ? 'Hire whole team' : 'Invite to work')}</button>
         <button className="alt" aria-pressed={saved.has('worker', w.id)} onClick={() => saved.toggle('worker', w.id)}>{t(saved.has('worker', w.id) ? 'Remove from shortlist' : 'Shortlist')}</button>
@@ -180,13 +197,21 @@ export function MyProfile() {
   return <><Places />{user.role === 'worker' && <Memberships teams={teams ?? []} reload={reTeams} />}<ProfileForm key={p.workerNo + p.blocked.length} p={p} reload={reload} /></>;
 }
 function Memberships({ teams, reload }: { teams: any[]; reload: () => void }) {
-  const { t } = useApp(); const act = useAct(); const [delegate, setDelegate] = useState(false);
-  const answer = (mastriId: string, accept: boolean, d = delegate) => act(async () => { await api('/rozgar/team/respond', { mastriId, accept, delegate: d }); reload(); });
+  const { t } = useApp(); const act = useAct();
+  const answer = (mastriId: string, body: object) => act(async () => { await api('/rozgar/team/respond', { mastriId, ...body }); reload(); });
   if (!teams.length) return null;
-  return <><h3>{t('My teams')}</h3>{teams.map((m) => <div className="card" key={m.mastriId}><b>{m.name}</b> <span className="tag">{m.membership}</span>
-    {m.membership === 'invited' && <><Tick label="Let this mastri accept work for me and see my attendance and pay" on={delegate} onChange={setDelegate} /><div className="row"><button onClick={() => answer(m.mastriId, true)}>{t('Join team')}</button><button className="alt" onClick={() => answer(m.mastriId, false)}>{t('Decline')}</button></div></>}
-    {m.membership === 'active' && <><p>{t(m.delegate ? 'This mastri may accept work for you and see your attendance and pay.' : 'Only you accept work for yourself.')}</p><div className="row"><button className="alt" onClick={() => answer(m.mastriId, true, !m.delegate)}>{t(m.delegate ? 'Stop booking permission' : 'Allow booking for me')}</button><button className="alt" onClick={() => answer(m.mastriId, false)}>{t('Leave team')}</button></div></>}
-  </div>)}</>;
+  return <><h3>{t('My teams')}</h3><p className="hint">{t('Joining a team does not let anyone book you. Each permission below is separate and you can withdraw it at any time.')}</p>
+    {teams.map((m) => <div className="card" key={m.mastriId}><b>{m.name}</b> <span className="tag">{m.membership}</span>
+      {m.membership === 'invited' && <div className="row"><button onClick={() => answer(m.mastriId, { accept: true })}>{t('Join team')}</button><button className="alt" onClick={() => answer(m.mastriId, { accept: false })}>{t('Decline')}</button></div>}
+      {m.membership === 'active' && <>
+        <p>{t(m.delegate ? 'This mastri may accept work for you inside these limits.' : 'The mastri may propose work. Only you can confirm it.')}
+          {m.delegate && m.authority && <><br /><small>{m.authority.skills.join(', ')} · from ₹{m.authority.minRate} a day · {m.authority.areas.join(', ') || 'any place'} · up to {m.authority.maxDays} days · {m.authority.from} to {m.authority.until}</small></>}</p>
+        <Tick label="Mastri may see my attendance for this team's work" on={m.seeAttendance} onChange={(v) => answer(m.mastriId, { accept: true, delegate: m.delegate, limits: m.authority, seeAttendance: v })} />
+        <Tick label="Mastri may see my wages for this team's work" on={m.seeWage} onChange={(v) => answer(m.mastriId, { accept: true, delegate: m.delegate, limits: m.authority, seeWage: v })} />
+        <Add title={m.delegate ? 'Change booking limits' : 'Allow booking within limits'}><Form button="Give this permission" fields={[{ k: 'skills', label: 'Kinds of work (comma separated, empty means my skills)', optional: true, value: m.authority?.skills.join(', ') }, { k: 'minRate', label: 'Lowest daily wage (Rs)', type: 'number', optional: true, value: m.authority?.minRate }, { k: 'areas', label: 'Places (comma separated, empty means any)', optional: true, value: m.authority?.areas.join(', ') }, { k: 'maxDays', label: 'Longest assignment (days)', type: 'number', value: m.authority?.maxDays ?? 30 }, { k: 'from', label: 'Effective from', type: 'date', value: today() }, { k: 'until', label: 'Expires on', type: 'date', value: plus(90) }]}
+          onSubmit={(v) => answer(m.mastriId, { accept: true, delegate: true, limits: v })} /></Add>
+        <div className="row">{m.delegate && <button className="alt" onClick={() => answer(m.mastriId, { accept: true, delegate: false })}>{t('Stop booking permission')}</button>}<button className="alt" onClick={() => answer(m.mastriId, { accept: false })}>{t('Leave team')}</button></div></>}
+    </div>)}</>;
 }
 function ProfileForm({ p, reload }: { p: any; reload: () => void }) {
   const { t } = useApp(); const act = useAct();
@@ -202,6 +227,10 @@ function ProfileForm({ p, reload }: { p: any; reload: () => void }) {
       <Box label="Years of experience" type="number" value={v.experience} onChange={set('experience')} />
       <Box label="Qualifications and certifications (comma separated)" value={v.certificates} onChange={set('certificates')} />
       <Box label="Work area" value={v.area} onChange={set('area')} list="places" />
+      <Box label="State" value={v.state} onChange={set('state')} />
+      <Box label="District" value={v.district} onChange={set('district')} />
+      <Box label="City" value={v.city} onChange={set('city')} />
+      <Box label="Postal code (not shown to employers)" value={v.pincode} onChange={set('pincode')} />
       <Box label="Preferred locations (comma separated)" value={v.locations} onChange={set('locations')} />
       <Box label="Search radius (km)" type="number" value={v.radius} onChange={set('radius')} />
       <Box label="Daily rate (Rs)" type="number" value={v.rate} onChange={set('rate')} />
@@ -230,7 +259,7 @@ export function Earnings() {
   const [rows] = useData<any[]>('/rozgar/earnings'); const { t } = useApp();
   if (!rows) return <p data-loading>Loading…</p>;
   return <>{rows.map((w) => <div key={w.workerId}><h3>{w.name}</h3>
-    <div className="kpis"><div className="card"><small className="hint">{t('Recorded as paid')}</small><br /><strong>₹{w.paid.toLocaleString('en-IN')}</strong></div><div className="card"><small className="hint">{t('Outstanding (estimate)')}</small><br /><strong>₹{w.outstanding.toLocaleString('en-IN')}</strong></div></div>
+    <div className="kpis"><div className="card"><small className="hint">{t('Recorded as paid')}</small><br /><strong>{w.paid === null ? t('Not shared') : `₹${w.paid.toLocaleString('en-IN')}`}</strong></div><div className="card"><small className="hint">{t('Outstanding (estimate)')}</small><br /><strong>{w.outstanding === null ? t('Not shared') : `₹${w.outstanding.toLocaleString('en-IN')}`}</strong></div></div>
     <b>{t('Attendance and wages')}</b><Table head={['Date', 'Employer', 'Status', 'Wage', 'Approved']} rows={w.attendance.map((a: any) => [a.date, a.employer, a.status, a.wage, a.approved ? 'yes' : 'not yet'])} />
     <b>{t('Work history')}</b><Table head={['Work', 'Employer', 'Start', 'Days']} rows={w.history.map((h: any) => [h.title, h.employer, h.date, h.days])} /></div>)}
     <p className="hint">{t('Payments are what the employer recorded by hand. BuildCOSE does not move or confirm money.')}</p></>;
@@ -240,7 +269,7 @@ export function Mastri() {
   const { t, user } = useApp(); const act = useAct();
   const [team] = useData<any[]>('/rozgar/team'); const [jobs] = useData<any[]>('/rozgar/jobs'); const [quotes, reload] = useData<any[]>('/rozgar/quotes');
   const [members, setMembers] = useState<string[]>([]); const [jobId, setJobId] = useState(''); const [rate, setRate] = useState(''); const [notes, setNotes] = useState('');
-  const bookable = [{ id: user.id, name: `${user.name} (me)` }, ...(team ?? []).filter((w) => w.membership === 'active' && w.delegate)];
+  const bookable = [{ id: user.id, name: `${user.name} (me)` }, ...(team ?? []).filter((w) => w.membership === 'active').map((w) => ({ id: w.id, name: w.delegate ? w.name : `${w.name} (will confirm)` }))];
   const others = (jobs ?? []).filter((j) => !j.mine);
   const send = (body: object, path = '/rozgar/quote') => act(async () => { await api(path, body); reload(); setMembers([]); });
   return <>
@@ -284,7 +313,7 @@ export function Recruit() {
     <h3>{t('AI workforce planning')}</h3>
     <div className="card">{projects && <Pick label="Project" value={pid} options={projects.map((p) => [p.id, p.name] as [string, string])} onChange={setPid} any="Choose" />}
       <p className="hint">{t('Labour demand, matching, booking follow-up, fair work, cash and audit agents read your records and propose. Nothing is booked without your approval.')}</p>
-      <button disabled={!!projects && !pid} onClick={() => act(async () => setPlan(await api('/agent/run', { goal: 'Workforce planning and recruitment', projectId: pid || undefined, agents: [23, 9, 24, 25, 20, 22] })), 'Plan ready')}>{t('Plan my workforce')}</button>
+      <button disabled={!!projects && !pid} onClick={() => act(async () => setPlan(await api('/agent/run', { goal: 'Workforce planning and recruitment', projectId: pid || undefined, agents: [4, 2, 23, 9, 24, 25, 20, 22] })), 'Plan ready')}>{t('Plan my workforce')}</button>
       {plan?.steps?.flatMap((s: any) => s.findings ?? []).map((x: any, i: number) => <p key={i}><span className={`tag ${x.severity === 'ok' ? 'good' : 'watch'}`}>{x.severity}</span> {x.finding}</p>)}
       {plan && <p><a href="#/approvals">{t('Review proposed actions')}</a></p>}</div>
   </>;

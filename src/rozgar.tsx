@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { api, useData, useAct, useApp, Form, Table, today, type Field } from './ui.tsx';
 import { SKILLS } from '../shared/catalog.ts';
 import { PayBox } from './payments.tsx';
+import { useAddas, addaOptions } from './addas.tsx';
 import { WORK_TYPES, WAGE_UNITS, EMPLOYERS, PLACE_NAMES } from '../shared/exchange.ts';
 
-export const profileFields: Field[] = [{ k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'experience', label: 'Years of experience', type: 'number', optional: true }, { k: 'adult', label: 'I am 18 or older', type: 'check' }, { k: 'consent', label: 'I agree that hirers may see my work profile', type: 'check' }];
+export const profileFields: Field[] = [{ k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'state', label: 'State', optional: true }, { k: 'district', label: 'District', optional: true }, { k: 'city', label: 'City', optional: true }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'experience', label: 'Years of experience', type: 'number', optional: true }, { k: 'adult', label: 'I am 18 or older', type: 'check' }, { k: 'consent', label: 'I agree that hirers may see my work profile', type: 'check' }];
 export const withSkills = (v: any) => ({ ...v, skills: v.skill ? [v.skill] : [] });
 
 export function PostWork() {
+  const [addas] = useAddas();
   const { user } = useApp(); const act = useAct(); const [jobs, reload] = useData<any[]>('/rozgar/jobs'); const [projects] = useData<any[]>(user.org ? '/projects' : null);
   const [match, setMatch] = useState<any>(null);
   return <>
@@ -15,6 +17,8 @@ export function PostWork() {
     <Form button="Post work" fields={[{ k: 'title', label: 'Work needed' }, { k: 'details', label: 'Terms and conditions of work', type: 'area', optional: true }, { k: 'type', label: 'Employment type', options: WORK_TYPES }, { k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' },
       { k: 'wage', label: 'Wage offered (Rs)', type: 'number' }, { k: 'wageUnit', label: 'Wage is per', options: WAGE_UNITS }, { k: 'hours', label: 'Working hours', value: '8 hours a day' }, { k: 'date', label: 'Start date', type: 'date', value: today() }, { k: 'days', label: 'Days', type: 'number', value: 1 }, { k: 'positions', label: 'Workers needed', type: 'number', value: 1 },
       { k: 'category', label: 'Employer category', options: user.role === 'hirer' ? ['Individual'] : EMPLOYERS }, { k: 'department', label: 'Site or department', optional: true }, { k: 'certificates', label: 'Required certifications (comma separated)', optional: true }, { k: 'accommodation', label: 'Accommodation provided', type: 'check' }, { k: 'transport', label: 'Transport provided', type: 'check' },
+      { k: 'state', label: 'State', optional: true }, { k: 'district', label: 'District', optional: true }, { k: 'city', label: 'City', optional: true }, { k: 'pincode', label: 'Postal code', optional: true }, { k: 'addaId', label: 'Nearest Labour Adda', options: addaOptions(addas?.addas), optional: true },
+      { k: 'payFrequency', label: 'Wage payment frequency', options: ['Daily', 'Weekly', 'Fortnightly', 'Monthly', 'On completion'] }, { k: 'food', label: 'Food arrangement', optional: true }, { k: 'travelPaid', label: 'Travel reimbursement', optional: true }, { k: 'returnTravel', label: 'Return travel arrangement', optional: true }, { k: 'grievance', label: 'Grievance contact', optional: true },
       ...(projects?.length ? [{ k: 'projectId', label: 'Link to project', options: [['', 'None'], ...projects.map((p) => [p.id, p.name])] } as Field] : [])]}
       onSubmit={(v) => act(async () => { await api('/rozgar/jobs', v); reload(); }, 'Posted')} />
     {jobs?.filter((j) => j.mine).map((j) => <div className="card" key={j.id}><h3>{j.title}</h3><p>{j.date} · Rs {j.rate} · {j.filled}/{j.positions} filled</p>
@@ -37,7 +41,7 @@ export function Bookings() {
       const pending = ['applied', 'requested', 'waitlisted'].includes(b.state);
       const myTurn = pending && (b.initiatedBy === 'worker') !== w;
       return <div className="card" key={b.id}><h3>{b.job.title} <span className="tag">{b.state}</span></h3>
-        <p>{b.job.date} · {b.job.days} day(s) · Rs {b.job.wage} per {b.job.wageUnit} · {b.job.type} · {b.job.area}<br />{b.worker.name} ↔ {b.hirer.name}{b.job.hours && <><br />{b.job.hours} · accommodation {b.job.accommodation ? 'yes' : 'no'} · transport {b.job.transport ? 'yes' : 'no'}</>}{b.job.details && <><br />{b.job.details}</>}{b.shortlisted && <><br /><span className="tag">shortlisted</span></>}<br />{other.phone ? `Phone: ${other.phone}` : t('Phone shows after both confirm.')}</p>
+        <p>{b.job.date} · {b.job.days} day(s) · Rs {b.job.wage} per {b.job.wageUnit} · {b.job.type} · {b.job.area}<br />{b.worker.name} ↔ {b.hirer.name}{b.job.hours && <><br />{b.job.hours} · accommodation {[b.job.city, b.job.payFrequency && `paid ${b.job.payFrequency}`, b.job.food && `food: ${b.job.food}`, b.job.travelPaid && `travel: ${b.job.travelPaid}`, b.job.returnTravel && `return: ${b.job.returnTravel}`, b.job.grievance && `grievance: ${b.job.grievance}`].filter(Boolean).join(' · ')}{b.job.accommodation ? 'yes' : 'no'} · transport {b.job.transport ? 'yes' : 'no'}</>}{b.job.details && <><br />{b.job.details}</>}{b.shortlisted && <><br /><span className="tag">shortlisted</span></>}<br />{other.phone ? `Phone: ${other.phone}` : t('Phone shows after both confirm.')}</p>
         {b.startCode && <p>{t('Start code')}: <b>{b.startCode}</b> (give to the worker on arrival)</p>}
         <div className="row">
           {myTurn && <><button onClick={() => respond(b.id, true)}>{t('Accept')}</button><button className="alt" onClick={() => respond(b.id, false)}>{t('Decline')}</button></>}
@@ -88,6 +92,6 @@ export function Assist() {
   const act = useAct(); const { user } = useApp(); const [team, reload] = useData<any[]>(user.role === 'mastri' ? '/rozgar/team' : null);
   return <><p>Register a worker who has no smartphone. Read the consent line aloud and let the worker choose the PIN.</p>
     <Form button="Register" fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'pin', label: 'PIN (6 digits or more)', type: 'password' }, ...profileFields]} onSubmit={(v) => act(async () => { await api('/rozgar/assist', withSkills(v)); reload(); }, 'Worker registered')} />
-    {user.role === 'mastri' && <p className="hint">The worker you register here joins your team and lets you accept work for them and see their attendance and pay records. Say this aloud before they choose the PIN. They can leave or change it from their own sign-in.</p>}
+    {user.role === 'mastri' && <p className="hint">The worker you register here joins your team. This does not let you accept work for them or see their pay. They can give those permissions separately from their own sign-in.</p>}
     {team && <Table head={['Team member', 'Skill', 'Area', 'Membership']} rows={team.map((w) => [w.name, w.skills.join(', '), w.area, w.membership])} />}</>;
 }

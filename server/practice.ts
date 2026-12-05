@@ -14,6 +14,12 @@ export const caller = (port: number): Call => async (path, body, token) => {
   return data;
 };
 
+/** Invented gathering places, labelled as such. They are written directly because no user can create that label. */
+export function demoAddas(db: Db) {
+  for (const [id, name, locality, landmark] of [['demo-adda-miyapur', 'Demo Adda Miyapur (fictional)', 'Miyapur', 'Invented crossroads'], ['demo-adda-kukatpally', 'Demo Adda Kukatpally (fictional)', 'Kukatpally', 'Invented bus stop']])
+    if (!db.get('adda', id)) db.put('adda', { id, org: '-', addaNo: id.toUpperCase(), name, locality, landmark, city: 'Hyderabad', district: 'Hyderabad', state: 'Telangana', country: 'India', lat: null, lon: null, hours: '06:30 to 09:30', categories: 'Mason, Helper, Painter', coordinator: '', status: 'demonstration' });
+}
+
 /** Everything goes through the ordinary API, so all the normal rules apply. */
 export async function seed(call: Call, owner: string, who: { pin: string; name: string; phones: string[]; more: string[] }) {
   const date = today(), { pin, name } = who;
@@ -105,6 +111,10 @@ async function exchangeSeed(call: Call, owner: string, who: { pin: string; name:
   const linked = (await call('/workers', undefined, owner)).find((w: any) => w.linkedUser === worker.user.id);
   const attended = await call('/attendance', { projectId: p, workerId: linked.id, date, status: 'present' }, owner);
   await call('/attendance/approve', { items: [attended] }, owner);
+  // Availability at an invented adda, a made-up payment preference and one part payment awaiting the worker's reply.
+  await call('/rozgar/day', { status: 'week', addaId: 'demo-adda-miyapur', hours: '8am to 5pm' }, worker.token);
+  await call('/pay/prefs', { method: 'upi', upiId: 'sample.worker@demo' }, worker.token);
+  await call('/payments', { workerId: linked.id, amount: 400, method: 'upi', reference: `DEMO-${Date.now()}`, note: 'Invented record', requestId: `sample-pay-${linked.id}` }, owner);
   return { mastri: mastri.token as string, industry };
 }
 
@@ -116,6 +126,7 @@ export function practiceRoutes(db: Db, router: Router) {
     const used = new Set(db.list('user').map((u) => u.phone));
     const phones: string[] = [];
     while (phones.length < 12) { const n = `6${crypto.randomInt(100000000, 1000000000)}`; if (!used.has(n)) { phones.push(n); used.add(n); } }
+    demoAddas(db);
     await seed(caller(req.socket.localPort!), req.headers.authorization!.replace(/^Bearer /, ''), { pin, name: 'Practice', phones: phones.slice(0, 5), more: phones.slice(5) });
     audit(db, c.user, 'practice.added', c.user.org, null, {});
     return { pin, logins: { supervisor: phones[0], storekeeper: phones[1], worker: phones[3], homeowner: phones[4], mastri: phones[8], secondEmployer: phones[11] } };

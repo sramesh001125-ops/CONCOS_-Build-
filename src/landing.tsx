@@ -133,6 +133,13 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
       <p style={{ textAlign: 'center' }}><button className="alt" onClick={() => go('modules')}>All {MODULES.length} modules in {GROUPS.length - 1} work groups</button></p>
     </div></section>
 
+    <section className="band" id="s-exchange"><div className="wrap">
+      <h2>{t('Digital Construction Labour Exchange — From Local Labour Addas to Nationwide Employment Opportunities.')}</h2>
+      <p className="lead">{t('Individuals, mastris, contractors, companies and homeowners use the same exchange.')}</p>
+      <div className="grid">{[['Labour Addas', 'Local gathering places listed with their location. Each is marked verified, user-reported or fictional demonstration.'], ['Daily availability', 'A worker says today, tomorrow or from a date. The statement expires on its own.'], ['Consent first', 'A mastri proposes and each worker confirms, unless the worker has given limited authority.'], ['Work away from home', 'Offers state wage, payment frequency, accommodation, food, travel and a grievance contact.']].map(([a, b]) => <div className="card" key={a}><b>{t(a)}</b><p className="hint" style={{ margin: '8px 0 0' }}>{t(b)}</p></div>)}</div>
+      <p className="hint" style={{ textAlign: 'center' }}>{t('SMS and phone verification are simulated. Employers are not identity-verified.')}</p>
+    </div></section>
+
     <section className="band white" id="s-employ"><div className="wrap">
       <h2>An employment ecosystem for the construction workforce</h2><p className="lead">Skilled and unskilled workers, mastris, contractors and homeowners meet in one labour exchange.</p>
       <div className="grid">{[['Post and find work', 'Workers search and save jobs. Employers search, shortlist and send work offers with terms.'], ['Assisted registration', 'A mastri or supervisor can register a worker who has no smartphone, with the worker’s consent.'], ['Your language', 'Twelve languages. These translations are drafts awaiting review by native speakers, and some text stays in English.'], ['Transparent earnings', 'The rate is shown before accepting. Payment is recorded by the hirer and confirmed by the worker.'], ['Fair work', 'Adults only. An agent flags offers below the minimum wage you set. Either side can complain.'], ['Honest limits', 'SMS is simulated and money is not moved by the app in this version.']].map(([a, b]) => <div className="card" key={a}><b>{a}</b><p className="hint" style={{ margin: '8px 0 0' }}>{b}</p></div>)}</div>

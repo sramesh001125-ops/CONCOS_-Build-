@@ -36,7 +36,29 @@ export const overlaps = (a1: string, a2: string, b1: string, b2: string) => a1 <
 export const list = (v: unknown): string[] => (Array.isArray(v) ? v : String(v ?? '').split(',')).map((x) => String(x).trim()).filter(Boolean);
 const has = (q: string | undefined, ...parts: unknown[]) => String(q ?? '').trim().toLowerCase().split(/\s+/).every((w) => parts.join(' ').toLowerCase().includes(w));
 
-export interface JobFilter { q?: string; skill?: string; area?: string; km?: number; min?: number; max?: number; type?: string; maxDays?: number; from?: string; employer?: string; accommodation?: boolean; transport?: boolean; reach?: '' | 'local' | 'outstation' }
+export const DAY_STATUS = ['today', 'tomorrow', 'week', 'from', 'working', 'unavailable'] as const;
+export const DAY_LABEL: Record<string, string> = { today: 'Available today', tomorrow: 'Available tomorrow', week: 'Available this week', from: 'Available from a date', working: 'Currently working', unavailable: 'Temporarily unavailable' };
+const addDay = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+export interface DayRecord { status: string; from: string; until: string; hours: string; addaId: string; updatedAt: string; expiresAt: string }
+/** When a daily availability statement stops counting. `hour` is the India-time hour at which a day closes. */
+export function dayWindow(status: string, today: string, start: string, now: Date, hour = 20) {
+  const from = status === 'tomorrow' ? addDay(today, 1) : status === 'from' ? start : today;
+  const until = status === 'week' ? addDay(today, 6) : status === 'from' ? addDay(from, 13) : from;
+  const close = (d: string, h: string) => new Date(`${d}T${h}:00+05:30`).toISOString();
+  let expiresAt = close(until, `${String(hour).padStart(2, '0')}:00`);
+  if (expiresAt <= now.toISOString()) expiresAt = close(until, '23:59');
+  return { from, until, expiresAt };
+}
+/** The statement only if it has not expired. */
+export const freshDay = (d: DayRecord | undefined, now = new Date()) => (d && d.expiresAt > now.toISOString() ? d : null);
+/** Stated available on this date, not working or withdrawn, and not already booked or blocked. */
+export function availableOn(w: Record<string, any>, date: string, now = new Date()) {
+  const d = freshDay(w.day, now);
+  return !!d && !['working', 'unavailable'].includes(d.status) && d.from <= date && date <= d.until && freeBetween(w, date, date);
+}
+const same = (a: unknown, b: string) => String(a ?? '').trim().toLowerCase() === b.trim().toLowerCase();
+
+export interface JobFilter { state?: string; district?: string; city?: string; adda?: string; on?: string; q?: string; skill?: string; area?: string; km?: number; min?: number; max?: number; type?: string; maxDays?: number; from?: string; employer?: string; accommodation?: boolean; transport?: boolean; reach?: '' | 'local' | 'outstation' }
 export const LOCAL_KM = 40;
 export function filterJobs<T extends Record<string, any>>(jobs: T[], f: JobFilter, home = ''): (T & { km: number | null })[] {
   const from = f.area || home;
@@ -47,7 +69,8 @@ export function filterJobs<T extends Record<string, any>>(jobs: T[], f: JobFilte
     && (f.area || !f.km || (j.km !== null && j.km <= f.km))
     && (!f.min || (j.wageUnit !== 'piece' && j.rate >= f.min)) && (!f.max || (j.wageUnit !== 'piece' && j.rate <= f.max))
     && (!f.type || j.type === f.type) && (!f.maxDays || j.days <= f.maxDays) && (!f.from || j.date >= f.from)
-    && (!f.employer || j.category === f.employer) && (!f.accommodation || j.accommodation) && (!f.transport || j.transport)
+    && (!f.employer || j.category === f.employer) && (!f.on || (j.date <= f.on && f.on <= endOf(j.date, j.days)))
+    && (!f.state || same(j.state, f.state)) && (!f.district || same(j.district, f.district)) && (!f.city || same(j.city, f.city)) && (!f.adda || j.addaId === f.adda) && (!f.accommodation || j.accommodation) && (!f.transport || j.transport)
     && (!f.reach || (j.km !== null && (f.reach === 'local' ? j.km <= LOCAL_KM : j.km > LOCAL_KM))));
 }
 
@@ -60,7 +83,7 @@ export function workerKm(w: Record<string, any>, area: string): number | null {
   const d = [w.area, ...(w.locations ?? [])].map((p: string) => distanceKm(p, area)).filter((x): x is number => x !== null);
   return d.length ? Math.min(...d) : null;
 }
-export interface WorkerFilter { q?: string; kind?: 'worker' | 'mastri' | 'team'; skills?: string[]; area?: string; km?: number; years?: number; max?: number; from?: string; to?: string; verified?: boolean; team?: number; certificate?: string }
+export interface WorkerFilter { state?: string; district?: string; city?: string; adda?: string; on?: string; relocate?: boolean; q?: string; kind?: 'worker' | 'mastri' | 'team'; skills?: string[]; area?: string; km?: number; years?: number; max?: number; from?: string; to?: string; verified?: boolean; team?: number; certificate?: string }
 export function filterWorkers<T extends Record<string, any>>(workers: T[], f: WorkerFilter): (T & { km: number | null })[] {
   return workers.map((w) => ({ ...w, km: f.area ? workerKm(w, f.area) : null })).filter((w) =>
     (!f.kind || (f.kind === 'team' ? w.role === 'mastri' && w.team > 0 : w.role === f.kind))
@@ -69,6 +92,8 @@ export function filterWorkers<T extends Record<string, any>>(workers: T[], f: Wo
     && (!f.area || (f.km ? w.km !== null && w.km <= f.km : [w.area, ...(w.locations ?? [])].some((p: string) => p.toLowerCase() === f.area!.trim().toLowerCase())))
     && (!f.years || (w.experience ?? 0) >= f.years) && (!f.max || w.rate <= f.max)
     && (!f.from || freeBetween(w, f.from, f.to || f.from))
+    && (!f.on || availableOn(w, f.on)) && (!f.adda || (freshDay(w.day)?.addaId === f.adda) || (w.addas ?? []).includes(f.adda))
+    && (!f.state || same(w.state, f.state)) && (!f.district || same(w.district, f.district)) && (!f.city || same(w.city, f.city)) && (!f.relocate || w.travel === 'Can relocate')
     && (!f.verified || w.passport.jobs > 0) && (!f.team || w.team + 1 >= f.team)
     && (!f.certificate || (w.certificates ?? []).join(' ').toLowerCase().includes(f.certificate.toLowerCase())));
 }

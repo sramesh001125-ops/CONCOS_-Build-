@@ -40,6 +40,8 @@ export function extras(b: any) {
     experience: num(b.experience ?? 0, 'Experience', 0, 60), level: pick(b.level, LEVELS, 'Skilled'), certificates: words(b.certificates), locations: words(b.locations, 5),
     radius: num(b.radius || 25, 'Search radius in km', 1, 3000), monthly: num(b.monthly || 0, 'Expected monthly wage', 0, 1e7), types: words(b.types, 8).filter((x) => WORK_TYPES.includes(x)),
     availableFrom: day(b.availableFrom, 'Available from'), blocked, travel: pick(b.travel, TRAVEL, 'Local only'),
+    state: str(b.state || '-', 'State', 60).replace(/^-$/, ''), district: String(b.district ?? '').trim().slice(0, 60), city: String(b.city ?? '').trim().slice(0, 60), pincode: String(b.pincode ?? '').replace(/\D/g, '').slice(0, 10),
+    addas: words(b.addas, 5),
     needsAccommodation: b.needsAccommodation === true, needsTransport: b.needsTransport === true, languages: str(b.languages || 'Telugu', 'Languages', 80), notify: b.notify !== false,
   };
 }

@@ -35,7 +35,8 @@ export const TEMPLATES = [
   t('MEP contracting',['Electrical','Plumbing','HVAC','Fire fighting','Testing']),
   t('Water and utilities',['Trenching','Pipe laying','Chambers','Testing','Restoration']),
 ];
-export const SKILLS = ['Helper','Mason','Bar bender','Carpenter','Painter','Plumber','Electrician','Tile layer','Welder','Waterproofing','Site supervisor','Site engineer'];
+export const SKILLS = ['Helper','Mason','Bar bender','Carpenter','Painter','Plumber','Electrician','Tile layer','Welder','Waterproofing','Site supervisor','Site engineer',
+  'Mastri','Shuttering carpenter','Steel fixer','Fabricator','Roof worker','Equipment operator','Driver','Surveyor','Safety officer','Maintenance technician','Other'];
 export { WORK_TYPES as JOB_TYPES } from './exchange.ts';
 // The four divisions of the product, each made of work groups.
 export const DIVISIONS = [

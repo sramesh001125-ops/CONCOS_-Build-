@@ -8,6 +8,7 @@ import { ApprovalCentre } from './notify.tsx';
 import { Backup } from './backup.tsx';
 import { Accounts } from './accounts.tsx';
 import { WagePayments, MyPayments } from './payments.tsx';
+import { Addas } from './addas.tsx';
 import { PostWork, Bookings, Messages, Assist } from './rozgar.tsx';
 import { FindWork, FindWorkers, MyProfile, Earnings, Mastri, Recruit } from './exchange.tsx';
 
@@ -37,6 +38,7 @@ const BASE: View[] = [
   v('earnings', 'labour', '', 'Earnings and work history', 'Attendance, wages recorded and money still due.', ['worker', 'mastri'], <Earnings />),
   v('rozgar', 'labour', '', 'Find work', 'Search open jobs, save them and apply.', ['worker', 'mastri'], <FindWork />),
   v('post', 'labour', '', 'Post work', 'Describe the work you need done and tap Post work.', hire, <PostWork />),
+  v('addas', 'labour', '', 'Labour Addas', 'Gathering places, who is available there and work nearby.', ['owner', 'manager', 'supervisor', 'hirer', 'mastri', 'worker'], <Addas />),
   v('search', 'labour', '', 'Find workers', 'Search registered workers, shortlist and send a work offer.', hire, <FindWorkers />),
   v('bookings', 'labour', '', 'My bookings', 'Accept, start, complete and pay for work here.', [...hire, 'worker'], <Bookings />),
   v('messages', 'labour', '', 'Messages', 'Notifications and the SMS simulator.', [...new Set([...hire, 'worker', ...staff])], <Messages />),
@@ -58,6 +60,6 @@ export const VIEWS: View[] = [...BASE, ...registers];
 
 // Which agents belong to which screen.
 export const SCREEN_AGENTS: Record<string, number[]> = {
-  projects: [4, 22], boq: [2], attendance: [7], wages: [8], dpr: [16], stores: [14, 11], procure: [13, 12], finance: [19, 22], accounts: [20, 22], post: [10, 25], search: [9], bookings: [24], recruit: [23, 9, 24, 25, 20, 22],
+  projects: [4, 22], boq: [2], attendance: [7], wages: [8], dpr: [16], stores: [14, 11], procure: [13, 12], finance: [19, 22], accounts: [20, 22], post: [10, 25], search: [9], bookings: [24], recruit: [4, 2, 23, 9, 24, 25, 20, 22],
   tender: [3], schedule: [4, 23], drawings: [5], rfis: [6], subcontracts: [13, 19], quotes: [12, 13], orders: [14], equipment: [15], quality: [17], safety: [18], cashplan: [20], handover: [21], compliance: [21], reports: [20, 22],
 };

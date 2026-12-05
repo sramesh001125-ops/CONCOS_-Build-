@@ -8,7 +8,8 @@ import { findByPhone, profileFrom, publicUser } from './auth.ts';
 import { notify } from './notices.ts';
 import { settlement } from './payments.ts';
 import { r2 } from '../shared/rules.ts';
-import { endOf, overlaps, dayRate, matchFor, filterJobs, filterWorkers, list, WORK_TYPES, WAGE_UNITS, EMPLOYERS } from '../shared/exchange.ts';
+import { endOf, overlaps, dayRate, matchFor, filterJobs, filterWorkers, list, dayWindow, freshDay, WORK_TYPES, WAGE_UNITS, EMPLOYERS, DAY_STATUS } from '../shared/exchange.ts';
+import { authorityOf, outside } from '../shared/authority.ts';
 import { SKILLS } from '../shared/catalog.ts';
 
 const HIRERS = ['owner', 'manager', 'supervisor', 'hirer', 'mastri'] as const;
@@ -31,11 +32,20 @@ export function rozgarRoutes(db: Db, router: Router) {
   const teamRow = (mastriId: string, workerId: string): Doc | undefined => {
     const row = db.get('team', `${mastriId}_${workerId}`);
     // Workers registered by a mastri before version 3.3 carry only the mastri's id.
-    return row ?? (db.get('user', workerId)?.mastriId === mastriId ? { id: '', org: '-', version: 0, mastriId, workerId, status: 'active', delegate: true } : undefined);
+    return row ?? (db.get('user', workerId)?.mastriId === mastriId ? { id: '', org: '-', version: 0, mastriId, workerId, status: 'active', delegate: false } : undefined);
   };
   const members = (mastriId: string) => db.list('user').filter((u) => u.profile && teamRow(mastriId, u.id)?.status === 'active');
   // A worker acts for themselves. A mastri acts only for a member who allowed it.
-  const workerSide = (u: any, w: any) => u.id === w.id || (u.role === 'mastri' && teamRow(u.id, w.id)?.status === 'active' && !!teamRow(u.id, w.id)?.delegate);
+  const today_ = () => today();
+  const delegated = (mastriId: string, workerId: string) => { const row = teamRow(mastriId, workerId); const a = row?.status === 'active' && row.delegate ? authorityOf(row, db.get('user', workerId)) : null; return a && a.from <= today_() && today_() <= a.until ? a : null; };
+  const workerSide = (u: any, w: any) => u.id === w.id || (u.role === 'mastri' && !!delegated(u.id, w.id));
+  // A mastri who accepts for someone else stays inside what that worker allowed.
+  const within = (u: any, workerId: string, job: Doc, rate: number) => {
+    if (u.id === workerId || u.role !== 'mastri') return;
+    const a = delegated(u.id, workerId) ?? bad('The worker has to confirm this themselves', 403);
+    const why = outside(a as any, { skill: job.skill, area: job.area, rate, days: job.days, date: job.date });
+    if (why) bad(`The worker has to confirm this themselves: ${why}`, 403);
+  };
   const hirerSide = (u: any, job: any) => u.org === job.org && (HIRERS as readonly string[]).includes(u.role);
 
   const passport = (workerId: string) => {
@@ -47,9 +57,9 @@ export function rozgarRoutes(db: Db, router: Router) {
   const workerNo = (id: string) => `BC-W-${id.replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase()}`;
   // What an employer may see. No phone number, address, consent record or sign-in detail.
   const card = (w: any) => {
-    const { consentAt, notify: _n, searchable, ...p } = w.profile;
+    const { consentAt, notify: _n, searchable, pincode: _p, ...p } = w.profile;
     const b = busy(w.id), now = today();
-    return { id: w.id, workerNo: workerNo(w.id), name: w.name, role: w.role, ...p, passport: passport(w.id), busy: b,
+    return { id: w.id, workerNo: workerNo(w.id), name: w.name, role: w.role, ...p, passport: passport(w.id), busy: b, day: freshDay(w.profile.day) ?? undefined, lastAvailabilityUpdate: w.profile.day?.updatedAt ?? '',
       status: !w.profile.available ? 'Not available' : b.some(([a, z]) => a <= now && now <= z) ? 'Working now' : b.length ? 'Booked later' : 'Available',
       team: w.role === 'mastri' ? members(w.id).length : 0 };
   };
@@ -67,7 +77,7 @@ export function rozgarRoutes(db: Db, router: Router) {
     const terms = b.terms ?? job;
     return { ...b, state, startCode: mineAsWorker ? undefined : b.state === 'confirmed' ? b.startCode : undefined,
       side: mineAsWorker ? 'worker' : 'hirer',
-      job: { title: job.title, type: terms.type, details: terms.details, skill: job.skill, area: job.area, rate: terms.rate, wage: terms.wage ?? terms.rate, wageUnit: terms.wageUnit ?? 'day',
+      job: { title: job.title, type: terms.type, details: terms.details, skill: job.skill, area: job.area, city: job.city ?? '', payFrequency: terms.payFrequency ?? '', food: terms.food ?? '', travelPaid: terms.travelPaid ?? '', returnTravel: terms.returnTravel ?? '', grievance: terms.grievance ?? '', rate: terms.rate, wage: terms.wage ?? terms.rate, wageUnit: terms.wageUnit ?? 'day',
         date: job.date, days: job.days, hours: terms.hours, accommodation: terms.accommodation, transport: terms.transport, projectLinked: !!job.projectId },
       worker: { id: w.id, name: w.name, phone: show ? w.phone : null }, hirer: { name: orgName(job), phone: show ? poster.phone : null } };
   };
@@ -80,7 +90,7 @@ export function rozgarRoutes(db: Db, router: Router) {
     if (findByPhone(db, p)) bad('This mobile number is already registered', 409);
     const u = db.put('user', { org: db.id(), role: 'worker', name: str(b.name, 'Name', 80), phone: p, pin: hashPin(pinOf(b.pin)), profile: profileFrom(b), assistedBy: c.user.id });
     if (c.user.role === 'mastri' && b.joinTeam !== false)
-      db.put('team', { id: `${c.user.id}_${u.id}`, org: c.user.org, mastriId: c.user.id, workerId: u.id, status: 'active', delegate: b.delegate !== false, consent: 'Given at assisted registration', at: new Date().toISOString() });
+      db.put('team', { id: `${c.user.id}_${u.id}`, org: c.user.org, mastriId: c.user.id, workerId: u.id, status: 'active', delegate: false, consent: 'Joined at assisted registration. Booking permission is given only by the worker.', at: new Date().toISOString() });
     audit(db, c.user, 'worker.assisted_registration', u.id);
     return publicUser(u);
   });
@@ -102,12 +112,27 @@ export function rozgarRoutes(db: Db, router: Router) {
     return publicUser(u);
   });
 
+  // Daily availability, optionally with a check-in to an adda. It expires on its own.
+  r.post('/rozgar/day', (c, req) => {
+    if (!c.user.profile) bad('Only registered workers have availability', 403);
+    const b = req.body, status = DAY_STATUS.includes(b.status) ? b.status as string : bad('Choose your availability');
+    const start = status === 'from' ? date(b.from, 'Available from') : today();
+    if (start < today()) bad('Available from is in the past');
+    const addaId = b.addaId ? (db.get('adda', String(b.addaId)) ?? bad('Adda not found', 404) as any).id : '';
+    const hour = Number(process.env.AVAIL_EXPIRY_HOUR) || 20;
+    const record = { status, ...dayWindow(status, today(), start, new Date(), hour), hours: String(b.hours ?? '').slice(0, 60), addaId, updatedAt: new Date().toISOString() };
+    const profile = { ...c.user.profile, day: record, available: status !== 'unavailable', ...(b.rate ? { rate: num(b.rate, 'Expected daily rate', 1, 100000) } : {}) };
+    const u = db.put('user', { ...c.user, profile });
+    audit(db, c.user, 'availability.declared', u.id, null, { status, expiresAt: record.expiresAt });
+    return card(u);
+  });
+
   // ---- team membership ----
   const teamView = (c: Ctx) => {
     if (c.user.role === 'mastri') return db.list('user').filter((u) => u.profile && teamRow(c.user.id, u.id))
-      .map((u) => { const row = teamRow(c.user.id, u.id)!; return { ...card(u), membership: row.status, delegate: row.delegate }; });
+      .map((u) => { const row = teamRow(c.user.id, u.id)!; return { ...card(u), membership: row.status, delegate: !!delegated(c.user.id, u.id), authority: row.delegate ? authorityOf(row, u) : null }; });
     return db.list('user').filter((u) => u.role === 'mastri' && teamRow(u.id, c.user.id))
-      .map((m) => { const row = teamRow(m.id, c.user.id)!; return { mastriId: m.id, name: m.name, membership: row.status, delegate: row.delegate }; });
+      .map((m) => { const row = teamRow(m.id, c.user.id)!; return { mastriId: m.id, name: m.name, membership: row.status, delegate: row.delegate, authority: row.delegate ? authorityOf(row, c.user) : null, seeAttendance: !!row.seeAttendance, seeWage: !!row.seeWage }; });
   };
   r.get('/rozgar/team', (c) => teamView(c));
   r.post('/rozgar/team/invite', (c, req) => {
@@ -129,7 +154,11 @@ export function rozgarRoutes(db: Db, router: Router) {
     const row = teamRow(mastriId, c.user.id);
     if (!row) bad('Invitation not found', 404);
     const status = req.body.accept === true ? 'active' : row!.status === 'active' ? 'left' : 'declined';
-    db.put('team', { id: `${mastriId}_${c.user.id}`, org: db.get('user', mastriId)!.org, mastriId, workerId: c.user.id, status, delegate: status === 'active' && req.body.delegate === true, consent: 'Answered by the worker', at: new Date().toISOString() });
+    const delegate = status === 'active' && req.body.delegate === true;
+    const keep = status === 'active';
+    const flag = (k: string) => keep && (req.body[k] === undefined ? !!(row as any)[k] : req.body[k] === true);
+    db.put('team', { id: `${mastriId}_${c.user.id}`, org: db.get('user', mastriId)!.org, mastriId, workerId: c.user.id, status, delegate, limits: delegate ? authorityOf({ limits: req.body.limits, at: new Date().toISOString() }, c.user) : null,
+      seeAttendance: flag('seeAttendance'), seeWage: flag('seeWage'), consent: 'Answered by the worker', at: new Date().toISOString() });
     notify(db, mastriId, `${c.user.name} ${status === 'active' ? 'joined your team' : status === 'left' ? 'left your team' : 'declined your team invitation'}.`, 'mastri');
     audit(db, c.user, `team.${status}`, mastriId);
     return teamView(c);
@@ -142,12 +171,12 @@ export function rozgarRoutes(db: Db, router: Router) {
     const f = req.query as Record<string, unknown>;
     return filterWorkers(db.list('user').filter((u) => listed(u) && u.id !== c.user.id).map(card), {
       q: q(f.q), kind: (['worker', 'mastri', 'team'].includes(q(f.kind)) ? q(f.kind) : undefined) as any, skills: list(q(f.skills)), area: q(f.area), km: Number(f.km) || 0,
-      years: Number(f.years) || 0, max: Number(f.max) || 0, from: q(f.from), to: q(f.to), verified: f.verified === '1', team: Number(f.team) || 0, certificate: q(f.certificate) });
+      years: Number(f.years) || 0, state: q(f.state), district: q(f.district), city: q(f.city), adda: q(f.adda), on: q(f.on), relocate: f.relocate === '1', max: Number(f.max) || 0, from: q(f.from), to: q(f.to), verified: f.verified === '1', team: Number(f.team) || 0, certificate: q(f.certificate) });
   });
   r.get('/rozgar/jobs', (c, req) => {
     const f = req.query as Record<string, unknown>;
     return filterJobs(openJobs().map((j) => publicJob(c, j)), { q: q(f.q), skill: q(f.skill), area: q(f.area), km: Number(f.km) || 0, min: Number(f.min) || 0, max: Number(f.max) || 0,
-      type: q(f.type), maxDays: Number(f.maxDays) || 0, from: q(f.from), employer: q(f.employer), accommodation: f.accommodation === '1', transport: f.transport === '1', reach: q(f.reach) as any }, c.user.profile?.area ?? '');
+      type: q(f.type), state: q(f.state), district: q(f.district), city: q(f.city), adda: q(f.adda), on: q(f.on), maxDays: Number(f.maxDays) || 0, from: q(f.from), employer: q(f.employer), accommodation: f.accommodation === '1', transport: f.transport === '1', reach: q(f.reach) as any }, c.user.profile?.area ?? '');
   });
   r.get('/rozgar/recommended', (c) => {
     if (!c.user.profile) return [];
@@ -171,7 +200,9 @@ export function rozgarRoutes(db: Db, router: Router) {
       type, skill: b.skill, area: str(b.area, 'Area', 80), wage, wageUnit, rate: dayRate(wage, wageUnit), date: day,
       days: Math.floor(num(b.days || 1, 'Days', 1, ['monthly', 'contract', 'permanent'].includes(type) ? 365 : 90)), positions: Math.floor(num(b.positions || 1, 'Positions', 1, 200)),
       hours: String(b.hours || '8 hours a day').slice(0, 60), accommodation: b.accommodation === true, transport: b.transport === true, category, department: String(b.department ?? '').slice(0, 80),
-      certificates: list(b.certificates).slice(0, 8), open: true, ...extra });
+      certificates: list(b.certificates).slice(0, 8), open: true,
+      ...Object.fromEntries(['state', 'district', 'city', 'pincode', 'payFrequency', 'food', 'travelPaid', 'returnTravel', 'grievance'].map((k) => [k, String(b[k] ?? '').trim().slice(0, 120)])),
+      addaId: b.addaId && db.get('adda', String(b.addaId)) ? String(b.addaId) : '', ...extra });
     return job;
   };
   const announce = (job: Doc) => {
@@ -205,7 +236,7 @@ export function rozgarRoutes(db: Db, router: Router) {
   });
 
   // ---- applications, invitations and the answer ----
-  const termsOf = (job: Doc, over: object = {}) => ({ type: job.type, wage: job.wage ?? job.rate, wageUnit: job.wageUnit ?? 'day', rate: job.rate, hours: job.hours, accommodation: job.accommodation, transport: job.transport, details: job.details, ...over });
+  const termsOf = (job: Doc, over: object = {}) => ({ payFrequency: job.payFrequency ?? '', food: job.food ?? '', travelPaid: job.travelPaid ?? '', returnTravel: job.returnTravel ?? '', grievance: job.grievance ?? '', type: job.type, wage: job.wage ?? job.rate, wageUnit: job.wageUnit ?? 'day', rate: job.rate, hours: job.hours, accommodation: job.accommodation, transport: job.transport, details: job.details, ...over });
   const create = (c: Ctx, job: Doc, worker: Doc, state: 'applied' | 'requested', over: object = {}) => {
     const id = `${job.id}_${worker.id}`;
     const prev = db.get('booking', id);
@@ -227,12 +258,15 @@ export function rozgarRoutes(db: Db, router: Router) {
     if (!job?.open || job.direct || !worker?.profile) bad('Job or worker not found', 404);
     if (!workerSide(c.user, worker)) bad('You cannot apply for this worker', 403);
     if (job!.org === c.user.org || job!.org === worker!.org) bad('You cannot apply to your own job');
+    within(c.user, worker!.id, job!, job!.rate);
     return view(c, create(c, job!, worker!, 'applied'));
   });
   const invitable = (c: Ctx, workerId: unknown) => {
     const worker = db.get('user', String(workerId));
     if (!worker?.profile) bad('Job or worker not found', 404);
     if (!worker!.profile.available) bad('This worker is not available', 409);
+    // Someone who left the public directory can only be invited by an employer they have already worked with.
+    if (worker!.profile.searchable === false && !bookings().some((b) => b.workerId === worker!.id && b.org === c.user.org)) bad('This worker is not open to offers', 403);
     if (worker!.id === c.user.id) bad('You cannot be both hirer and worker side');
     if (c.user.role === 'mastri' && teamRow(c.user.id, worker!.id)?.delegate) bad('You cannot be both hirer and worker side');
     return worker!;
@@ -280,7 +314,7 @@ export function rozgarRoutes(db: Db, router: Router) {
     const row = db.list('worker', job.org).find((x) => x.phone === w.phone);
     const projects = [...new Set([...(row?.projects ?? []), job.projectId])];
     if (row) db.put('worker', { ...row, linkedUser: w.id, projects });
-    else db.put('worker', { org: job.org, name: w.name, phone: w.phone, skill: job.skill, rate: terms.rate, mastri: job.teamOf ? db.get('user', job.teamOf)!.name : '', linkedUser: w.id, projects });
+    else db.put('worker', { org: job.org, name: w.name, phone: w.phone, skill: job.skill, rate: terms.rate, mastri: job.teamOf ? db.get('user', job.teamOf)!.name : db.list('lquote').find((q) => q.jobId === job.id && q.memberIds.includes(w.id)) ? db.get('user', db.list('lquote').find((q) => q.jobId === job.id && q.memberIds.includes(w.id))!.mastriId)!.name : '', linkedUser: w.id, projects });
   };
   const confirm = (c: Ctx, booking: Doc) => {
     const job = jobOf(booking), w = db.get('user', booking.workerId)!;
@@ -291,6 +325,7 @@ export function rozgarRoutes(db: Db, router: Router) {
     const side = booking.initiatedBy === 'worker' ? 'hirer' : 'worker';
     const next = db.put('booking', { ...booking, state: 'confirmed', startCode: crypto.randomInt(1000, 9999).toString(), accepted: { ...booking.accepted, [side]: new Date().toISOString(), by: c.user.id } } as Doc);
     enrol(job, w, booking.terms ?? job);
+    notify(db, w.id, `Booking confirmed: ${job.title}, ${job.date}, Rs ${(booking.terms ?? job).rate} per day.`, 'bookings', `${booking.id}_confirmed`);
     return next;
   };
   function respond(c: Ctx, bookingId: string, accept: boolean) {
@@ -298,6 +333,7 @@ export function rozgarRoutes(db: Db, router: Router) {
     if (!PENDING.includes(booking.state)) bad('This booking is no longer pending', 409);
     const allowed = booking.initiatedBy === 'worker' ? hirerSide(c.user, job) : workerSide(c.user, w);
     if (!allowed) bad('The other side has to answer this', 403);
+    if (accept && booking.initiatedBy === 'hirer') within(c.user, w.id, job, (booking.terms ?? job).rate);
     const next = accept ? confirm(c, booking) : db.put('booking', { ...booking, state: 'declined' } as Doc);
     const other = booking.initiatedBy === 'worker' ? w.id : job.postedBy;
     sms(other, `${job.title}: ${accept ? 'CONFIRMED' : 'declined'}.`);
@@ -323,8 +359,8 @@ export function rozgarRoutes(db: Db, router: Router) {
     const job = db.get('job', str(req.body.jobId, 'Job'));
     if (!job?.open || job.direct || job.org === c.user.org) bad('Job not found', 404);
     const ids: string[] = [...new Set<string>(Array.isArray(req.body.memberIds) ? req.body.memberIds : [])];
-    // A mastri may quote only for people who allowed the mastri to accept work for them.
-    if (!ids.length || ids.some((id) => id !== c.user.id && !(teamRow(c.user.id, id)?.status === 'active' && teamRow(c.user.id, id)?.delegate))) bad('Choose team members who allow you to book for them', 403);
+    // A mastri may propose any member of the team. Booking still needs each worker's own confirmation or valid authority.
+    if (!ids.length || ids.some((id) => id !== c.user.id && teamRow(c.user.id, id)?.status !== 'active')) bad('Choose people who are in your team', 403);
     const x = db.put('lquote', { id: `${job!.id}_${c.user.id}`, org: job!.org, jobId: job!.id, mastriId: c.user.id, memberIds: ids, rate: num(req.body.rate, 'Quoted rate per worker per day', 1, 100000), notes: String(req.body.notes ?? '').slice(0, 500), status: 'submitted' });
     notify(db, job!.postedBy, `Labour quotation from ${c.user.name} for ${job!.title}.`, 'recruit');
     audit(db, c.user, 'quotation.submitted', x.id);
@@ -342,10 +378,11 @@ export function rozgarRoutes(db: Db, router: Router) {
       const blocked = x.memberIds.map((id: string) => clash(id, job, '') && `${db.get('user', id)!.name}: ${clash(id, job, '')}`).filter(Boolean);
       if (blocked.length) bad(blocked.join('; '), 409);
       x.memberIds.forEach((id: string) => {
-        const w = db.get('user', id)!;
-        const b = create(c, job, w, 'applied', { rate: x.rate, wage: x.rate, wageUnit: 'day' });
-        if (PENDING.includes(b.state)) confirm(c, b);
-        notify(db, id, `${job.title}: booked through your mastri at Rs ${x.rate} per day.`, 'bookings');
+        const w = db.get('user', id)!, terms = { rate: x.rate, wage: x.rate, wageUnit: 'day' };
+        const authority = id === x.mastriId ? true : (() => { const g = delegated(x.mastriId, id); return !!g && !outside(g, { skill: job.skill, area: job.area, rate: x.rate, days: job.days, date: job.date }); })();
+        const b = create(c, job, w, authority ? 'applied' : 'requested', terms);
+        if (authority && PENDING.includes(b.state)) confirm(c, b);
+        notify(db, id, authority ? `${job.title}: booked through your mastri at Rs ${x.rate} per day.` : `${job.title}: your mastri's quotation was accepted. Please confirm your own place.`, 'bookings');
       });
     }
     const status = action === 'accept' ? 'accepted' : action === 'withdraw' ? 'withdrawn' : 'rejected';
@@ -434,17 +471,20 @@ export function rozgarRoutes(db: Db, router: Router) {
   // ---- a worker's (or mastri's team's) attendance, earnings and money still due ----
   r.get('/rozgar/earnings', (c) => {
     if (!c.user.profile) bad('Only registered workers and mastris have earnings', 403);
-    const people = [c.user, ...(c.user.role === 'mastri' ? members(c.user.id).filter((u) => teamRow(c.user.id, u.id)?.delegate) : [])];
+    const people = [c.user, ...(c.user.role === 'mastri' ? members(c.user.id).filter((u) => { const row = teamRow(c.user.id, u.id)!; return row.seeAttendance || row.seeWage; }) : [])];
     return people.map((w) => {
-      const rows = db.list('worker').filter((x) => x.linkedUser === w.id);
+      // A mastri sees only what each worker allowed, and only for work done through this mastri's team.
+      const row = w.id === c.user.id ? null : teamRow(c.user.id, w.id)!;
+      const rows = db.list('worker').filter((x) => x.linkedUser === w.id && (!row || x.mastri === c.user.name));
       const attendance = rows.flatMap((x) => db.list('attendance', x.org).filter((a) => a.workerId === x.id).map((a) => ({ employer: db.get('org', x.org)?.name ?? '', date: a.date, status: a.status, wage: a.wage, approved: a.approved })))
         .sort((a, b) => b.date.localeCompare(a.date));
-      const mine = bookings().filter((b) => b.workerId === w.id);
+      const mine = bookings().filter((b) => b.workerId === w.id && (!row || jobOf(b).teamOf === c.user.id || db.get('lquote', `${b.jobId}_${c.user.id}`)));
       const approved = attendance.filter((a) => a.approved).reduce((s, a) => s + a.wage, 0);
       const paidWages = rows.flatMap((x) => db.list('payment', x.org).filter((p) => p.workerId === x.id && p.status !== 'failed')).reduce((s, p) => s + p.amount, 0);
       const paidBookings = mine.filter((b) => b.payment).reduce((s, b) => s + b.payment.amount, 0);
       const owedBookings = mine.filter((b) => b.state === 'completed' && !jobOf(b).projectId).reduce((s, b) => s + (b.terms ?? jobOf(b)).rate * b.days, 0);
-      return { name: w.name, workerId: w.id, attendance: attendance.slice(0, 30), paid: r2(paidWages + paidBookings), outstanding: r2(Math.max(0, approved - paidWages) + owedBookings),
+      const money = !row || row.seeWage;
+      return { name: w.name, workerId: w.id, attendance: !row || row.seeAttendance ? attendance.slice(0, 30).map((a) => (money ? a : { ...a, wage: null })) : [], paid: money ? r2(paidWages + paidBookings) : null, outstanding: money ? r2(Math.max(0, approved - paidWages) + owedBookings) : null,
         history: mine.filter((b) => DONE.includes(b.state)).map((b) => { const j = jobOf(b); return { title: j.title, employer: orgName(j), date: j.date, days: b.days }; }) };
     });
   });

@@ -5,10 +5,12 @@ import type { AddressInfo } from 'node:net';
 import { createApp } from './app.ts';
 import { openDb } from './db.ts';
 import { CHECKS } from './agent/checks.ts';
-import { seed, caller, today } from './practice.ts';
+import { seed, caller, today, demoAddas } from './practice.ts';
 
 async function build() {
-  const app = createApp(await openDb(null));
+  const db = await openDb(null);
+  demoAddas(db);
+  const app = createApp(db);
   const server = app.listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));
   const call = caller((server.address() as AddressInfo).port);
