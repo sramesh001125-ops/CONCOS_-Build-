@@ -4,6 +4,7 @@ import { Command, AgentMap, ProcureDocs } from './agents.tsx';
 import { RegisterScreen, Reports } from './registers.tsx';
 import { REGISTERS, READERS } from '../shared/registers.ts';
 import { Stores } from './stores.tsx';
+import { ApprovalCentre } from './notify.tsx';
 import { Backup } from './backup.tsx';
 import { FindWork, PostWork, FindWorkers, Bookings, Messages, Assist } from './rozgar.tsx';
 
@@ -17,29 +18,30 @@ const registers = REGISTERS.map((r) => v(r.view, r.group, r.icon, r.title, r.hel
 const anyone = [...new Set([...staff, ...hire, 'worker'])];
 
 const BASE: View[] = [
-  v('command', 'ai', '🤖', 'Agent command centre', 'Say what you want. The agents plan, check and propose. You approve.', staff, <Command />),
-  v('agentmap', 'ai', '🕸️', 'Agent map', 'Every agent, what it does and how a job flows.', anyone, <AgentMap />),
-  v('docs', 'ai', '📑', 'Bid documents', 'Four specialists read bid files and cite file and line.', ['owner', 'manager', 'engineer'], <ProcureDocs />),
-  v('labourai', 'labour', '🤖', 'Labour assistant', 'Say what work or workers you need. Approve what the agents propose.', [...hire, 'worker'], <Command />),
-  v('projects', 'plan', '🏗️', 'Projects', 'See your projects. Tap "New project" to add one.', staff, <Projects />),
-  v('boq', 'plan', '📋', 'BOQ', 'List of work items with quantity and rate. Choose the project first.', staff, <Boq />),
-  v('workers', 'site', '👷', 'Workers', 'People who work on your sites and their daily rate.', staff, <Workers />),
-  v('attendance', 'site', '✅', 'Attendance', 'Choose project and date. Mark each worker, then tap Save.', ['owner', 'manager', 'supervisor', 'engineer', 'auditor'], <Attendance />),
-  v('dpr', 'site', '📝', 'Daily report', 'Type or speak what happened today, then tap Save.', ['owner', 'manager', 'engineer', 'supervisor'], <Dpr />),
-  v('rozgar', 'labour', '🔎', 'Find work', 'Open jobs near you. Tap Apply.', ['worker', 'mastri'], <FindWork />),
-  v('post', 'labour', '📣', 'Post work', 'Describe the work you need done and tap Post work.', hire, <PostWork />),
-  v('search', 'labour', '🧑‍🔧', 'Find workers', 'Post work first. Then send a request to a worker.', hire, <FindWorkers />),
-  v('bookings', 'labour', '🤝', 'My bookings', 'Accept, start, complete and pay for work here.', [...hire, 'worker'], <Bookings />),
-  v('messages', 'labour', '✉️', 'Messages', 'Practice SMS. Reply 1 for yes or 2 for no.', [...new Set([...hire, 'worker', ...staff])], <Messages />),
-  v('assist', 'labour', '🙋', 'Help register', 'Register a worker who has no smartphone.', hire, <Assist />),
-  v('procure', 'buy', '🧱', 'Procurement', 'Vendor checks and bid comparison.', ['owner', 'manager', 'engineer', 'storekeeper', 'accountant'], <Procure />),
-  v('stores', 'buy', '📦', 'Stores', 'Indent, receive, use and confirm material. Choose the project first.', staff, <Stores />),
-  v('wages', 'money', '💵', 'Wages', 'Approve attendance, then see what is due to each worker.', ['owner', 'manager', 'accountant', 'auditor', 'supervisor'], <Wages />),
-  v('finance', 'money', '🧾', 'Finance', 'Payment milestones, running bills and ledger.', ['owner', 'accountant', 'auditor'], <Finance />),
-  v('reports', 'handover', '📈', 'Reports', 'Site, budget, cash flow, client view, lender view and tax export.', staff, <Reports />),
-  v('backup', 'admin', '💾', 'Backup', 'Copies of your data, and restore.', ['owner'], <Backup />),
-  v('team', 'admin', '👥', 'Team', 'Add your staff and choose their role.', ['owner'], <Team />),
-  v('audit', 'admin', '📜', 'Audit log', 'Who did what, and when.', ['owner', 'auditor'], <Audit />),
+  v('command', 'ai', '', 'Agent command centre', 'Say what you want. The agents plan, check and propose. You approve.', staff, <Command />),
+  v('approvals', 'ai', '', 'Approvals and notices', 'Everything waiting for a person, in one place.', [...new Set([...staff, ...hire, 'worker'])], <ApprovalCentre />),
+  v('agentmap', 'ai', '', 'Agent map', 'Every agent, what it does and how a job flows.', anyone, <AgentMap />),
+  v('docs', 'ai', '', 'Bid documents', 'Four specialists read bid files and cite file and line.', ['owner', 'manager', 'engineer'], <ProcureDocs />),
+  v('labourai', 'labour', '', 'Labour assistant', 'Say what work or workers you need. Approve what the agents propose.', [...hire, 'worker'], <Command />),
+  v('projects', 'plan', '', 'Projects', 'See your projects. Tap "New project" to add one.', staff, <Projects />),
+  v('boq', 'plan', '', 'BOQ', 'List of work items with quantity and rate. Choose the project first.', staff, <Boq />),
+  v('workers', 'site', '', 'Workers', 'People who work on your sites and their daily rate.', staff, <Workers />),
+  v('attendance', 'site', '', 'Attendance', 'Choose project and date. Mark each worker, then tap Save.', ['owner', 'manager', 'supervisor', 'engineer', 'auditor'], <Attendance />),
+  v('dpr', 'site', '', 'Daily report', 'Type or speak what happened today, then tap Save.', ['owner', 'manager', 'engineer', 'supervisor'], <Dpr />),
+  v('rozgar', 'labour', '', 'Find work', 'Open jobs near you. Tap Apply.', ['worker', 'mastri'], <FindWork />),
+  v('post', 'labour', '', 'Post work', 'Describe the work you need done and tap Post work.', hire, <PostWork />),
+  v('search', 'labour', '', 'Find workers', 'Post work first. Then send a request to a worker.', hire, <FindWorkers />),
+  v('bookings', 'labour', '', 'My bookings', 'Accept, start, complete and pay for work here.', [...hire, 'worker'], <Bookings />),
+  v('messages', 'labour', '', 'Messages', 'Practice SMS. Reply 1 for yes or 2 for no.', [...new Set([...hire, 'worker', ...staff])], <Messages />),
+  v('assist', 'labour', '', 'Help register', 'Register a worker who has no smartphone.', hire, <Assist />),
+  v('procure', 'buy', '', 'Procurement', 'Vendor checks and bid comparison.', ['owner', 'manager', 'engineer', 'storekeeper', 'accountant'], <Procure />),
+  v('stores', 'buy', '', 'Stores', 'Indent, receive, use and confirm material. Choose the project first.', staff, <Stores />),
+  v('wages', 'money', '', 'Wages', 'Approve attendance, then see what is due to each worker.', ['owner', 'manager', 'accountant', 'auditor', 'supervisor'], <Wages />),
+  v('finance', 'money', '', 'Finance', 'Payment milestones, running bills and ledger.', ['owner', 'accountant', 'auditor'], <Finance />),
+  v('reports', 'handover', '', 'Reports', 'Site, budget, cash flow, client view, lender view and tax export.', staff, <Reports />),
+  v('backup', 'admin', '', 'Backup', 'Copies of your data, and restore.', ['owner'], <Backup />),
+  v('team', 'admin', '', 'Team', 'Add your staff and choose their role.', ['owner'], <Team />),
+  v('audit', 'admin', '', 'Audit log', 'Who did what, and when.', ['owner', 'auditor'], <Audit />),
 ];
 
 export const VIEWS: View[] = [...BASE, ...registers];

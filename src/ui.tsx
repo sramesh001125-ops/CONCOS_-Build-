@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { Lang } from './i18n.ts';
 
 export const App = createContext<{ lang: Lang; t: (s: string) => string; user: any; say: (m: string) => void }>(null!);
@@ -62,13 +62,24 @@ export function Form({ fields, button = 'Save', onSubmit }: { fields: Field[]; b
 
 export function Add({ title, children }: { title: string; children: React.ReactNode }) {
   const { t } = useApp();
-  return <details className="add"><summary>➕ {t(title)}</summary>{children}</details>;
+  return <details className="add"><summary><span aria-hidden="true">+</span> {t(title)}</summary>{children}</details>;
 }
 
+const textOf = (n: React.ReactNode): string => (typeof n === 'string' || typeof n === 'number' ? String(n) : Array.isArray(n) ? n.map(textOf).join(' ') : '');
+
 export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
-  const { t } = useApp();
-  if (!rows.length) return <p className="Planned">Nothing here yet.</p>;
-  return <div className="card scroll"><table className="stack"><thead><tr>{head.map((h) => <th key={h}>{t(h)}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={t(head[j])}>{c}</td>)}</tr>)}</tbody></table></div>;
+  const { t } = useApp(); const [q, setQ] = useState('');
+  if (!rows.length) return <div className="empty">Nothing here yet.</div>;
+  const shown = q.trim() ? rows.filter((r) => textOf(r).toLowerCase().includes(q.trim().toLowerCase())) : rows;
+  return <>{rows.length > 6 && <div className="filter"><input type="search" aria-label="Search this list" placeholder="Search this list" value={q} onChange={(e) => setQ(e.target.value)} /></div>}
+    <div className="card scroll"><table className="stack"><thead><tr>{head.map((h, i) => <th key={i}>{t(h)}</th>)}</tr></thead><tbody>{shown.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={t(head[j])}>{c}</td>)}</tr>)}</tbody></table>{!shown.length && <p className="hint">No match.</p>}</div></>;
+}
+
+/** A confirmation a keyboard and screen reader can use. */
+export function Confirm({ title, children, yes, onYes, onClose }: { title: string; children?: React.ReactNode; yes: string; onYes: () => void; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { ref.current?.showModal?.(); }, []);
+  return <dialog ref={ref} onClose={onClose} aria-label={title}><h3 style={{ marginTop: 0 }}>{title}</h3>{children}<div className="row"><button onClick={() => { onYes(); onClose(); }}>{yes}</button><button className="alt" onClick={onClose}>Cancel</button></div></dialog>;
 }
 
 export const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);

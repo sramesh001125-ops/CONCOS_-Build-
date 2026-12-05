@@ -1,8 +1,16 @@
 # RaMYOS BuildCOSE: Construction Operating System with Agents and Labour Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 3.0
+**From Tender to Handover. From Site to Balance Sheet.** Version 3.1
 
 Team: S Ramesh, Shanti Kiran
+
+## Walkthrough
+Help > **Download walkthrough (PDF)** gives the ready copy (`public/walkthrough/`). Help > Walkthrough > **Make a fresh PDF** photographs the screens on your device and checks each one. The slideshow for video is optional.
+
+## Preview or not built
+- Preview: client view and handover, tax export, lender view, voice and language helper, engineer/architect entry.
+- Not built: supplier sign-in, independent consultant sign-in, client sign-in, maintenance after handover, PIN self-reset, real SMS, payments, cloud storage.
+- Privacy policy and terms are drafts. Hindi and Telugu cover menus and main headings only.
 
 ## Run
     npm install
@@ -54,7 +62,7 @@ Build mode > Add files (+) > Import from GitHub > choose this repository.
 If AI Studio proposes rewriting the server or the business rules, decline and keep `server/` and `shared/` as they are.
 
 ## Releases
-Add an entry to `shared/changelog.ts` and set the same version in `package.json`. Help > Walkthrough plays every screen or makes the PDF from separate sample data.
+Add an entry to `shared/changelog.ts` and set the same version in `package.json`. Then use Make a fresh PDF and save the file as `public/walkthrough/BuildCOSE_Walkthrough_v<version>.pdf` (the download button points there).
 
 ## Backup
 Server copies every 10 minutes (`data/backups`), a copy on the owner's device, and a downloadable file. No cloud backup yet. Agent jobs and open proposals are not in the backup file (server copies include them). Bid-document jobs are files in `data/procure-jobs` and are in neither.

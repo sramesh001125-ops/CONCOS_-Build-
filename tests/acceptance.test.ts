@@ -30,6 +30,7 @@ test('every module and agent is in exactly one group', () => {
 });
 test('version has a What is New entry', () => {
   assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, `${VERSION}.0`);
+  assert.ok(fs.existsSync(`public/walkthrough/BuildCOSE_Walkthrough_v${VERSION}.pdf`), 'ready walkthrough PDF for this version');
 });
 test('walkthrough sample data is separate and read-only', async () => {
   const host = express(); mountSample(host);
@@ -211,6 +212,21 @@ test('registers: role checks, maker cannot approve own record, wrong input refus
   assert.equal((await ok(`/report/${pid}`, undefined, eng)).money, null);
 });
 
+test('dashboard: own records only, money only for money roles, indent approvals counted', async () => {
+  const { owner, pid } = await org('9700000080');
+  await ok('/team', { name: 'Eng', phone: '9700000081', pin: '123456', role: 'engineer' }, owner);
+  const eng = (await ok('/auth/login', { phone: '9700000081', pin: '123456' })).token;
+  const d = await ok('/dashboard', undefined, owner);
+  assert.equal(d.kpi.activeProjects, 1);
+  assert.deepEqual(d.portfolio.map((p: any) => p.id), [pid]);
+  assert.equal(d.portfolio[0].state, 'No schedule yet');
+  assert.equal(d.kpi.approvals, 0);
+  const e = await ok('/dashboard', undefined, eng);
+  assert.ok(e.kpi.receivables == null && e.kpi.payables == null && e.kpi.budgetVariance == null, 'engineer must not see money');
+  const worker = (await ok('/auth/register-public', { name: 'W', phone: '9700000082', pin: '123456', role: 'worker', skill: 'Mason', area: 'Miyapur', rate: 800, adult: true, consent: true, skills: ['Mason'] })).token;
+  assert.equal((await call('/dashboard', undefined, worker)).status, 403);
+});
+
 test('agents: propose only, approval runs once through the normal rules, never repeated', async () => {
   const { owner, pid } = await org('9700000010');
   for (const v of ['Alpha', 'Beta']) await ok('/vendors', { name: v, ...pass }, owner);
@@ -233,7 +249,7 @@ test('agents: propose only, approval runs once through the normal rules, never r
 });
 
 test('agents: pause, resume, retry after a failure, late delivery follow-up', async () => {
-  const { owner, pid } = await org('9700000020');
+  const { owner, pid } = await org('9700000080');
   const paused = await ok('/agent/run', { goal: 'Morning check of everything', projectId: pid, stopAfter: 2 }, owner);
   assert.equal(paused.status, 'paused');
   const firstTwo = paused.steps.slice(0, 2).map((s: any) => s.attempts);

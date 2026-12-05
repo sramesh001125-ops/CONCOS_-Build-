@@ -73,7 +73,7 @@ export function Bookings() {
         </div>
         {asking?.id === b.id && <form className="row" onSubmit={(e) => { e.preventDefault(); if (answer.trim()) { asking!.fn(answer.trim()); setAsking(null); } }}>
           <label>{asking!.q}<input autoFocus required value={answer} onChange={(e) => setAnswer(e.target.value)} /></label>
-          <button>OK</button><button type="button" className="alt" onClick={() => setAsking(null)}>✕</button></form>}
+          <button>OK</button><button type="button" className="alt" aria-label="Close" onClick={() => setAsking(null)}>Close</button></form>}
       </div>;
     })}</>;
 }

@@ -1,56 +1,105 @@
-// The app walks through its own screens (sample data, inside a frame) for video recording or a PDF.
+// The walkthrough: the app shows its own screens (sample data, in a frame) and photographs them into a PDF.
+// Every photograph is checked, so a screen that did not load is reported, never printed as a blank page.
+// A slideshow of the same screens is offered for anyone who wants to record a video.
 import { useEffect, useRef, useState } from 'react';
+import { FileText, Download, Share2, Play, Pause, SkipBack, SkipForward, X } from 'lucide-react';
 import { useApp } from './ui.tsx';
 import { VIEWS } from './nav.tsx';
-import { GROUPS } from '../shared/catalog.ts';
+import { READY_PDF } from './landing.tsx';
 import { CHANGELOG, VERSION, changed } from '../shared/changelog.ts';
+import { MODULES, AGENTS } from '../shared/catalog.ts';
 
-const W = 390, H = 760;
-type Who = 'public' | 'owner' | 'hirer' | 'worker';
-interface Step { who: Who; route: string; title: string; text: string; tap?: string }
+type Who = 'public' | 'owner' | 'house' | 'hirer' | 'worker';
+export interface Step { who: Who; route: string; title: string; text: string; part: string; wide?: boolean; tap?: string; sel?: string }
+const PHONE = { w: 390, h: 760 }, DESK = { w: 1280, h: 800 };
+const size = (s: Step) => (s.wide ? DESK : PHONE);
 
-// Built from the app's own menu, so a new screen joins the tour by itself.
+// Operational screens come from the app's own menu, so a new screen joins the tour by itself.
 export function tourSteps(): Step[] {
-  const s = (who: Who, route: string, title: string, text: string, tap?: string): Step => ({ who, route, title, text, tap });
-  const who = (roles: string[], group: string): Who => group !== 'labour' ? 'owner' : roles.includes('worker') ? 'worker' : roles.includes('hirer') ? 'hirer' : 'owner';
-  const order: Who[] = ['owner', 'hirer', 'worker'];
+  const s = (part: string, who: Who, route: string, title: string, text: string, extra: Partial<Step> = {}): Step => ({ part, who, route, title, text, ...extra });
+  const land = (id: string, title: string, text: string) => s('Landing page (computer)', 'public', '', title, text, { wide: true, sel: '#s-' + id });
+  const money = ['wages', 'finance', 'changes', 'cashplan', 'reports'], admin = ['backup', 'team', 'audit'], skip = ['command', 'approvals', 'agentmap', 'docs', 'labourai'];
+  const screens = (part: string, ids: (id: string) => boolean) => VIEWS.filter((v) => ids(v.id)).map((v) => {
+    const who: Who = v.id === 'bookings' ? 'hirer' : v.roles.includes('owner') ? 'owner' : v.roles.includes('worker') ? 'worker' : 'hirer';
+    return s(part, who, v.id, v.label, v.help);
+  });
   return [
-    s('public', '', 'Start page', 'Choose what you want to do: find work, hire workers, or run a company.'),
-    s('public', '', 'The menu', 'Tap the three lines to move anywhere.', '.burger'),
-    s('public', 'signin/worker', 'Register', 'Fill your name, mobile number, PIN and skill, then tap Register.'),
-    s('public', 'workflow', 'Work flow', 'The steps of a job. Tap a step to see its modules.'),
-    s('public', 'modules', 'All modules', 'Modules and agents are kept in groups.'),
-    ...GROUPS.map((g) => s('public', 'group/' + g.id, g.name, g.about + '.')),
-    s('owner', '', 'Company home', 'Large buttons for each job.'),
-    ...order.flatMap((w) => [
-      ...(w === 'worker' ? [s('worker', '', 'Worker home', 'A worker sees only what a worker needs.')] : []),
-      ...VIEWS.filter((v) => who(v.roles, v.group) === w).flatMap((v) => v.id !== 'command' ? [s(w, v.id, v.label, v.help)]
-        : [s(w, v.id, v.label, 'A job given in plain words: the summary and the actions waiting for approval.'), s(w, 'command/steps', 'What each agent did', 'Every agent, its findings, sources and how sure it is.')]),
-    ]),
-    s('public', 'whatsnew', "What's new", 'Changes in every version.'),
-    s('public', 'help', 'Help', 'Play this tour or make the PDF from here.'),
+    land('hero', 'What BuildCOSE is', 'Construction operating system and employment platform.'),
+    land('solutions', 'One platform, every stakeholder', 'Six entry points. What is not built yet is labelled.'),
+    land('how', 'Construction lifecycle', 'From tender to maintenance, with what works today.'),
+    land('agents', 'AI agents', 'The managing agent and specialists, with a fictional example.'),
+    land('product', 'Enterprise management', 'Capabilities, marked Working or Preview.'),
+    land('employ', 'Employment ecosystem', 'Workers, mastris, contractors and homeowners.'),
+    land('demo', 'Demonstration', 'Sample project, walkthrough and help.'),
+    s('Landing page (phone)', 'public', '', 'Landing page on a phone', 'The same page on a small screen.'),
+    s('Entry points', 'public', 'signin/choose', 'Choose your role', 'Each stakeholder starts here.'),
+    s('Entry points', 'public', 'signin/company', 'Company registration', 'Name, mobile and PIN.'),
+    s('Entry points', 'public', 'signin/worker', 'Worker registration', 'Skill, area, rate, age and consent.'),
+    s('Entry points', 'public', 'signin/login', 'Sign in', 'Mobile and PIN.'),
+    s('Entry points', 'public', 'info/suppliers', 'Suppliers: coming soon', 'Stated plainly.'),
+    s('Dashboards', 'owner', '', 'Company dashboard (computer)', 'Management command centre with figures from records.', { wide: true }),
+    s('Dashboards', 'owner', '', 'Company dashboard (phone)', 'The same on a phone.'),
+    s('Dashboards', 'house', '', 'Home builder dashboard', 'Budget, spending, progress, materials and workers.'),
+    s('Dashboards', 'worker', '', 'Worker dashboard', 'Large buttons, voice, bookings and money.'),
+    s('Dashboards', 'hirer', '', 'Hirer dashboard', 'Post work, find workers, follow bookings.'),
+    s('Navigation', 'owner', '', 'Menu on a phone', 'Every screen, by work group.', { tap: '.bottomnav button:last-child' }),
+    s('Agents', 'owner', 'command', 'Agent command centre', 'The job, its result and the actions waiting for approval.', { wide: true }),
+    s('Agents', 'owner', 'command', 'Command centre on a phone', 'Managing agent result.'),
+    s('Agents', 'owner', 'command/steps', 'Execution plan and audit', 'Each agent, its findings, sources and how sure it is.'),
+    s('Agents', 'owner', 'approvals', 'Approval centre', 'Everything waiting for a person.'),
+    s('Agents', 'owner', 'agentmap', 'Agent map', 'Every agent and how a job flows.'),
+    s('Agents', 'owner', 'docs', 'Bid documents', 'Specialists read bid files and cite them.'),
+    s('Agents', 'hirer', 'labourai', 'Labour assistant', 'Say what workers you need.'),
+    ...screens('Operations', (id) => !money.includes(id) && !admin.includes(id) && !skip.includes(id)),
+    ...screens('Money and reports', (id) => money.includes(id)),
+    s('Money and reports', 'owner', 'reports', 'Reports on a computer', 'Site, budget, cash flow, client and lender views.', { wide: true }),
+    s('Operations', 'owner', 'schedule', 'Schedule timeline', 'Activities against today.', { wide: true }),
+    s('Operations', 'owner', 'stores', 'Stores on a computer', 'Stock, indent, receipt and issue.', { wide: true }),
+    ...screens('Security and administration', (id) => admin.includes(id)),
+    s('Security and administration', 'public', 'info/privacy', 'Privacy policy (draft)', 'What is stored and who sees it.'),
+    s('Help', 'public', 'help', 'Help', 'Guides and walkthrough.'),
+    s('Help', 'public', 'whatsnew', "What's new", 'Changes in every version.'),
   ];
 }
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const place = (frame: HTMLIFrameElement, s: Step) => { frame.width = String(size(s).w); frame.height = String(size(s).h); };
 
-// Puts the frame on a step and waits until the screen has finished loading.
+/** Puts the frame on a step. True only when that screen has really finished loading. */
 async function show(frame: HTMLIFrameElement, step: Step, lang: string) {
+  const { w } = size(step);
+  const key = `${step.who}:${w}`;
   const src = `${location.pathname}?tour=${step.who}&lang=${lang}`;
-  const fresh = !frame.getAttribute('src')?.startsWith(src + '&') || !!step.tap || !frame.contentDocument?.querySelector('main');
+  const fresh = frame.dataset.key !== key || !!step.tap || !frame.contentDocument?.querySelector('main');
+  place(frame, step);
   if (fresh) {
-    await new Promise<void>((done) => { frame.onload = () => done(); frame.src = `${src}&n=${Date.now()}#/${step.route}`; });
+    await new Promise<void>((done) => { const give = setTimeout(done, 30_000); frame.onload = () => { clearTimeout(give); done(); }; frame.src = `${src}&n=${Date.now()}#/${step.route}`; });
+    frame.dataset.key = key;
   } else frame.contentWindow!.location.hash = '/' + step.route;
   const settle = async () => {
     let quiet = 0;
-    for (let i = 0; i < 60 && quiet < 3; i++) {
-      await pause(150);
-      const w = frame.contentWindow as any;
-      quiet = w?.document.querySelector('main') && !w.__pending ? quiet + 1 : 0;
+    for (let i = 0; i < 150 && quiet < 3; i++) {
+      await pause(120);
+      const doc = frame.contentDocument, main = doc?.querySelector('main');
+      if (doc?.querySelector('[data-sample-error]')) return false;
+      const loading = !main || (frame.contentWindow as any).__pending || /Loading|Preparing the sample/.test(main.textContent ?? '');
+      quiet = loading ? 0 : quiet + 1;
     }
+    return quiet >= 3;
   };
-  await settle();
-  if (step.tap) { frame.contentDocument?.querySelector<HTMLElement>(step.tap)?.click(); await pause(300); await settle(); }
+  let ok = await settle();
+  if (ok && step.tap) { frame.contentDocument?.querySelector<HTMLElement>(step.tap)?.click(); await pause(350); ok = await settle(); }
+  return ok;
+}
+
+/** A picture that is nearly one flat colour is a failed capture. */
+async function looksBlank(url: string) {
+  const img = new Image(); img.src = url; await img.decode();
+  const c = document.createElement('canvas'); c.width = 60; c.height = 90;
+  const g = c.getContext('2d')!; g.drawImage(img, 0, 0, 60, 90);
+  const d = g.getImageData(0, 0, 60, 90).data, seen = new Map<string, number>();
+  for (let i = 0; i < d.length; i += 4) { const k = `${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`; seen.set(k, (seen.get(k) ?? 0) + 1); }
+  return Math.max(...seen.values()) / (d.length / 4) > 0.995;
 }
 
 export function Tour() {
@@ -58,7 +107,8 @@ export function Tour() {
   const [steps] = useState(tourSteps);
   const [mode, setMode] = useState<'idle' | 'play' | 'pdf'>('idle');
   const [i, setI] = useState(0); const [paused, setPaused] = useState(false); const [ready, setReady] = useState(false);
-  const [onlyNew, setOnlyNew] = useState(false); const [aloud, setAloud] = useState(false); const [pdf, setPdf] = useState<{ url: string; name: string; file: File } | null>(null);
+  const [onlyNew, setOnlyNew] = useState(false); const [aloud, setAloud] = useState(false);
+  const [pdf, setPdf] = useState<{ url: string; name: string; file: File; shots: number; missed: string[] } | null>(null);
   const done = useRef<HTMLDivElement>(null);
   // A page shown inside another page (such as an editor preview) may not be allowed to save files.
   const embedded = window.self !== window.top;
@@ -78,6 +128,7 @@ export function Tour() {
   useEffect(() => {
     if (mode !== 'play' || !ready || paused || !step) return;
     let timer = 0, live = true;
+    if (step.sel) frame.current?.contentDocument?.querySelector(step.sel)?.scrollIntoView();
     const next = () => { if (live) { if (i + 1 < list.length) { setReady(false); setI(i + 1); } else setPaused(true); } };
     if (aloud && window.speechSynthesis) {
       const u = new SpeechSynthesisUtterance(`${step.title}. ${step.text}`); u.lang = 'en-IN';
@@ -87,7 +138,7 @@ export function Tour() {
     return () => { live = false; clearTimeout(timer); window.speechSynthesis?.cancel(); };
   }, [mode, ready, paused, i, aloud]);
 
-  const close = () => { if (mode === 'pdf') say('PDF cancelled. Tap Make PDF to start again.'); stop.current = true; setMode('idle'); setPaused(false); };
+  const close = () => { if (mode === 'pdf') say('PDF cancelled. Tap Make a fresh PDF to start again.'); stop.current = true; setMode('idle'); setPaused(false); };
   useEffect(() => { if (pdf) done.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [pdf]);
   const canShare = !!pdf && !!navigator.canShare?.({ files: [pdf.file] });
   const share = () => navigator.share({ files: [pdf!.file], title: pdf!.name }).catch((e) => { if (e.name !== 'AbortError') say('Sharing is not allowed here. Open the app in its own tab.'); });
@@ -97,69 +148,106 @@ export function Tour() {
     if (!list.length) return say('No changed screens in this version.');
     stop.current = false; setPdf(null); setI(0); setPaused(false); setMode('pdf');
     try {
+      // Build the sample company once, up front. If that fails there is nothing to photograph.
+      const sample = await fetch('/sample/tour', { signal: AbortSignal.timeout(90_000) });
+      if (!sample.ok) throw new Error(`the sample company could not be prepared (server answered ${sample.status}: ${(await sample.json().catch(() => ({}))).error ?? 'no details'})`);
       const [{ jsPDF }, { domToJpeg }] = await Promise.all([import('jspdf'), import('modern-screenshot')]);
       await pause(100);
       const doc = new jsPDF({ unit: 'pt', format: 'a4' });
       let y = 70;
-      const line = (text: string, size = 11, bold = false) => {
-        doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size);
-        for (const part of doc.splitTextToSize(text, 515)) { if (y > 800) { doc.addPage(); y = 60; } doc.text(part, 40, y); y += size * 1.5; }
+      const line = (text: string, pt = 11, bold = false) => {
+        doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(pt);
+        for (const part of doc.splitTextToSize(text, 515)) { if (y > 800) { doc.addPage(); y = 60; } doc.text(part, 40, y); y += pt * 1.45; }
       };
-      line('RaMYOS BuildCOSE', 22, true); line(`Walkthrough, version ${VERSION}`, 14);
-      line(`Made by the app on ${new Date().toLocaleDateString('en-IN')}. ${list.length} screens. All names and figures are invented samples.`);
-      y += 16; line("What's new", 15, true);
-      for (const r of CHANGELOG) { line(`Version ${r.version} (${r.date})`, 12, true); r.changes.forEach((c) => line(`- ${c.text}`)); y += 6; }
+      doc.setFillColor(25, 46, 76); doc.rect(0, 0, 595, 190, 'F'); doc.setTextColor(255, 255, 255);
+      line('BuildCOSE', 28, true); y += 4; line('Comprehensive Integrated Construction Operating System & Employment Platform', 12);
+      line('From Tender to Handover. From Site to Balance Sheet.', 11); line(`Product walkthrough, version ${VERSION}. A RaMYOS initiative.`, 11);
+      doc.setTextColor(23, 42, 70); y = 220;
+      line(`Made by the app on ${new Date().toLocaleDateString('en-IN')}. All names and figures are invented samples.`);
+      y += 8; line("New in this version", 13, true); CHANGELOG[0].changes.forEach((c) => line(`- ${c.text}`));
+      y += 8; line('Still in preview or not built', 13, true);
+      line(`Preview modules: ${MODULES.filter((m) => m.status !== 'Working').map((m) => m.name).join(', ')}. Preview agents: ${AGENTS.filter((a) => a.status !== 'Working').map((a) => a.name).join(', ')}.`);
+      line('Not built: supplier sign-in, independent consultant sign-in, maintenance after handover, PIN self-reset, real SMS and payments, production-grade storage.');
+
+      const missed: string[] = []; let shots = 0, part = '';
       for (let n = 0; n < list.length; n++) {
         if (stop.current) return;
         setI(n);
-        const s = list[n];
-        const el = frame.current;
-        if (!el) throw new Error('the walkthrough window was closed');
-        await show(el, s, lang);
-        // Closed while the screen was loading: stop quietly.
-        if (stop.current || !el.isConnected) return;
-        // The capture copies attributes, not the live choice, so mark chosen dropdown options.
-        el.contentDocument!.querySelectorAll('select').forEach((el) => Array.from(el.options).forEach((o) => o.toggleAttribute('selected', o.selected)));
-        const img = await domToJpeg(el.contentDocument!.documentElement, { width: W, height: H, scale: 1.5, quality: 0.8, backgroundColor: '#f6f6fa' });
+        const s = list[n], { w, h } = size(s);
+        let img = '', iw = w, ih = h;
+        for (let attempt = 0; attempt < 2 && !img; attempt++) {
+          const el = frame.current;
+          if (!el) throw new Error('the walkthrough window was closed');
+          if (attempt) el.dataset.key = '';
+          const loaded = await show(el, s, lang);
+          if (stop.current || !el.isConnected) return;
+          if (!loaded) continue;
+          const page = el.contentDocument!;
+          // The capture copies attributes, not the live choice, so mark chosen dropdown options.
+          page.querySelectorAll('select').forEach((x) => Array.from(x.options).forEach((o) => o.toggleAttribute('selected', o.selected)));
+          const node = s.sel ? page.querySelector<HTMLElement>(s.sel) : page.documentElement;
+          if (!node || (node.textContent ?? '').trim().length < 20) continue;
+          if (s.sel) { iw = node.offsetWidth; ih = node.offsetHeight; }
+          const shot = await domToJpeg(node, { width: iw, height: ih, scale: s.wide ? 1 : 1.4, quality: 0.78, backgroundColor: [node, page.body].map((x) => getComputedStyle(x).backgroundColor).find((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') ?? '#ffffff', timeout: 15_000 });
+          if (!(await looksBlank(shot))) img = shot;
+        }
         if (stop.current) return;
-        doc.addPage(); y = 40;
-        line(`${n + 1}. ${s.title}${changed(s.route.split('/')[0]) ? `   [Changed in v${VERSION}]` : ''}`, 14, true); line(s.text);
-        const h = Math.min(800 - y, 660), w = h * W / H;
-        doc.addImage(img, 'JPEG', (595 - w) / 2, y, w, h); doc.rect((595 - w) / 2, y, w, h);
+        if (!img) { missed.push(s.title); continue; }
+        shots++;
+        doc.addPage('a4', s.wide ? 'landscape' : 'portrait'); y = 36;
+        const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
+        if (s.part !== part) { part = s.part; doc.setTextColor(56, 95, 145); line(part.toUpperCase(), 9, true); doc.setTextColor(23, 42, 70); }
+        line(`${s.title}${changed(s.route.split('/')[0]) ? `   [Changed in v${VERSION}]` : ''}`, 14, true); line(s.text);
+        const room = pageH - 36 - y, scale = Math.min((pageW - 80) / iw, room / ih);
+        doc.addImage(img, 'JPEG', (pageW - iw * scale) / 2, y, iw * scale, ih * scale); doc.setDrawColor(200, 210, 225); doc.rect((pageW - iw * scale) / 2, y, iw * scale, ih * scale);
       }
+      if (!shots) throw new Error('no screen could be captured on this device. Use the ready copy.');
+      doc.addPage('a4', 'portrait'); y = 60; line('Capture check', 14, true); line(`${shots} of ${list.length} screens captured and checked.`);
+      if (missed.length) { line('Not captured (left out rather than printed blank):', 11, true); missed.forEach((m) => line(`- ${m}`)); }
       const name = `BuildCOSE_Walkthrough_v${VERSION}.pdf`;
       const file = new File([doc.output('blob')], name, { type: 'application/pdf' });
-      setPdf({ url: URL.createObjectURL(file), name, file });
-      say('PDF is ready. Tap Download.');
+      setPdf({ url: URL.createObjectURL(file), name, file, shots, missed });
+      say(missed.length ? `PDF made. ${missed.length} screen(s) could not be captured.` : 'PDF is ready. Tap Download.');
     } catch (e: any) { if (!stop.current) say(`Could not make the PDF: ${e.message}`); }
     finally { setMode('idle'); }
   };
 
-  const scale = Math.min(1, (window.innerWidth - 16) / W, (window.innerHeight - 190) / H);
+  const view = step ? size(step) : PHONE;
+  const scale = Math.min(1, (window.innerWidth - 16) / view.w, (window.innerHeight - 190) / view.h);
   return <>
-    <div className="card">
-      <p>The app shows every screen by itself, using invented sample data. Your own data is never shown.</p>
-      <label className="check"><input type="checkbox" checked={onlyNew} onChange={(e) => { setOnlyNew(e.target.checked); setI(0); }} /> Only screens changed in version {VERSION}</label>
-      <label className="check"><input type="checkbox" checked={aloud} onChange={(e) => setAloud(e.target.checked)} /> Read the captions aloud</label>
-      <div className="row"><button onClick={play}>▶ Play tour</button><button className="alt" onClick={makePdf} disabled={mode !== 'idle'}>📄 Make PDF</button></div>
-      {embedded && <p className="hint">You are viewing the app inside another page, which may block downloads. <a href={`${location.pathname}#/tour`} target="_blank" rel="noopener">Open the app in its own tab</a>, then make the PDF there.</p>}
-      {pdf && <div ref={done} className="msg"><b>✅ {pdf.name} is ready</b>
-        <div className="row"><a className="button" href={pdf.url} download={pdf.name}>⬇ Download</a>{canShare && <button className="alt" onClick={share}>📤 Share or save</button>}</div></div>}
+    <div className="card"><b>Walkthrough PDF with screenshots</b>
+      <p>The ready copy downloads at once. It was made by this app's own PDF maker for version {VERSION}.</p>
+      <a className="button gold" href={READY_PDF} download><Download size={18} />Download ready PDF</a>
     </div>
-    <div className="card"><h3>To make a video</h3><p>Start your phone or computer screen recorder, then tap Play tour. Stop recording when it ends. Choose the language at the top before you start.</p></div>
-    {mode !== 'idle' && step && <div className="player" role="dialog" aria-label="Walkthrough">
-      <div className="caption"><b>{i + 1}/{list.length} · {step.title}</b>{changed(step.route.split('/')[0]) && <span className="new">Changed in v{VERSION}</span>}<br />{mode === 'pdf' ? <>Making the PDF: screen {i + 1} of {list.length}. Please wait, do not close.<br /><progress max={list.length} value={i + 1} /></> : step.text}</div>
-      <div style={{ width: W * scale, height: H * scale }}><iframe ref={frame} title="Screen being shown" width={W} height={H} style={{ transform: `scale(${scale})` }} /></div>
+    <div className="card"><b>Make a fresh one on this device</b>
+      <p>{list.length} screens, phone and computer views, invented sample data only. It can take a few minutes on a phone.</p>
+      <label className="check"><input type="checkbox" checked={onlyNew} disabled={mode !== 'idle'} onChange={(e) => { setOnlyNew(e.target.checked); setI(0); }} /> Only screens changed in version {VERSION}</label>
+      <button onClick={makePdf} disabled={mode !== 'idle'}><FileText size={18} />Make a fresh PDF</button>
+      {mode === 'pdf' && step && <div className="msg" role="status" style={{ marginTop: 12 }}>Screen {i + 1} of {list.length}: {step.title}. Keep this page open.<progress max={list.length} value={i + 1} /><div className="row"><button className="alt small" onClick={close}><X size={16} />Cancel PDF</button></div></div>}
+      {embedded && <p><small>You are viewing the app inside another page, which may block downloads. <a href={`${location.pathname}#/tour`} target="_blank" rel="noopener">Open the app in its own tab</a>.</small></p>}
+      {pdf && <div ref={done} className="msg" style={{ marginTop: 12 }}><b>{pdf.name} is ready</b>
+        <div><small>{pdf.shots} screens captured{pdf.missed.length ? `; not captured: ${pdf.missed.join(', ')}` : ', none blank'}.</small></div>
+        <div className="row"><a className="button" href={pdf.url} download={pdf.name}><Download size={18} />Download</a>{canShare && <button className="alt" onClick={share}><Share2 size={18} />Share or save</button>}</div></div>}
+    </div>
+    <details className="add"><summary>Optional: slideshow for a video</summary>
+      <p>Start your screen recorder, then play. Stop recording when it ends.</p>
+      <label className="check"><input type="checkbox" checked={aloud} onChange={(e) => setAloud(e.target.checked)} /> Read the captions aloud</label>
+      <button className="alt" onClick={play} disabled={mode !== 'idle'}><Play size={18} />Play slideshow</button>
+    </details>
+    {mode === 'pdf' && <iframe ref={frame} className="workframe" title="Screen being captured" tabIndex={-1} aria-hidden="true" width={PHONE.w} height={PHONE.h} />}
+    {mode === 'play' && step && <div className="player" role="dialog" aria-label="Walkthrough slideshow">
+      <div className="caption"><b>{i + 1}/{list.length} · {step.title}</b>{changed(step.route.split('/')[0]) && <span className="new">Changed in v{VERSION}</span>}<br />{step.text}</div>
+      <div style={{ width: view.w * scale, height: view.h * scale }}><iframe ref={frame} title="Screen being shown" width={view.w} height={view.h} style={{ transform: `scale(${scale})` }} /></div>
       <div className="controls">
-        {mode === 'play' && <><button className="alt" disabled={i === 0} onClick={() => { setReady(false); setI(i - 1); }}>⏮</button>
-          <button className="alt" onClick={() => setPaused(!paused)}>{paused ? '▶' : '⏸'}</button>
-          <button className="alt" disabled={i + 1 >= list.length} onClick={() => { setReady(false); setI(i + 1); }}>⏭</button></>}
-        <button className="alt" onClick={close}>{mode === 'pdf' ? '✕ Cancel PDF' : '✕ Close'}</button>
+        <button className="alt" aria-label="Previous" disabled={i === 0} onClick={() => { setReady(false); setI(i - 1); }}><SkipBack size={18} /></button>
+        <button className="alt" aria-label={paused ? 'Play' : 'Pause'} onClick={() => setPaused(!paused)}>{paused ? <Play size={18} /> : <Pause size={18} />}</button>
+        <button className="alt" aria-label="Next" disabled={i + 1 >= list.length} onClick={() => { setReady(false); setI(i + 1); }}><SkipForward size={18} /></button>
+        <button className="alt" onClick={close}><X size={18} />Close</button>
       </div>
     </div>}
   </>;
 }
 
 export function WhatsNew() {
-  return <><h2>What's new</h2>{CHANGELOG.map((r) => <div className="card" key={r.version}><h3>Version {r.version} · {r.date}</h3><ul>{r.changes.map((c) => <li key={c.text}>{c.text}</li>)}</ul></div>)}</>;
+  return <><h1>What's new</h1>{CHANGELOG.map((r) => <div className="card" key={r.version}><h3 style={{ marginTop: 0 }}>Version {r.version} · {r.date}</h3><ul>{r.changes.map((c) => <li key={c.text}>{c.text}</li>)}</ul></div>)}</>;
 }

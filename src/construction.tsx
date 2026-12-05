@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Mic } from 'lucide-react';
 import { api, useData, useAct, useApp, Form, Table, Add, today, store, listen } from './ui.tsx';
 import { SKILLS, TEMPLATES } from '../shared/catalog.ts';
 
@@ -108,7 +109,7 @@ function DprFor({ pid }: { pid: string }) {
   const { lang, say, t } = useApp(); const act = useAct(); const [list, reload] = useData<any[]>(`/dpr/${pid}`); const [note, setNote] = useState('');
   return <>
     <div className="card"><textarea rows={4} style={{ width: '100%' }} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Today's work, problems, material needed" />
-      <div className="row"><button className="alt" onClick={() => listen(lang, (s) => setNote((n) => `${n} ${s}`.trim()), say)}>🎤 {t('Voice')}</button><button onClick={() => act(async () => { await api(`/dpr/${pid}`, { date: today(), note }); setNote(''); reload(); })}>{t('Save')}</button></div></div>
+      <div className="row"><button className="alt" onClick={() => listen(lang, (s) => setNote((n) => `${n} ${s}`.trim()), say)}><Mic size={18} />{t('Voice')}</button><button onClick={() => act(async () => { await api(`/dpr/${pid}`, { date: today(), note }); setNote(''); reload(); })}>{t('Save')}</button></div></div>
     <Table head={['Date', 'Report', 'By']} rows={(list ?? []).map((d) => [d.date, d.note, d.by])} />
   </>;
 }

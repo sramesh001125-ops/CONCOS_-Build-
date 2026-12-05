@@ -12,6 +12,7 @@ import { procureRoutes } from './procure/routes.ts';
 import { practiceRoutes } from './practice.ts';
 import { storesRoutes } from './stores.ts';
 import { backupRoutes } from './backup.ts';
+import { dashboardRoutes } from './dashboard.ts';
 
 export function createApp(db: Db, file: string | null = null) {
   const app = express();
@@ -22,7 +23,7 @@ export function createApp(db: Db, file: string | null = null) {
   mountMcp(app, db);
   const api = express.Router();
   app.use('/api', (req, _res, next) => { req.body ??= {}; next(); }, api);
-  authRoutes(db, api); constructionRoutes(db, api); rozgarRoutes(db, api); operationsRoutes(db, api); agentRoutes(db, api); storesRoutes(db, api); backupRoutes(db, api, file); registerRoutes(db, api); procureRoutes(db, api); practiceRoutes(db, api);
+  authRoutes(db, api); constructionRoutes(db, api); rozgarRoutes(db, api); operationsRoutes(db, api); agentRoutes(db, api); storesRoutes(db, api); backupRoutes(db, api, file); registerRoutes(db, api); procureRoutes(db, api); practiceRoutes(db, api); dashboardRoutes(db, api);
   api.use((_req, res) => { res.status(404).json({ error: 'Not found' }); });
   app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     // Rule violations carry plain messages; anything unexpected is logged, not shown.

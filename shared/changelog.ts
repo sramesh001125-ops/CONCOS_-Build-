@@ -1,6 +1,15 @@
 // Add an entry here for every release, newest first. The app's What's New page, the tour and the PDF read this.
 // `screens` are route names; those screens are marked "Changed" in the tour. A test keeps package.json in step.
 export const CHANGELOG: { version: string; date: string; changes: { text: string; screens?: string[] }[] }[] = [
+  { version: '3.1', date: '2026-12-05', changes: [
+    { text: 'New visual identity: logo, colours, fonts, icons, start-up screen, light and dark themes.', screens: [''] },
+    { text: 'New public page: stakeholders, construction lifecycle, AI agents, enterprise management, employment and a fictional-data sample you can explore.', screens: ['', 'p'] },
+    { text: 'A separate first screen for company, home builder, worker and hirer, built from your own records.', screens: [''] },
+    { text: 'Sidebar on computers, bottom bar on phones, breadcrumbs, screen search and an approval centre.', screens: ['approvals'] },
+    { text: 'Agent command centre redesigned: execution plan, independent audit, proposed actions, job history and a confirmation before approval.', screens: ['command'] },
+    { text: 'Search and status filters on lists, and a timeline chart on the schedule.', screens: ['schedule'] },
+    { text: 'Walkthrough PDF: a ready copy downloads at once; a fresh one checks every screenshot, covers phone and computer, and the slideshow for video is optional. Fixes blank pages.', screens: ['tour', 'help'] },
+  ] },
   { version: '3.0', date: '2026-12-05', changes: [
     { text: 'Agent command centre: type or speak a job; a managing agent plans it, specialist agents check records with sources and confidence, and you approve or reject what they propose.', screens: ['command'] },
     { text: 'Agents for every work group, including labour: reads a labour request, plans labour from the schedule, matches workers, chases bookings and checks rates.', screens: ['labourai', 'command'] },

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { App as Ctx, api, setToken, hasToken, listen, store, SAMPLE_LANG } from './ui.tsx';
+import { Menu, ArrowLeft, Bell, Moon, Sun, LogOut, LogIn, Mic, MoreHorizontal } from 'lucide-react';
+import { App as Ctx, api, setToken, hasToken, listen, store, SAMPLE, SAMPLE_LANG, useApp } from './ui.tsx';
 import { Tour, WhatsNew } from './tour.tsx';
 import { VERSION } from '../shared/changelog.ts';
 import { tr, type Lang } from './i18n.ts';
@@ -7,14 +8,30 @@ import { VIEWS, SCREEN_AGENTS } from './nav.tsx';
 import { ScreenAgents } from './agents.tsx';
 import { useAutoBackup } from './backup.tsx';
 import { GROUPS } from '../shared/catalog.ts';
-import { go, Welcome, Home, Workflow, Modules, Group, Help, SignIn } from './pages.tsx';
+import { go, AllScreens, Workflow, Modules, Group, Help, SignIn } from './pages.tsx';
+import { Landing } from './landing.tsx';
+import { Info } from './info.tsx';
+import { Enterprise, Homeowner, Worker, Hirer } from './dashboard.tsx';
+import { Icon } from './icons.tsx';
+import { Logo, Splash } from './brand.tsx';
 
 const path = () => location.hash.replace(/^#\/?/, '');
+const STAFF = ['owner', 'manager', 'engineer', 'supervisor', 'storekeeper', 'accountant', 'auditor'];
+const TABS: Record<string, string[]> = { staff: ['command', 'approvals', 'projects'], worker: ['rozgar', 'bookings', 'messages'], hire: ['post', 'search', 'bookings'], house: ['stores', 'command', 'approvals'] };
+const SHORT: Record<string, string> = { command: 'Agents', approvals: 'Approvals', projects: 'Projects', rozgar: 'Find work', bookings: 'Bookings', messages: 'Messages', post: 'Post work', search: 'Workers', stores: 'Stores' };
 
+/** Global search over the screens this person may open. */
+function Jump({ views }: { views: typeof VIEWS }) {
+  const { t } = useApp(); const [q, setQ] = useState('');
+  const hits = q.trim() ? views.filter((v) => `${v.label} ${t(v.label)} ${v.help}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
+  return <div className="search"><input type="search" aria-label="Search screens" placeholder="Search screens" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && hits[0]) { go(hits[0].id); setQ(''); } if (e.key === 'Escape') setQ(''); }} />
+    {hits.length > 0 && <div className="results">{hits.map((v) => <button key={v.id} onClick={() => { go(v.id); setQ(''); }}><Icon id={v.id} size={16} />{t(v.label)}</button>)}</div>}</div>;
+}
 export default function App() {
   const [lang, setLang] = useState<Lang>((SAMPLE_LANG as Lang) || (store.get('lang') as Lang) || 'en'); const t = tr(lang);
+  const [theme, setTheme] = useState(store.get('theme') === 'dark' ? 'dark' : 'light');
   const [user, setUser] = useState<any>(null); const [loading, setLoading] = useState(hasToken());
-  const [route, setRoute] = useState(path()); const [menu, setMenu] = useState(false); const [msg, setMsg] = useState('');
+  const [route, setRoute] = useState(path()); const [menu, setMenu] = useState(false); const [narrow, setNarrow] = useState(false); const [msg, setMsg] = useState(''); const [waiting, setWaiting] = useState(0);
   const depth = useRef(0);
   useAutoBackup(user);
   useEffect(() => { if (hasToken()) api('/me').then((r) => setUser({ ...r.user, org: r.org })).catch((e) => { if (e.status === 401) setToken(''); }).finally(() => setLoading(false)); }, []);
@@ -24,61 +41,101 @@ export default function App() {
     window.addEventListener('hashchange', count);
     return () => window.removeEventListener('hashchange', count);
   }, []);
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { if (msg) { const id = setTimeout(() => setMsg(''), 6000); return () => clearTimeout(id); } }, [msg]);
+  useEffect(() => { if (user) api('/agent/overview').then((o) => setWaiting(o.approvals.length)).catch(() => {}); }, [user?.id, route]);
 
   const back = () => { if (depth.current > 0) { depth.current -= 2; history.back(); } else go(''); };
   const mine = user ? VIEWS.filter((v) => v.roles.includes(user.role)) : [];
   const [head, arg] = route.split('/');
   const view = VIEWS.find((v) => v.id === head);
-  const voice = () => listen(lang, (s) => { const hit = mine.find((v) => s.toLowerCase().includes(t(v.label).toLowerCase())); hit ? go(hit.id) : setMsg(user ? `Heard "${s}". Say a menu name.` : 'Sign in first.'); }, setMsg);
+  const house = !!user && user.role === 'owner' && String(user.org ?? '').startsWith('House of ');
+  const voice = () => listen(lang, (s) => { const hit = mine.find((v) => s.toLowerCase().includes(t(v.label).toLowerCase())); hit ? go(hit.id) : setMsg(`Heard "${s}". Say a menu name.`); }, setMsg);
   const onIn = async (r: any) => { setToken(r.token); const me = await api('/me'); setUser({ ...me.user, org: me.org }); const next = '#/' + (view && view.roles.includes(me.user.role) ? view.id : ''); if (location.hash !== next) depth.current -= 1; location.replace(next); };
   const signOut = () => { setToken(''); store.set('queue', null); location.hash = ''; location.reload(); };
+  const language = <select aria-label="Language" value={lang} onChange={(e) => { setLang(e.target.value as Lang); store.set('lang', e.target.value); }}><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select>;
+  const toggleTheme = () => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); store.set('theme', next === 'dark' ? 'dark' : null); };
+
+  const isPublic = !loading && (head === 'p' || (!user && (route === '' || head === 'info')));
+  const sampleBar = SAMPLE && window.self === window.top && <div className="samplebar"><span>Fictional sample data · read only</span><button className="alt small" onClick={() => { location.href = location.pathname; }}>Exit sample</button></div>;
 
   const page = () => {
-    if (loading) return <p>Loading...</p>;
+    if (loading) return <div className="empty">Loading…</div>;
     if (head === 'workflow') return <Workflow />;
     if (head === 'modules') return <Modules />;
     if (head === 'group') return <Group id={arg} />;
     if (head === 'help') return <Help />;
-    if (head === 'tour') return <><h2>Walkthrough</h2><Tour /></>;
+    if (head === 'info') return <Info page={arg} />;
+    if (head === 'tour') return <><h1>Walkthrough</h1><Tour /></>;
     if (head === 'whatsnew') return <WhatsNew />;
+    if (head === 'screens' && user) return <><h1>All screens</h1><AllScreens /></>;
     if (view) {
       if (!user) return <SignIn start="login" onIn={onIn} />;
-      if (!view.roles.includes(user.role)) return <p className="card">Your role does not have this page.</p>;
-      return <><h2>{view.icon} {t(view.label)}</h2><p className="hint">{view.help}</p>{view.el}{SCREEN_AGENTS[view.id] && <ScreenAgents key={view.id} ids={SCREEN_AGENTS[view.id]} />}</>;
+      if (!view.roles.includes(user.role)) return <div className="empty">Your role does not have this page.</div>;
+      return <><div className="pagehead"><span className="ico"><Icon id={view.id} size={22} /></span><div><h1>{t(view.label)}</h1><p>{view.help}</p></div></div>{view.el}{SCREEN_AGENTS[view.id] && <ScreenAgents key={view.id} ids={SCREEN_AGENTS[view.id]} />}</>;
     }
     if (head === 'signin' && !user) return <SignIn key={arg} start={(arg as any) || 'login'} onIn={onIn} />;
-    return user ? <Home /> : <Welcome voice={voice} />;
+    if (!user) return <SignIn key="choose" start="choose" onIn={onIn} />;
+    if (user.role === 'worker') return <Worker />;
+    if (['hirer', 'mastri'].includes(user.role)) return <Hirer />;
+    return house ? <Homeowner /> : <Enterprise />;
   };
 
-  const Link = ({ to, icon, label }: { to: string; icon: string; label: string }) => <button className={`navlink ${route === to ? 'on' : ''}`} onClick={() => { setMenu(false); go(to); }}><span aria-hidden="true">{icon}</span> {label}</button>;
+  const ctx = { lang, t, user, say: setMsg };
+  const toast = msg && <div className="toast" role="status">{msg}</div>;
+  if (isPublic) return <Ctx.Provider value={ctx}><Splash />{sampleBar}{head === 'info'
+    ? <div className="site"><header className="sitehead"><div className="wrap"><button className="logobtn" onClick={() => go('')}><Logo size={36} /></button><span style={{ flex: 1 }} />{language}<button className="alt" onClick={back}><ArrowLeft size={16} /> {t('Back')}</button></div></header><main><Info page={arg} /></main></div>
+    : <Landing section={head === 'p' ? arg : undefined} signedIn={!!user} language={language} />}{toast}</Ctx.Provider>;
+
+  const tabs = user ? TABS[house ? 'house' : STAFF.includes(user.role) ? 'staff' : user.role === 'worker' ? 'worker' : 'hire'].filter((id) => mine.some((v) => v.id === id)) : [];
+  const Link = ({ to, icon, label }: { to: string; icon: string; label: string }) => <button className={`navlink ${route === to ? 'on' : ''}`} aria-current={route === to ? 'page' : undefined} onClick={() => { setMenu(false); go(to); }}><Icon id={icon} size={18} />{label}</button>;
+  const group = view ? GROUPS.find((g) => g.id === view.group) : head === 'group' ? GROUPS.find((g) => g.id === arg) : undefined;
   const isHome = route === '';
 
-  return <Ctx.Provider value={{ lang, t, user, say: setMsg }}>
-    <header>
-      <button className="burger" aria-label={t('Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}>☰</button>
-      <b onClick={() => go('')}>🏗️ BuildCOSE</b>
-      <select aria-label="Language" value={lang} onChange={(e) => { setLang(e.target.value as Lang); store.set('lang', e.target.value); }}><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select>
-    </header>
-    <div className="shell">
+  return <Ctx.Provider value={ctx}>
+    <Splash />
+    {sampleBar}
+    <div className={`appshell ${narrow ? 'narrow' : ''}`}>
       {menu && <div className="shade" onClick={() => setMenu(false)} />}
       <nav className={menu ? 'side open' : 'side'} aria-label={t('Menu')}>
-        {user && <p className="who">{user.name}<br /><small>{user.role}{user.org ? ` · ${user.org}` : ''}</small></p>}
-        <Link to="" icon="🏠" label={t('Home')} />
-        {user && GROUPS.filter((g) => mine.some((v) => v.group === g.id)).map((g) => <div key={g.id}><p className="navhead">{t(g.name)}</p>{mine.filter((v) => v.group === g.id).map((v) => <Link key={v.id} to={v.id} icon={v.icon} label={t(v.label)} />)}</div>)}
+        <button className="logobtn" onClick={() => { setMenu(false); go(''); }}><Logo inverse size={34} sub={false} /></button>
+        {user && <p className="who">{user.name}<small>{user.role}{user.org ? ` · ${user.org}` : ''}</small></p>}
+        <Link to="" icon="home" label={t('Home')} />
+        {user && GROUPS.filter((g) => mine.some((v) => v.group === g.id)).map((g) => <div key={g.id}><p className="navhead">{t(g.name)}</p>{mine.filter((v) => v.group === g.id).map((v) => <Link key={v.id} to={v.id} icon={v.id} label={t(v.label)} />)}</div>)}
         <p className="navhead">BuildCOSE</p>
-        <Link to="workflow" icon="🧭" label="Work flow" />
-        <Link to="modules" icon="🗂️" label={t('All modules')} />
-        <Link to="help" icon="📖" label={t('Help and walkthrough')} />
-        <Link to="whatsnew" icon="✨" label={`What's new · v${VERSION}`} />
-        {user ? <button className="navlink" onClick={signOut}>🚪 {t('Sign out')}</button> : <Link to="signin/login" icon="🔑" label={t('Sign in')} />}
+        <Link to="p/product" icon="home" label="Product page" />
+        <Link to="workflow" icon="workflow" label="Work flow" />
+        <Link to="modules" icon="modules" label={t('All modules')} />
+        <Link to="help" icon="help" label={t('Help and walkthrough')} />
+        <Link to="whatsnew" icon="whatsnew" label={`What's new · v${VERSION}`} />
+        {user ? <button className="navlink" onClick={signOut}><LogOut size={18} />{t('Sign out')}</button> : <button className="navlink" onClick={() => go('signin/login')}><LogIn size={18} />{t('Sign in')}</button>}
       </nav>
-      <main>
-        {!isHome && <button className="back" onClick={back}>← {t('Back')}</button>}
-        {msg && <div className="toast" role="status">{msg}</div>}
-        <div key={route}>{page()}</div>
-        {(isHome || head === 'signin') && <p className="demo">Demo build: use test data only. Data may be lost when the server restarts.</p>}
-      </main>
+      <div className="content">
+        <header className="topbar">
+          <button className="alt icon burger" aria-label={t('Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu size={20} /></button>
+          <button className="alt icon burger collapse" aria-label="Show or hide sidebar" onClick={() => setNarrow(!narrow)}><Menu size={20} /></button>
+          <div className="grow">{user ? <span className="ws">{user.org || user.name}<small>{house ? 'home builder' : user.role}</small></span> : <button className="logobtn" onClick={() => go('')}><Logo size={30} sub={false} /></button>}</div>
+          {user && <Jump views={mine} />}
+          {user && <button className="alt icon themebtn" aria-label="Voice command" onClick={voice}><Mic size={19} /></button>}
+          <button className="alt icon themebtn" aria-label={theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={toggleTheme}>{theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}</button>
+          {user && <button className="alt icon" aria-label={`Approvals and notices, ${waiting} waiting`} onClick={() => go('approvals')}><Bell size={19} />{waiting > 0 && <span className="dot">{waiting}</span>}</button>}
+          {language}
+        </header>
+        <main>
+          {!isHome && <div className="pagebar"><button className="alt small back" onClick={back}><ArrowLeft size={16} />{t('Back')}</button>
+            <nav className="crumbs" aria-label="Breadcrumb"><button onClick={() => go('')}>{t('Home')}</button>{group && <><span>/</span><button onClick={() => go('group/' + group.id)}>{t(group.name)}</button></>}{view && <><span>/</span><span>{t(view.label)}</span></>}</nav></div>}
+          {toast}
+          <div key={route}>{page()}</div>
+          {isHome && user && <p style={{ marginTop: 16 }}><button className="alt" onClick={() => go('screens')}>All screens</button> <button className="alt" onClick={toggleTheme}>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</button></p>}
+          {(isHome || head === 'signin') && <p className="demo">Demonstration build: use test data only. Data may be lost when the server restarts.</p>}
+        </main>
+      </div>
+      {user && <nav className="bottomnav" aria-label="Quick">
+        <button className={isHome ? 'on' : ''} onClick={() => go('')}><Icon id="home" size={21} />{t('Home')}</button>
+        {tabs.map((id) => <button key={id} className={head === id ? 'on' : ''} onClick={() => go(id)}><Icon id={id} size={21} />{t(SHORT[id])}</button>)}
+        <button onClick={() => setMenu(true)}><MoreHorizontal size={21} />More</button>
+      </nav>}
     </div>
   </Ctx.Provider>;
 }
