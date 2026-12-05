@@ -32,12 +32,13 @@ function Attention({ d }: { d: any }) {
 }
 
 export function Enterprise() {
-  const { user } = useApp(); const [d] = useData<any>('/dashboard');
+  const { user, t } = useApp(); const [d] = useData<any>('/dashboard');
   if (!d) return <div className="empty" data-loading>Loading your site position…</div>;
   const k = d.kpi, can = (r: string[]) => r.includes(user.role);
   return <>
-    <div className="pagehead"><div style={{ flex: 1 }}><h1>Management command centre</h1><p>{new Date(d.today).toLocaleDateString(`${document.documentElement.lang || 'en'}-IN-u-nu-latn`, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
-      {can(['owner', 'manager']) && <button onClick={() => go('projects')}><Plus size={18} /> New project</button>}</div>
+    <div className="pagehead wrap"><div style={{ flex: '1 1 240px' }}><h1>Management command centre</h1><p>{new Date(d.today).toLocaleDateString(`${document.documentElement.lang || 'en'}-IN-u-nu-latn`, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+      {can(['owner', 'manager']) && <button onClick={() => go('projects')}><Plus size={18} /> New project</button>}
+      {can(['owner', 'manager', 'supervisor']) && <button className="gold" onClick={() => go('recruit')}><UserSearch size={18} /> {t('Find and Recruit Workforce')}</button>}</div>
     <div className="kpis">
       <Kpi label="Active projects" value={k.activeProjects} note={`${d.portfolio.filter((p: any) => p.state === 'Behind').length} behind schedule`} to="projects" />
       {k.openTenders !== null && <Kpi label="Open tenders" value={k.openTenders} note="Draft or submitted" to="tender" />}
@@ -103,6 +104,8 @@ export function Worker() {
       <button onClick={() => go('bookings')}><Handshake size={30} />{t('My bookings')}</button>
       <button className="alt" onClick={() => go('messages')}><Mail size={30} />{t('Messages')}</button>
       <button className="alt" onClick={voice}><Mic size={30} />{t('Voice')}</button>
+      <button className="alt" onClick={() => go('myprofile')}><HardHat size={30} />{t('My work profile')}</button>
+      <button className="alt" onClick={() => go('earnings')}><Wallet size={30} />{t('Earnings')}</button>
     </div>
     <div className="card"><b>Next booking</b>{next ? <><p>{next.job.title} · {next.job.date} · ₹{next.job.rate}/day <span className="tag">{next.state}</span></p><button className="alt small" onClick={() => go('bookings')}>View booking</button></> : <p className="hint">No booking yet.</p>}</div>
     <div className="row"><button className="alt" onClick={() => act(() => api('/rozgar/availability', { available: true }), 'You are shown as available')}>{t('I am available')}</button><button className="alt" onClick={() => act(() => api('/rozgar/availability', { available: false }), 'You are hidden from search')}>{t('Not available')}</button><button className="alt" onClick={() => go('labourai')}><Bot size={18} /> {t('Labour assistant')}</button></div>
@@ -118,6 +121,7 @@ export function Hirer() {
   const mastri = user.role === 'mastri';
   return <>
     <div className="pagehead"><div><h1>{mastri ? user.name : 'Find skilled workers'}</h1><p>{mastri ? 'Your team, your work and your requests.' : 'Post your work and manage bookings.'}</p></div></div>
+    <div className="row">{mastri && <button onClick={() => go('mastri')}><HardHat size={18} /> {t('Mastri workspace')}</button>}<button className="alt" onClick={() => go('recruit')}><UserSearch size={18} /> {t('Find and Recruit Workforce')}</button></div>
     <div className="big">
       <button className="gold" onClick={() => go('post')}><Megaphone size={30} />{t('Post work')}</button>
       <button onClick={() => go('search')}><UserSearch size={30} />{t('Find workers')}</button>
@@ -125,7 +129,7 @@ export function Hirer() {
       {mastri ? <button className="alt" onClick={() => go('rozgar')}><Search size={30} />{t('Find work')}</button> : <button className="alt" onClick={() => listen(lang, (s) => { handoff = s; go('labourai'); }, say)}><Mic size={30} />Say what you need</button>}
     </div>
     <div className="card"><b>My open requests</b>{!mine.length && <p className="hint">Nothing posted yet.</p>}{mine.map((j) => <div className="pair" key={j.id}><span>{j.title} · {j.date}</span><span>{j.filled}/{j.positions} filled</span></div>)}</div>
-    <div className="card"><b>Upcoming booking</b>{next ? <p>{next.job.title} · {next.worker.name} · {next.job.date} <span className="tag">{next.state}</span></p> : <p className="hint">No booking yet.</p>}</div>
+    <div className="card"><b>Next booking or request</b>{next ? <p>{next.job.title} · {next.worker.name} · {next.job.date} <span className="tag">{next.state}</span></p> : <p className="hint">No booking yet.</p>}</div>
     <div className="row"><button className="alt" onClick={() => go('assist')}><Wallet size={18} /> {t('Help register')}</button><button className="alt" onClick={() => go('labourai')}><Bot size={18} /> {t('Labour assistant')}</button></div>
   </>;
 }

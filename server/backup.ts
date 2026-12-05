@@ -1,13 +1,14 @@
 // Backup: (1) rotating copies on the server disk, (2) a copy of the owner's organisation that the
 // owner's device keeps and can restore. Neither is cloud storage: a cloud restart can still remove server copies.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import type { Router } from 'express';
 import type { Db, Doc } from './db.ts';
 import { route, allow, audit, bad, type Ctx } from './core.ts';
 import { REGISTERS } from '../shared/registers.ts';
 
-export const KINDS = ['project', 'boq', 'worker', 'attendance', 'payment', 'vendor', 'milestones', 'bill', 'entry', 'account', 'budget', 'saved', 'dpr', 'storeSetup', 'indent', 'move', ...REGISTERS.map((r) => `r_${r.key}`), 'agentSettings', 'agentMessage', 'audit'];
+export const KINDS = ['project', 'boq', 'worker', 'attendance', 'payment', 'vendor', 'milestones', 'bill', 'entry', 'account', 'budget', 'saved', 'job', 'booking', 'team', 'lquote', 'complaint', 'notice', 'dpr', 'storeSetup', 'indent', 'move', ...REGISTERS.map((r) => `r_${r.key}`), 'agentSettings', 'agentMessage', 'audit'];
 const KEEP = 48;
 
 const copies = (dir: string) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => /^buildcose-.*\.sqlite$/.test(n)).sort() : []);
@@ -47,7 +48,7 @@ export function backupRoutes(db: Db, router: Router, file: string | null) {
   r.get('/backup/export', (c) => {
     allow(c.user, 'owner');
     const records = mine(c).map(({ kind, doc }) => {
-      const { codes, tries, ...rest } = doc;
+      const { codes, tries, startCode, ...rest } = doc;
       return { kind, doc: rest };
     });
     return { app: 'BuildCOSE', format: 1, org: db.get('org', c.user.org)?.name ?? '', orgId: c.user.org, at: new Date().toISOString(), records };
@@ -62,7 +63,8 @@ export function backupRoutes(db: Db, router: Router, file: string | null) {
       const d = x?.doc as Doc;
       if (!KINDS.includes(x?.kind) || x.kind === 'audit' || !d || typeof d !== 'object' || typeof d.id !== 'string' || d.id.length > 200) { skipped++; continue; }
       if (db.get(x.kind, d.id)) { skipped++; continue; }
-      const extra = x.kind === 'move' ? { codes: {}, tries: {}, status: d.status === 'pending' ? 'cancelled' : d.status } : {};
+      // Codes are not kept in backups: a confirmed booking gets a new start code.
+      const extra = x.kind === 'move' ? { codes: {}, tries: {}, status: d.status === 'pending' ? 'cancelled' : d.status } : x.kind === 'booking' && d.state === 'confirmed' ? { startCode: crypto.randomInt(1000, 9999).toString() } : {};
       db.put(x.kind, { ...d, ...extra, org: c.user.org, restored: true });
       added++;
     }

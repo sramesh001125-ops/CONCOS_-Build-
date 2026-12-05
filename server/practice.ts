@@ -15,7 +15,7 @@ export const caller = (port: number): Call => async (path, body, token) => {
 };
 
 /** Everything goes through the ordinary API, so all the normal rules apply. */
-export async function seed(call: Call, owner: string, who: { pin: string; name: string; phones: string[] }) {
+export async function seed(call: Call, owner: string, who: { pin: string; name: string; phones: string[]; more: string[] }) {
   const date = today(), { pin, name } = who;
   const [supPhone, keeperPhone, masonPhone, workerPhone, hirerPhone] = who.phones;
   const ago = (n: number) => new Date(Date.parse(date) - n * 864e5).toISOString().slice(0, 10);
@@ -70,10 +70,42 @@ export async function seed(call: Call, owner: string, who: { pin: string; name: 
   await call('/agent/settings', { minWage: 700 }, owner);
   const worker = await call('/auth/register-public', { role: 'worker', name: `${name} Worker`, phone: workerPhone, pin, skills: ['Mason', 'Painter'], area: 'Miyapur', rate: 800, adult: true, consent: true });
   const hirer = (await call('/auth/register-public', { role: 'hirer', name: `${name} Homeowner`, phone: hirerPhone, pin })).token;
-  const job = await call('/rozgar/jobs', { title: 'Wall repair', skill: 'Mason', area: 'Miyapur', rate: 850, date }, hirer);
+  const job = await call('/rozgar/jobs', { title: 'Wall repair', skill: 'Mason', area: 'Miyapur', rate: 850, date: ahead(2) }, hirer);
   await call('/rozgar/request', { jobId: job.id, workerId: worker.user.id }, hirer);
   await call('/rozgar/jobs', { title: 'Compound wall plaster', skill: 'Mason', area: 'Miyapur', rate: 900, date: ahead(1) }, owner);
-  return { projectId: p, worker: worker.token as string, hirer };
+  const exchange = await exchangeSeed(call, owner, who, { p, worker, date, ahead });
+  return { projectId: p, worker: worker.token as string, hirer, ...exchange };
+}
+
+/** Invented people, a mastri's team and a second employer for the Employment and Workforce Exchange. */
+async function exchangeSeed(call: Call, owner: string, who: { pin: string; name: string; more: string[] }, x: { p: string; worker: any; date: string; ahead: (n: number) => string }) {
+  const { pin, name } = who, { p, worker, date, ahead } = x;
+  const [electricianPhone, plumberPhone, carpenterPhone, mastriPhone, member1, member2, industryPhone] = who.more;
+  const join = (label: string, phone: string, role: string, more: object) => call('/auth/register-public', { role, name: `${name} ${label}`, phone, pin, adult: true, consent: true, ...more });
+  const electrician = await join('Electrician', electricianPhone, 'worker', { skills: ['Electrician'], area: 'Kukatpally', rate: 950, experience: 8, certificates: 'Wireman permit (as stated)', travel: 'Can travel', locations: 'Patancheru, Miyapur', radius: 30, monthly: 24000 });
+  await join('Plumber', plumberPhone, 'worker', { skills: ['Plumber'], area: 'Gachibowli', rate: 850, experience: 5, level: 'Skilled', travel: 'Local only' });
+  const carpenter = await join('Carpenter', carpenterPhone, 'worker', { skills: ['Carpenter', 'Painter'], area: 'Warangal', rate: 800, experience: 11, travel: 'Can relocate', needsAccommodation: true });
+  const mastri = await join('Mastri', mastriPhone, 'mastri', { skills: ['Mason'], area: 'Miyapur', rate: 1100, experience: 15, travel: 'Can travel' });
+  const members = [];
+  for (const [label, phone, skills, rate] of [['Team Mason', member1, ['Mason'], 850], ['Team Helper', member2, ['Helper'], 550]] as const)
+    members.push(await call('/rozgar/assist', { name: `${name} ${label}`, phone, pin, skills, area: 'Miyapur', rate, experience: 4, adult: true, consent: true }, mastri.token));
+  await call('/rozgar/team/invite', { workerId: carpenter.user.id }, mastri.token);
+  const industry = (await call('/auth/register-org', { orgName: `${name} Industries`, name: `${name} Works Manager`, phone: industryPhone, pin })).token;
+  await call('/rozgar/jobs', { title: 'Plant electrician', type: 'monthly', skill: 'Electrician', area: 'Patancheru', wage: 26000, date: ahead(7), days: 90, positions: 2, category: 'Industry', accommodation: false, transport: true, certificates: 'Wireman' }, industry);
+  await call('/rozgar/jobs', { title: 'Warehouse door fitting', type: 'weekly', skill: 'Carpenter', area: 'Warangal', wage: 5400, date: ahead(5), days: 18, positions: 3, category: 'Industry', accommodation: true }, industry);
+  await call('/rozgar/jobs', { title: 'Floor tiling, per square metre', type: 'piece-rate', skill: 'Tile layer', area: 'Kondapur', wage: 180, date: ahead(4), days: 6, positions: 2, category: 'Industry' }, industry);
+  const brick = await call('/rozgar/jobs', { title: 'Brickwork team, first floor', type: 'contract', skill: 'Mason', area: 'Miyapur', wage: 900, date: ahead(6), days: 10, positions: 4, projectId: p, accommodation: false, transport: true, details: 'Eight hour day. Tools on site. Weekly payment.' }, owner);
+  await call('/rozgar/quote', { jobId: brick.id, memberIds: members.map((m: any) => m.id), rate: 880, notes: 'Two from my team.' }, mastri.token);
+  await call('/rozgar/saved', { kind: 'worker', ref: electrician.user.id }, owner);
+  await call('/rozgar/saved', { kind: 'search', ref: 'Mason nearby', name: 'Mason nearby', filter: { skill: 'Mason', km: 10 } }, worker.token);
+  await call('/rozgar/saved', { kind: 'job', ref: brick.id }, worker.token);
+  // One finished link from the exchange to a project: booking, attendance and approved wage.
+  const offer = await call('/rozgar/offer', { workerId: worker.user.id, title: 'Slab shuttering support', skill: 'Mason', area: 'Miyapur', wage: 800, date, days: 1, projectId: p, details: 'One day, paid with the weekly wages.' }, owner);
+  await call('/rozgar/respond', { bookingId: offer.id, accept: true }, worker.token);
+  const linked = (await call('/workers', undefined, owner)).find((w: any) => w.linkedUser === worker.user.id);
+  const attended = await call('/attendance', { projectId: p, workerId: linked.id, date, status: 'present' }, owner);
+  await call('/attendance/approve', { items: [attended] }, owner);
+  return { mastri: mastri.token as string, industry };
 }
 
 export function practiceRoutes(db: Db, router: Router) {
@@ -83,9 +115,9 @@ export function practiceRoutes(db: Db, router: Router) {
     const pin = String(crypto.randomInt(100000, 1000000));
     const used = new Set(db.list('user').map((u) => u.phone));
     const phones: string[] = [];
-    while (phones.length < 5) { const n = `6${crypto.randomInt(100000000, 1000000000)}`; if (!used.has(n)) { phones.push(n); used.add(n); } }
-    await seed(caller(req.socket.localPort!), req.headers.authorization!.replace(/^Bearer /, ''), { pin, name: 'Practice', phones });
+    while (phones.length < 12) { const n = `6${crypto.randomInt(100000000, 1000000000)}`; if (!used.has(n)) { phones.push(n); used.add(n); } }
+    await seed(caller(req.socket.localPort!), req.headers.authorization!.replace(/^Bearer /, ''), { pin, name: 'Practice', phones: phones.slice(0, 5), more: phones.slice(5) });
     audit(db, c.user, 'practice.added', c.user.org, null, {});
-    return { pin, logins: { supervisor: phones[0], storekeeper: phones[1], worker: phones[3], homeowner: phones[4] } };
+    return { pin, logins: { supervisor: phones[0], storekeeper: phones[1], worker: phones[3], homeowner: phones[4], mastri: phones[8], secondEmployer: phones[11] } };
   }));
 }

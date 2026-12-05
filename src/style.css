@@ -119,6 +119,7 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:18px 16px calc(var(--bott
 .pagebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .crumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.82rem;color:var(--mute);min-width:0}.crumbs button{background:none;border:0;padding:4px 0;min-height:32px;color:var(--link);font-weight:500}
 .pagehead{display:flex;gap:14px;align-items:center;margin-bottom:14px}.pagehead h1{margin:0}.pagehead p{margin:2px 0 0;color:var(--mute)}.pagehead>div{min-width:0}
+.pagehead.wrap{flex-wrap:wrap}
 .bottomnav{display:none}
 @media(max-width:899px){
   :root{--bottom:64px}
@@ -250,6 +251,7 @@ html:not([lang=en]) .tag{white-space:normal;overflow-wrap:anywhere;max-width:100
 [dir=rtl] main :is(p,small,h1,h2,h3,li,td,strong,b,summary,.tag,.big,div:not(:has(*))){unicode-bidi:plaintext}
 
 /* Workforce exchange */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}summary{cursor:pointer;font-weight:600}
 .finder{display:flex;gap:8px;margin:8px 0}.finder input{flex:1;min-width:0}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:8px}.filters :is(select,input){display:block;width:100%;min-width:0}
 .card.offer h3{margin:0 0 4px}.card.offer .row{margin-bottom:0}

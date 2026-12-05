@@ -293,3 +293,26 @@
 293|Saved only
 294|Receivables
 295|Payables
+296|Find and Recruit Workforce
+297|My work profile
+298|Earnings
+299|Mastri workspace
+300|Notifications
+301|Filters
+302|Compare
+303|Accept
+304|Withdraw
+305|My team
+306|Save profile
+307|Hire whole team
+308|Shortage
+309|Confirmed
+310|Workers required
+311|Applications
+312|Invitations
+313|Upcoming
+314|Recommended
+315|Saved
+316|All jobs
+317|Location
+318|Find and recruit workforce

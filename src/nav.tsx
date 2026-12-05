@@ -7,7 +7,8 @@ import { Stores } from './stores.tsx';
 import { ApprovalCentre } from './notify.tsx';
 import { Backup } from './backup.tsx';
 import { Accounts } from './accounts.tsx';
-import { FindWork, PostWork, FindWorkers, Bookings, Messages, Assist } from './rozgar.tsx';
+import { PostWork, Bookings, Messages, Assist } from './rozgar.tsx';
+import { FindWork, FindWorkers, MyProfile, Earnings, Mastri, Recruit } from './exchange.tsx';
 
 const staff = ['owner', 'manager', 'engineer', 'supervisor', 'storekeeper', 'accountant', 'auditor'];
 const hire = ['owner', 'manager', 'supervisor', 'hirer', 'mastri'];
@@ -29,11 +30,15 @@ const BASE: View[] = [
   v('workers', 'site', '', 'Workers', 'People who work on your sites and their daily rate.', staff, <Workers />),
   v('attendance', 'site', '', 'Attendance', 'Choose project and date. Mark each worker, then tap Save.', ['owner', 'manager', 'supervisor', 'engineer', 'auditor'], <Attendance />),
   v('dpr', 'site', '', 'Daily report', 'Type or speak what happened today, then tap Save.', ['owner', 'manager', 'engineer', 'supervisor'], <Dpr />),
+  v('recruit', 'labour', '', 'Find and recruit workforce', 'Requirements, applications, shortages and AI planning.', hire, <Recruit />),
+  v('mastri', 'labour', '', 'Mastri workspace', 'Your team, quotations, bookings and earnings.', ['mastri'], <Mastri />),
+  v('myprofile', 'labour', '', 'My work profile', 'Skills, locations, wage, availability and consent.', ['worker', 'mastri'], <MyProfile />),
+  v('earnings', 'labour', '', 'Earnings and work history', 'Attendance, wages recorded and money still due.', ['worker', 'mastri'], <Earnings />),
   v('rozgar', 'labour', '', 'Find work', 'Search open jobs, save them and apply.', ['worker', 'mastri'], <FindWork />),
   v('post', 'labour', '', 'Post work', 'Describe the work you need done and tap Post work.', hire, <PostWork />),
   v('search', 'labour', '', 'Find workers', 'Search registered workers, shortlist and send a work offer.', hire, <FindWorkers />),
   v('bookings', 'labour', '', 'My bookings', 'Accept, start, complete and pay for work here.', [...hire, 'worker'], <Bookings />),
-  v('messages', 'labour', '', 'Messages', 'Practice SMS. Reply 1 for yes or 2 for no.', [...new Set([...hire, 'worker', ...staff])], <Messages />),
+  v('messages', 'labour', '', 'Messages', 'Notifications and the SMS simulator.', [...new Set([...hire, 'worker', ...staff])], <Messages />),
   v('assist', 'labour', '', 'Help register', 'Register a worker who has no smartphone.', hire, <Assist />),
   v('procure', 'buy', '', 'Procurement', 'Vendor checks and bid comparison.', ['owner', 'manager', 'engineer', 'storekeeper', 'accountant'], <Procure />),
   v('stores', 'buy', '', 'Stores', 'Indent, receive, use and confirm material. Choose the project first.', staff, <Stores />),
@@ -50,6 +55,6 @@ export const VIEWS: View[] = [...BASE, ...registers];
 
 // Which agents belong to which screen.
 export const SCREEN_AGENTS: Record<string, number[]> = {
-  projects: [4, 22], boq: [2], attendance: [7], wages: [8], dpr: [16], stores: [14, 11], procure: [13, 12], finance: [19, 22], accounts: [20, 22], post: [10, 25], search: [9], bookings: [24],
+  projects: [4, 22], boq: [2], attendance: [7], wages: [8], dpr: [16], stores: [14, 11], procure: [13, 12], finance: [19, 22], accounts: [20, 22], post: [10, 25], search: [9], bookings: [24], recruit: [23, 9, 24, 25, 20, 22],
   tender: [3], schedule: [4, 23], drawings: [5], rfis: [6], subcontracts: [13, 19], quotes: [12, 13], orders: [14], equipment: [15], quality: [17], safety: [18], cashplan: [20], handover: [21], compliance: [21], reports: [20, 22],
 };

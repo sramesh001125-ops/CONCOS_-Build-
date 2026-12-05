@@ -10,7 +10,7 @@ import { READY_PDF } from './landing.tsx';
 import { CHANGELOG, VERSION, changed } from '../shared/changelog.ts';
 import { MODULES, AGENTS } from '../shared/catalog.ts';
 
-type Who = 'public' | 'owner' | 'house' | 'hirer' | 'worker';
+type Who = 'public' | 'owner' | 'house' | 'hirer' | 'worker' | 'mastri';
 export interface Step { who: Who; route: string; title: string; text: string; part: string; wide?: boolean; tap?: string; sel?: string }
 const PHONE = { w: 390, h: 760 }, DESK = { w: 1280, h: 800 };
 const size = (s: Step) => (s.wide ? DESK : PHONE);
@@ -21,7 +21,7 @@ export function tourSteps(): Step[] {
   const land = (id: string, title: string, text: string) => s('Landing page (computer)', 'public', '', title, text, { wide: true, sel: '#s-' + id });
   const money = ['wages', 'accounts', 'finance', 'changes', 'cashplan', 'reports'], admin = ['backup', 'team', 'audit'], skip = ['command', 'approvals', 'agentmap', 'docs', 'labourai'];
   const screens = (part: string, ids: (id: string) => boolean) => VIEWS.filter((v) => ids(v.id)).map((v) => {
-    const who: Who = v.id === 'bookings' ? 'hirer' : v.roles.includes('owner') ? 'owner' : v.roles.includes('worker') ? 'worker' : 'hirer';
+    const who: Who = v.id === 'bookings' ? 'hirer' : v.roles.includes('owner') ? 'owner' : v.roles.includes('worker') ? 'worker' : v.roles.includes('mastri') && v.roles.length === 1 ? 'mastri' : 'hirer';
     return s(part, who, v.id, v.label, v.help);
   });
   return [
@@ -43,6 +43,7 @@ export function tourSteps(): Step[] {
     s('Dashboards', 'house', '', 'Home builder dashboard', 'Budget, spending, progress, materials and workers.'),
     s('Dashboards', 'worker', '', 'Worker dashboard', 'Large buttons, voice, bookings and money.'),
     s('Dashboards', 'hirer', '', 'Hirer dashboard', 'Post work, find workers, follow bookings.'),
+    s('Dashboards', 'mastri', '', 'Mastri dashboard', 'Team, contracts, recruitment and earnings.'),
     s('Navigation', 'owner', '', 'Menu on a phone', 'Every screen, by work group.', { tap: '.bottomnav button:last-child' }),
     s('Agents', 'owner', 'command', 'Agent command centre', 'The job, its result and the actions waiting for approval.', { wide: true }),
     s('Agents', 'owner', 'command', 'Command centre on a phone', 'Managing agent result.'),

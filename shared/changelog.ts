@@ -6,6 +6,10 @@ export const CHANGELOG: { version: string; date: string; changes: { text: string
     { text: 'New Accounts and cash flow screen: entries from existing records without retyping, categories, vouchers, receivables, payables, budget, forecast, profit, trial balance, balance sheet, tax records and checks.', screens: ['accounts'] },
     { text: 'Running bills are now certified by an owner or manager before they count as income.', screens: ['finance'] },
     { text: 'Two-way workforce exchange: job search with filters and saved jobs; employer search for individuals, mastris and teams, shortlist and work offers with terms.', screens: ['rozgar', 'search', 'bookings', 'post'] },
+    { text: 'Employment and Workforce Exchange completed: full work profile with availability calendar and consent, distance, wage, type and outstation search, saved searches with alerts, and written terms both sides accept.', screens: ['myprofile', 'rozgar', 'post'] },
+    { text: 'Find and recruit workforce: vacancies, shortages, matching with reasons, applications, shortlists, comparison, bulk and whole-team offers, wage commitments and AI workforce planning.', screens: ['recruit', 'search'] },
+    { text: 'Mastri workspace: team invitations that each worker must accept, labour quotations and team bookings. Earnings screen for attendance, wages recorded and money due.', screens: ['mastri', 'earnings', 'assist'] },
+    { text: 'In-app notifications with opt-out, complaint answers and appeal, and links from a confirmed booking to the project register, attendance and wages.', screens: ['messages', 'bookings', 'workers'] },
   ] },
   { version: '3.2', date: '2026-12-05', changes: [
     { text: 'Twelve languages: English, Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Bengali, Gujarati, Punjabi, Odia and Urdu (right to left). The choice is remembered.', screens: [''] },

@@ -16,6 +16,15 @@ Twelve: English, Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Bengali, Guj
 ## Walkthrough
 Help > **Download walkthrough (PDF)** gives the ready copy (`public/walkthrough/`). Help > Walkthrough > **Make a fresh PDF** photographs the screens on your device and checks each one. The slideshow for video is optional.
 
+## Employment and Workforce Exchange
+Workers and mastris: Find work, My work profile, My bookings, Earnings. Employers: Find and recruit workforce, Find workers, Post work. Mastris also have a Mastri workspace.
+
+- Requirement or search, then application or invitation, shortlist, written terms, both accept, booking, project register, attendance, wages, payment record, completion, history.
+- Only workers who consented to be searchable appear. Phone numbers show to the other side only after a booking is confirmed.
+- Practice data adds an invented mastri team, more workers and a second employer.
+
+Documents: [API and records](docs/API.md), [test report](docs/exchange-test-report.md), [unfinished and simulated](docs/UNFINISHED.md).
+
 ## Preview or not built
 - Preview: client view and handover, tax export, voice and language helper, engineer/architect entry.
 - Not built: supplier sign-in, independent consultant sign-in, client sign-in, maintenance after handover, PIN self-reset, real SMS, payments, cloud storage.

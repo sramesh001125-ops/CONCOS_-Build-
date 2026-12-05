@@ -15,7 +15,8 @@ async function build() {
   try {
     const date = today(), pin = '123456';
     const owner = (await call('/auth/register-org', { orgName: 'Sample Builders', name: 'Sample Owner', phone: '9000000001', pin })).token;
-    const s = await seed(call, owner, { pin, name: 'Sample', phones: ['9000000002', '9000000003', '9000000009', '9111111111', '9222222222'] });
+    const s = await seed(call, owner, { pin, name: 'Sample', phones: ['9000000002', '9000000003', '9000000009', '9111111111', '9222222222'],
+      more: ['9400000001', '9400000002', '9400000003', '9400000004', '9400000005', '9400000006', '9400000007'] });
     // Naming the agents keeps the walkthrough off any paid model.
     await call('/agent/run', { goal: 'Morning check of everything', projectId: s.projectId, agents: CHECKS.map((a) => a.id) }, owner);
     // The hirer's labour assistant also shows a finished job.
@@ -28,7 +29,7 @@ async function build() {
     await call(`/reg/task/${mine}`, { name: 'Ground floor masonry', start: day(-9), end: day(20), progress: 35 }, house);
     const mason = (await call('/workers', { name: 'Sample Raju', phone: '9333333334', skill: 'Mason', rate: 900 }, house)).id;
     await call('/attendance', { projectId: mine, workerId: mason, date, status: 'present' }, house);
-    return { app, date, tokens: { owner, worker: s.worker, hirer: s.hirer, house } };
+    return { app, date, tokens: { owner, worker: s.worker, hirer: s.hirer, house, mastri: s.mastri } };
   } finally { server.close(); }
 }
 

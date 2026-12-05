@@ -2,6 +2,7 @@ import type { Router } from 'express';
 import type { Db, Doc } from './db.ts';
 import { route, own, allow, audit, bad, str, num, date, phone, pinOf, hashPin, STAFF, type Ctx } from './core.ts';
 import { publicUser, findByPhone } from './auth.ts';
+import { notify } from './notices.ts';
 import { wageFor, boqTotal, r2 } from '../shared/rules.ts';
 import { SKILLS, TEMPLATES } from '../shared/catalog.ts';
 
@@ -134,6 +135,7 @@ export function constructionRoutes(db: Db, router: Router) {
     const a = db.put('attendance', { id, org: c.user.org, projectId: project.id, workerId: worker.id, date: day, status: b.status, late, ot, rate,
       wage: wageFor(rate, b.status, late, ot), approved: false, enteredBy: c.user.id });
     audit(db, c.user, prev ? 'attendance.changed' : 'attendance.entered', id, prev, a);
+    if (worker.linkedUser) notify(db, worker.linkedUser, `Attendance recorded for ${day}: ${b.status}.`, 'earnings');
     return a;
   });
   r.get('/pending', (c) => { allow(c.user, ...STAFF); return db.list('attendance', c.user.org).filter((a) => !a.approved); });
@@ -157,6 +159,7 @@ export function constructionRoutes(db: Db, router: Router) {
     if (amount > due) bad(`Amount is more than wages due (Rs ${due})`);
     const p = db.put('payment', { id, org: c.user.org, workerId: w.id, amount, at: new Date().toISOString() });
     audit(db, c.user, 'wage.paid.recorded', p.id, null, p);
+    if (w.linkedUser) notify(db, w.linkedUser, `Wage payment of Rs ${amount} recorded by the employer.`, 'earnings');
     return p;
   });
 

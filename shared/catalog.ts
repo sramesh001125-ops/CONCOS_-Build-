@@ -36,7 +36,7 @@ export const TEMPLATES = [
   t('Water and utilities',['Trenching','Pipe laying','Chambers','Testing','Restoration']),
 ];
 export const SKILLS = ['Helper','Mason','Bar bender','Carpenter','Painter','Plumber','Electrician','Tile layer','Welder','Waterproofing','Site supervisor','Site engineer'];
-export const JOB_TYPES = ['day', 'multi-day', 'piece-rate', 'repair', 'contract', 'permanent'];
+export { WORK_TYPES as JOB_TYPES } from './exchange.ts';
 // The four divisions of the product, each made of work groups.
 export const DIVISIONS = [
   { id: 'cos', name: 'Construction Operating System', about: 'Tendering, planning, site work, quality, safety and handover.', groups: ['plan', 'site', 'handover', 'admin'] },

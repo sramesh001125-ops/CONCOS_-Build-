@@ -5,7 +5,8 @@ import type { Doc } from '../db.ts';
 import { wagesSummary } from '../construction.ts';
 import { storeForecast, todayIST } from '../stores.ts';
 import { rows, cashFlow } from '../registers.ts';
-import { wageFor, boqTotal, checkEntry, raBill, levelBids, matchWorkers, r2 } from '../../shared/rules.ts';
+import { wageFor, boqTotal, checkEntry, raBill, levelBids, r2 } from '../../shared/rules.ts';
+import { matchFor } from '../../shared/exchange.ts';
 import { addDays } from '../../shared/stock.ts';
 import { AGENTS, MODULES, GROUPS, type Role } from '../../shared/catalog.ts';
 import { MATERIALS } from '../../shared/materials.ts';
@@ -62,10 +63,12 @@ export function readLabourRequest(text: string, today: string) {
 
 const defaultItem: Record<string, string> = { cement: 'cement-and-binding-ppc-cement', steel: 'steel-tmt-bar-12-mm', sand: 'sand-river-sand', aggregate: 'aggregates-20-mm-aggregate', bricks: 'bricks-and-blocks-red-clay-brick', tiles: 'flooring-and-stone-vitrified-tiles', paint: 'paint-and-finishes-primer' };
 
-const workersOpen = (e: Env) => e.c.db.list('user').filter((u) => u.profile && u.id !== e.c.user.id);
+const workersOpen = (e: Env) => e.c.db.list('user').filter((u) => u.profile && u.profile.searchable !== false && u.id !== e.c.user.id);
+const busyOf = (e: Env, id: string) => e.c.db.list('booking').filter((b) => b.workerId === id && ['confirmed', 'started'].includes(b.state)).map((b) => { const j = e.c.db.get('job', b.jobId)!; return [j.date, addDays(j.date, j.days - 1)]; });
 const myBookings = (e: Env) => e.c.db.list('booking').filter((b) => {
   const w = e.c.db.get('user', b.workerId);
-  return b.org === e.c.user.org || b.workerId === e.c.user.id || w?.mastriId === e.c.user.id;
+  const row = e.c.db.get('team', `${e.c.user.id}_${b.workerId}`);
+  return b.org === e.c.user.org || b.workerId === e.c.user.id || (row ? row.status === 'active' && row.delegate : w?.mastriId === e.c.user.id);
 });
 const minWage = (e: Env) => e.c.db.get('agentSettings', `as_${e.c.user.org}`)?.minWage as number | undefined;
 
@@ -167,10 +170,10 @@ export const CHECKS: Agent[] = [
     jobs.filter((j) => j.org === e.c.user.org).forEach((j) => {
       const open = j.positions - live.filter((b) => b.jobId === j.id && !['applied', 'requested', 'waitlisted', 'no-show'].includes(b.state)).length;
       if (open <= 0) return;
-      const ranked = matchWorkers(j as any, workersOpen(e).map((w) => ({ id: w.id, ...w.profile, daysWorked: 0 })))
+      const ranked = matchFor(j as any, workersOpen(e).map((w) => ({ id: w.id, ...w.profile, busy: busyOf(e, w.id), passport: { days: 0 } })))
         .filter((m) => !live.some((b) => b.jobId === j.id && b.workerId === m.id)).slice(0, open);
       k.say('warn', `${j.title}: ${open} place(s) open, ${ranked.length} suitable worker(s) found`, [`job:${j.id}`], ranked.length ? 'Approve the requests below' : 'Widen the area or revise the rate', 0.8);
-      ranked.forEach((m) => k.propose({ title: `Send work request to ${e.c.db.get('user', m.id)!.name} for ${j.title}`, why: `${j.skill}, ${e.c.db.get('user', m.id)!.profile.area}, asks Rs ${e.c.db.get('user', m.id)!.profile.rate}/day; job offers Rs ${j.rate}. The worker still has to accept.`, roles: HIRE, path: '/rozgar/request', body: { jobId: j.id, workerId: m.id }, sources: [`job:${j.id}`, `user:${m.id}`], confidence: 0.7 }));
+      ranked.forEach((m) => k.propose({ title: `Send work request to ${e.c.db.get('user', m.id)!.name} for ${j.title}`, why: `${m.reasons.join('. ')}. Asks Rs ${e.c.db.get('user', m.id)!.profile.rate}/day; job offers Rs ${j.rate}. The worker still has to accept.`, roles: HIRE, path: '/rozgar/request', body: { jobId: j.id, workerId: m.id }, sources: [`job:${j.id}`, `user:${m.id}`], confidence: 0.7 }));
     });
     return k.done('All posted work has people against it');
   }, false),

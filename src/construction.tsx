@@ -40,6 +40,7 @@ export const Boq = () => <ProjectPicker>{(pid, p) => <BoqFor pid={pid} project={
 export function Workers() {
   const [list, reload] = useData<any[]>('/workers'); const act = useAct();
   return <>
+    <p className="hint">This is your company's own register, private to you. To search registered workers across the platform, use <a href="#/recruit">Find and recruit workforce</a>.</p>
     <Table head={['Name', 'Mobile', 'Skill', 'Daily rate (Rs)', 'Mastri']} rows={(list ?? []).map((w) => [w.name, w.phone, w.skill, w.rate, w.mastri])} />
     <Add title="Add worker"><Form fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'skill', label: 'Skill', options: SKILLS }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'mastri', label: 'Mastri', optional: true }]} onSubmit={(v) => act(async () => { await api('/workers', v); reload(); })} /></Add>
   </>;
