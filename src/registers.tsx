@@ -70,7 +70,6 @@ function ReportFor({ pid }: { pid: string }) {
       <div>{r.project.client}: progress {r.client.progress === null ? 'not recorded' : `${r.client.progress}%`}</div>
       {r.client.handover.map((h: any, i: number) => <div className="pair" key={i}><span>{h.item}</span><span>{h.status}</span></div>)}
       {r.client.lastReports.map((d: any, i: number) => <div key={i}><small>{d.date}</small> {d.note}</div>)}</div>
-    {r.lender && <><Pairs title="Lender view" data={r.lender} /><p><small>Facts from your records only. Not a credit rating.</small></p></>}
     {taxOk && <><button className="alt" onClick={csv}>Tax export (CSV)</button><p><small>Uses the GST and TDS percentages you entered. Check them with your accountant.</small></p></>}
   </>;
 }

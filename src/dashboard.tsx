@@ -41,6 +41,7 @@ export function Enterprise() {
     <div className="kpis">
       <Kpi label="Active projects" value={k.activeProjects} note={`${d.portfolio.filter((p: any) => p.state === 'Behind').length} behind schedule`} to="projects" />
       {k.openTenders !== null && <Kpi label="Open tenders" value={k.openTenders} note="Draft or submitted" to="tender" />}
+      {d.money && <Kpi label="Accounts and cash flow" value="Open" note="Books, budget, profit" to="accounts" />}
       {d.money && <Kpi label="Receivables expected" value={rs(k.receivables)} note="From the cash plan" to="cashplan" />}
       {d.money && <Kpi label="Payables due" value={rs(k.payables)} note="Cash plan and wages" to="cashplan" />}
       <Kpi label="Stock alerts" value={k.stockAlerts} note="Run-out forecast" to="stores" tone={k.stockAlerts ? 'warn' : ''} />

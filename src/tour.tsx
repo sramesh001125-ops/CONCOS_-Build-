@@ -19,7 +19,7 @@ const size = (s: Step) => (s.wide ? DESK : PHONE);
 export function tourSteps(): Step[] {
   const s = (part: string, who: Who, route: string, title: string, text: string, extra: Partial<Step> = {}): Step => ({ part, who, route, title, text, ...extra });
   const land = (id: string, title: string, text: string) => s('Landing page (computer)', 'public', '', title, text, { wide: true, sel: '#s-' + id });
-  const money = ['wages', 'finance', 'changes', 'cashplan', 'reports'], admin = ['backup', 'team', 'audit'], skip = ['command', 'approvals', 'agentmap', 'docs', 'labourai'];
+  const money = ['wages', 'accounts', 'finance', 'changes', 'cashplan', 'reports'], admin = ['backup', 'team', 'audit'], skip = ['command', 'approvals', 'agentmap', 'docs', 'labourai'];
   const screens = (part: string, ids: (id: string) => boolean) => VIEWS.filter((v) => ids(v.id)).map((v) => {
     const who: Who = v.id === 'bookings' ? 'hirer' : v.roles.includes('owner') ? 'owner' : v.roles.includes('worker') ? 'worker' : 'hirer';
     return s(part, who, v.id, v.label, v.help);
@@ -53,7 +53,9 @@ export function tourSteps(): Step[] {
     s('Agents', 'hirer', 'labourai', 'Labour assistant', 'Say what workers you need.'),
     ...screens('Operations', (id) => !money.includes(id) && !admin.includes(id) && !skip.includes(id)),
     ...screens('Money and reports', (id) => money.includes(id)),
-    s('Money and reports', 'owner', 'reports', 'Reports on a computer', 'Site, budget, cash flow, client and lender views.', { wide: true }),
+    s('Money and reports', 'owner', 'accounts', 'Trial balance, profit and loss, balance sheet', 'Built from the same records.', { tap: '[role=tab]:nth-child(5)' }),
+    s('Money and reports', 'owner', 'accounts', 'Budget against actual', 'Spending by category, whole company.', { tap: '[role=tab]:nth-child(3)' }),
+    s('Money and reports', 'owner', 'reports', 'Reports on a computer', 'Site, budget, cash flow and client view.', { wide: true }),
     s('Operations', 'owner', 'schedule', 'Schedule timeline', 'Activities against today.', { wide: true }),
     s('Operations', 'owner', 'stores', 'Stores on a computer', 'Stock, indent, receipt and issue.', { wide: true }),
     ...screens('Security and administration', (id) => admin.includes(id)),

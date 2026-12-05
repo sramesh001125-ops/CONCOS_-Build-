@@ -25,7 +25,7 @@ function FinanceFor({ pid }: { pid: string }) {
   return <>
     <h3>Payment milestones</h3><Table head={['Milestone', '%']} rows={(ms ?? []).map((m) => [m.name, m.pct])} />
     {canWrite && <Add title="Set milestones"><Form fields={[{ k: 'text', label: 'One per line: name, percent (total 100)', type: 'area' }]} onSubmit={(v) => act(async () => { await api(`/milestones/${pid}`, { list: String(v.text).split('\n').filter((l) => l.trim()).map((l) => ({ name: l.slice(0, l.lastIndexOf(',')), pct: l.slice(l.lastIndexOf(',') + 1).trim() })) }); rm(); })} /></Add>}
-    <h3>Running account bills (draft)</h3><Table head={['No.', 'Work to date', 'This bill', 'Retention', 'Advance', 'Net before tax']} rows={(bills ?? []).map((b) => [b.number, b.workToDate, b.current, b.retention, b.advanceRecovery, <b>{b.net}</b>])} />
+    <h3>Running account bills</h3><p className="hint">A certified bill goes into the books as contract income.</p><Table head={['No.', 'Work to date', 'This bill', 'Retention', 'Advance', 'Net before tax', 'Status']} rows={(bills ?? []).map((b) => [b.number, b.workToDate, b.current, b.retention, b.advanceRecovery, <b>{b.net}</b>, b.status === 'certified' ? <span className="tag">certified</span> : ['owner', 'manager'].includes(user.role) ? <button className="alt small" onClick={() => act(async () => { await api('/bill-certify', { id: b.id }); rb(); }, 'Certified')}>Certify</button> : <span className="tag">draft</span>])} />
     {canWrite && <Add title="Draft a running bill"><Form fields={[{ k: 'workToDate', label: 'Work done to date (Rs)', type: 'number' }, { k: 'retentionPct', label: 'Retention %', type: 'number', value: 5 }, { k: 'advanceRecovery', label: 'Advance recovery (Rs)', type: 'number', value: 0 }]} onSubmit={(v) => act(async () => { await api(`/bills/${pid}`, v); rb(); })} /></Add>}
   </>;
 }
@@ -34,7 +34,7 @@ export function Finance() {
   const { user } = useApp(); const act = useAct(); const [ledger, reload] = useData('/ledger');
   return <>
     <ProjectPicker>{(pid) => <FinanceFor pid={pid} />}</ProjectPicker>
-    <h3>Ledger balances (debit is positive)</h3><Table head={['Account', 'Balance']} rows={Object.entries(ledger?.balances ?? {}).map(([a, b]) => [a, b as number])} />
+    <p><a href="#/accounts">Open Accounts and cash flow for the full books</a></p><h3>Journal balances typed here (debit is positive)</h3><Table head={['Account', 'Balance']} rows={Object.entries(ledger?.balances ?? {}).map(([a, b]) => [a, b as number])} />
     <Table head={['Date', 'Narration', '']} rows={(ledger?.entries ?? []).map((e: any) => [e.date, e.memo, !e.reversalOf && ['owner', 'accountant'].includes(user.role) ? <button className="alt" onClick={() => act(async () => { await api('/ledger/reverse', { id: e.id }); reload(); }, 'Reversed')}>Reverse</button> : null])} />
     {['owner', 'accountant'].includes(user.role) && <Add title="New ledger entry"><Form fields={[{ k: 'date', label: 'Date', type: 'date', value: today() }, { k: 'memo', label: 'Narration' }, { k: 'dr', label: 'Debit account' }, { k: 'cr', label: 'Credit account' }, { k: 'amt', label: 'Amount (Rs)', type: 'number' }]}
       onSubmit={(v) => act(async () => { await api('/ledger', { date: v.date, memo: v.memo, lines: [{ account: v.dr, debit: v.amt }, { account: v.cr, credit: v.amt }] }); reload(); })} /></Add>}

@@ -1,6 +1,6 @@
 # RaMYOS BuildCOSE: Construction Operating System with Agents and Labour Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 3.2
+**From Tender to Handover. From Site to Balance Sheet.** Version 3.3
 
 Team: S Ramesh, Shanti Kiran
 
@@ -17,7 +17,7 @@ Twelve: English, Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Bengali, Guj
 Help > **Download walkthrough (PDF)** gives the ready copy (`public/walkthrough/`). Help > Walkthrough > **Make a fresh PDF** photographs the screens on your device and checks each one. The slideshow for video is optional.
 
 ## Preview or not built
-- Preview: client view and handover, tax export, lender view, voice and language helper, engineer/architect entry.
+- Preview: client view and handover, tax export, voice and language helper, engineer/architect entry.
 - Not built: supplier sign-in, independent consultant sign-in, client sign-in, maintenance after handover, PIN self-reset, real SMS, payments, cloud storage.
 - Privacy policy and terms are drafts. Translations into 11 Indian languages are AI drafts, partial, and not professionally reviewed.
 
@@ -81,7 +81,9 @@ Server copies every 10 minutes (`data/backups`), a copy on the owner's device, a
 - **Sign-in**: mobile and PIN, no phone verification or PIN reset, no rate limit. Anyone who can open the app can register, and with a model key set can cause model calls.
 - **SMS is simulated.** No payments are made.
 - Stock "days left", labour rates, unbilled-work estimates and cash outlook are estimates from simple rules; confidence is shown.
-- Tax export uses percentages you type. Lender view is facts from records, not a credit rating. Client view is a screen for staff to show; clients have no sign-in.
+- Tax export uses percentages you type. Banking, lending and bankability are outside scope.
+- Accounts are management books, not a statutory package: material is expensed on delivery, stock is not valued, there is no year closing or bank reconciliation. A work order's billed amount and a purchase order are dated by when they were entered or delivered.
+- Workforce exchange matches by area name; there is no GPS distance. Client view is a screen for staff to show; clients have no sign-in.
 - Drawings and compliance are registers; files are not uploaded.
 - Translations (11 languages besides English) are AI drafts, cover the main wording only, and need native-speaker review (`docs/translation-review.csv`).
 - Not built: grievance officer screen, rating appeals, emergency button, rule packs for minimum wage, welfare-fee ledger, photo upload.

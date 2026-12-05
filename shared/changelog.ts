@@ -1,6 +1,12 @@
 // Add an entry here for every release, newest first. The app's What's New page, the tour and the PDF read this.
 // `screens` are route names; those screens are marked "Changed" in the tour. A test keeps package.json in step.
 export const CHANGELOG: { version: string; date: string; changes: { text: string; screens?: string[] }[] }[] = [
+  { version: '3.3', date: '2026-12-06', changes: [
+    { text: 'Banking, lender and credit readiness items are removed. Four divisions: construction, workforce exchange, supply chain and stores, accounts and cash flow.', screens: ['', 'p', 'reports'] },
+    { text: 'New Accounts and cash flow screen: entries from existing records without retyping, categories, vouchers, receivables, payables, budget, forecast, profit, trial balance, balance sheet, tax records and checks.', screens: ['accounts'] },
+    { text: 'Running bills are now certified by an owner or manager before they count as income.', screens: ['finance'] },
+    { text: 'Two-way workforce exchange: job search with filters and saved jobs; employer search for individuals, mastris and teams, shortlist and work offers with terms.', screens: ['rozgar', 'search', 'bookings', 'post'] },
+  ] },
   { version: '3.2', date: '2026-12-05', changes: [
     { text: 'Twelve languages: English, Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Bengali, Gujarati, Punjabi, Odia and Urdu (right to left). The choice is remembered.', screens: [''] },
     { text: 'Translations are AI drafts, not professionally reviewed, and cover the main wording. A review sheet for native speakers is included.', screens: [''] },
@@ -21,7 +27,7 @@ export const CHANGELOG: { version: string; date: string; changes: { text: string
     { text: 'Agents for every work group, including labour: reads a labour request, plans labour from the schedule, matches workers, chases bookings and checks rates.', screens: ['labourai', 'command'] },
     { text: 'Jobs keep their state, can be paused, resumed and checked again, and never repeat an action already proposed or done.', screens: ['command'] },
     { text: 'New modules: leads, tenders, schedule, drawings, RFIs, work orders, quotations, purchase orders, equipment, quality, safety, changes, cash plan, handover and compliance.', screens: ['lead', 'tender', 'schedule', 'drawings', 'rfis', 'subcontracts', 'quotes', 'orders', 'equipment', 'quality', 'safety', 'changes', 'cashplan', 'handover', 'compliance'] },
-    { text: 'Reports: site position, budget, cash flow, client view, lender view and tax export.', screens: ['reports'] },
+    { text: 'Reports: site position, budget, cash flow, client view and tax export.', screens: ['reports'] },
     { text: 'Bid documents: four specialists read bid files and cite file and line.', screens: ['docs'] },
     { text: 'Agent map, a panel to run the right agent from each work screen, and an MCP server for other software.', screens: ['agentmap'] },
   ] },

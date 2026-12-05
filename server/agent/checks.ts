@@ -153,7 +153,7 @@ export const CHECKS: Agent[] = [
     return k.done('Wages: nothing pending');
   }),
   agent(9, 'Matches workers with work, for both sides', [...HIRE, 'worker'], (k, e) => {
-    const jobs = e.c.db.list('job').filter((j) => j.open && j.date >= k.t);
+    const jobs = e.c.db.list('job').filter((j) => j.open && !j.direct && j.date >= k.t);
     const live = e.c.db.list('booking').filter((b) => !['declined', 'cancelled'].includes(b.state));
     if (e.c.user.role === 'worker') {
       const p = e.c.user.profile;

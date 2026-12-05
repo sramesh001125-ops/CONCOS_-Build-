@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Building2, HardHat, Users, House, Truck, DraftingCompass, Menu, X, Mic, UsersRound, FileSearch, UserCheck, ShieldCheck, History, PlayCircle, Download, FolderOpen, BookOpen } from 'lucide-react';
 import { useApp } from './ui.tsx';
 import { Logo } from './brand.tsx';
-import { MODULES, AGENTS, GROUPS } from '../shared/catalog.ts';
+import { MODULES, AGENTS, GROUPS, DIVISIONS } from '../shared/catalog.ts';
 import { VERSION } from '../shared/changelog.ts';
 
 const go = (path: string) => { location.hash = '/' + path; };
@@ -28,17 +28,17 @@ const LIFE: [string, string, number[], string][] = [
   ['Procure', 'Vendor checks, quotations, purchase orders, work orders and stores.', [13, 14, 15, 16], 'buy'],
   ['Build', 'Attendance, daily report, equipment, quality and safety.', [10, 17, 18, 19, 20], 'site'],
   ['Measure', 'Work done to date, for running account bills.', [21], 'money'],
-  ['Bill', 'Wages, ledger, cash plan and tax export.', [11, 24, 25, 26], 'money'],
+  ['Bill', 'Wages, books, cash flow, profit and tax records.', [11, 24, 25, 26, 28], 'money'],
   ['Audit', 'Who did what, compliance expiry and independent checks.', [27, 30], 'admin'],
-  ['Handover', 'Handover list, client view, lender view and reports.', [23, 28, 29], 'handover'],
+  ['Handover', 'Handover list, client view and reports.', [23, 29], 'handover'],
   ['Maintain', 'After-handover maintenance is not built yet.', [], 'handover'],
 ];
 
 const CAPS: [string, number[], string][] = [
   ['Project planning and control', [4, 6], 'Activities, progress and overdue checks.'], ['BOQ and estimation', [3, 5], 'Tender estimates and quantities.'],
   ['Labour and workforce management', [9, 10, 11, 12], 'Register, attendance, wages and hiring.'], ['Procurement and inventory', [14, 15, 16], 'Vendors, orders, stock and run-out forecast.'],
-  ['Contracts and billing', [13, 21, 22], 'Work orders, running bills and change orders.'], ['Accounting and financial management', [24, 25, 26], 'A simple double-entry ledger, cash plan and tax export. Not a full accounting package.'],
-  ['Banking and credit readiness', [28], 'Facts a lender asks for, from your records. Not a credit rating.'], ['Quality, safety and compliance', [19, 20, 27], 'Defects, incidents, licences and expiry.'],
+  ['Contracts and billing', [13, 21, 22], 'Work orders, running bills and change orders.'], ['Accounts, cost management and cash flow', [24, 25, 28], 'Double-entry books, receivables, payables, budget against actual, profit, trial balance and balance sheet.'],
+  ['Tax records and accounting audit', [26], 'GST and TDS at the percentages you type, with accounting checks. Not a statutory filing tool.'], ['Quality, safety and compliance', [19, 20, 27], 'Defects, incidents, licences and expiry.'],
 ];
 const statusOf = (ids: number[]) => (!ids.length ? 'Planned' : ids.every((n) => MODULES[n - 1].status === 'Working') ? 'Working' : 'Preview');
 
@@ -128,12 +128,14 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
     <section className="band" id="s-product"><div className="wrap">
       <h2>Enterprise management</h2><p className="lead">One set of project records, from estimate to balance sheet.</p>
       <div className="grid">{CAPS.map(([name, ids, text]) => <div className="card" key={name}><b>{name}</b> <span className={`tag ${statusOf(ids)}`}>{statusOf(ids)}</span><p className="hint" style={{ margin: '8px 0 0' }}>{text}</p></div>)}</div>
+      <h3 style={{ textAlign: 'center', marginTop: 28 }}>{t('Four integrated divisions')}</h3>
+      <div className="grid">{DIVISIONS.map((d, i) => <button key={d.id} className="tile" onClick={() => go('group/' + d.groups[0])}><span className="ico"><b>{i + 1}</b></span><span><b>{t(d.name)}</b><small>{t(d.about)}</small></span></button>)}</div>
       <p style={{ textAlign: 'center' }}><button className="alt" onClick={() => go('modules')}>All {MODULES.length} modules in {GROUPS.length - 1} work groups</button></p>
     </div></section>
 
     <section className="band white" id="s-employ"><div className="wrap">
       <h2>An employment ecosystem for the construction workforce</h2><p className="lead">Skilled and unskilled workers, mastris, contractors and homeowners meet in one labour exchange.</p>
-      <div className="grid">{[['Post and find work', 'Hirers post work with skill, area, rate and date. Workers apply or are invited.'], ['Assisted registration', 'A mastri or supervisor can register a worker who has no smartphone, with the worker’s consent.'], ['Your language', 'Twelve languages. These translations are drafts awaiting review by native speakers, and some text stays in English.'], ['Transparent earnings', 'The rate is shown before accepting. Payment is recorded by the hirer and confirmed by the worker.'], ['Fair work', 'Adults only. An agent flags offers below the minimum wage you set. Either side can complain.'], ['Honest limits', 'SMS is simulated and money is not moved by the app in this version.']].map(([a, b]) => <div className="card" key={a}><b>{a}</b><p className="hint" style={{ margin: '8px 0 0' }}>{b}</p></div>)}</div>
+      <div className="grid">{[['Post and find work', 'Workers search and save jobs. Employers search, shortlist and send work offers with terms.'], ['Assisted registration', 'A mastri or supervisor can register a worker who has no smartphone, with the worker’s consent.'], ['Your language', 'Twelve languages. These translations are drafts awaiting review by native speakers, and some text stays in English.'], ['Transparent earnings', 'The rate is shown before accepting. Payment is recorded by the hirer and confirmed by the worker.'], ['Fair work', 'Adults only. An agent flags offers below the minimum wage you set. Either side can complain.'], ['Honest limits', 'SMS is simulated and money is not moved by the app in this version.']].map(([a, b]) => <div className="card" key={a}><b>{a}</b><p className="hint" style={{ margin: '8px 0 0' }}>{b}</p></div>)}</div>
       <div className="row" style={{ justifyContent: 'center' }}><button onClick={() => go('signin/worker')}>{t('I want work')}</button><button className="alt" onClick={() => go('signin/hirer')}>{t('I need workers')}</button></div>
     </div></section>
 

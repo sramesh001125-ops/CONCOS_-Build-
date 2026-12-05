@@ -1,20 +1,47 @@
 import { useState } from 'react';
-import { api, useData, useAct, useApp, Form, Table, today, type Field } from './ui.tsx';
-import { SKILLS } from '../shared/catalog.ts';
+import { Mic } from 'lucide-react';
+import { api, useData, useAct, useApp, listen, Form, Table, today, type Field } from './ui.tsx';
+import { SKILLS, JOB_TYPES } from '../shared/catalog.ts';
 
-export const profileFields: Field[] = [{ k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'adult', label: 'I am 18 or older', type: 'check' }, { k: 'consent', label: 'I agree that hirers may see my work profile', type: 'check' }];
+export const profileFields: Field[] = [{ k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'experience', label: 'Years of experience', type: 'number', optional: true }, { k: 'adult', label: 'I am 18 or older', type: 'check' }, { k: 'consent', label: 'I agree that hirers may see my work profile', type: 'check' }];
 export const withSkills = (v: any) => ({ ...v, skills: v.skill ? [v.skill] : [] });
+
+const matches = (q: string, ...parts: unknown[]) => q.trim().toLowerCase().split(/\s+/).every((w) => parts.join(' ').toLowerCase().includes(w));
+const useSaved = (kind: 'job' | 'worker') => {
+  const [list, reload] = useData<any[]>('/rozgar/saved'); const act = useAct();
+  const has = (ref: string) => !!list?.some((x) => x.kind === kind && x.ref === ref);
+  return { has, toggle: (ref: string) => act(async () => { await api('/rozgar/saved', { kind, ref, on: !has(ref) }); reload(); }, has(ref) ? 'Removed' : 'Saved') };
+};
+function Search({ value, onChange, hint }: { value: string; onChange: (s: string) => void; hint: string }) {
+  const { t, lang, say } = useApp();
+  return <div className="finder"><input type="search" aria-label={t(hint)} placeholder={t(hint)} value={value} onChange={(e) => onChange(e.target.value)} />
+    <button type="button" className="alt icon" aria-label={t('Voice')} onClick={() => listen(lang, onChange, say)}><Mic size={18} /></button></div>;
+}
 
 export function FindWork() {
   const { t, user } = useApp(); const act = useAct(); const [jobs] = useData<any[]>('/rozgar/jobs'); const [team] = useData<any[]>(user.role === 'mastri' ? '/rozgar/team' : null);
-  const [who, setWho] = useState('');
+  const [who, setWho] = useState(''); const [q, setQ] = useState(''); const [skill, setSkill] = useState(''); const [wage, setWage] = useState(''); const [type, setType] = useState(''); const [from, setFrom] = useState(''); const [only, setOnly] = useState(false);
+  const saved = useSaved('job');
+  const shown = (jobs ?? []).filter((j) => !j.mine && matches(q, j.title, j.skill, j.area, j.employer, j.details) && (!skill || j.skill === skill) && (!wage || j.rate >= Number(wage)) && (!type || j.type === type) && (!from || j.date >= from) && (!only || saved.has(j.id)));
   return <>
     {user.profile && <p><button className="alt" onClick={() => act(() => api('/rozgar/availability', { available: true }), 'You are shown as available')}>{t('I am available')}</button> <button className="alt" onClick={() => act(() => api('/rozgar/availability', { available: false }), 'You are hidden from search')}>{t('Not available')}</button></p>}
     {user.role === 'mastri' && <label>Apply for<select value={who} onChange={(e) => setWho(e.target.value)}><option value="">Myself</option>{team?.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>}
-    {!jobs?.length && <p>{t('No open work right now.')}</p>}
-    {jobs?.filter((j) => !j.mine).map((j) => <div className="card" key={j.id}><h3>{j.title}</h3>
-      <p>{t(j.skill)} · {j.area} · {j.date} · {j.days} day(s) · <b>Rs {j.rate}/day</b> · {j.filled}/{j.positions} filled</p>{j.details && <p>{j.details}</p>}
-      <button onClick={() => act(() => api('/rozgar/apply', { jobId: j.id, workerId: who || undefined }), 'Applied')}>{t('Apply')}</button></div>)}
+    <Search value={q} onChange={setQ} hint="Search jobs, skills, areas or companies" />
+    <div className="filters">
+      <label>{t('Skill')}<select value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">All</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select></label>
+      <label>{t('Minimum wage (Rs/day)')}<input type="number" min="0" value={wage} onChange={(e) => setWage(e.target.value)} /></label>
+      <label>{t('Job type')}<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option>{JOB_TYPES.map((s) => <option key={s}>{s}</option>)}</select></label>
+      <label>{t('Starting from')}<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+    </div>
+    <label className="check"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> {t('Saved only')}</label>
+    <h3>{t('Open opportunities')}</h3>
+    {!shown.length && <p>{t('No open work right now.')}</p>}
+    {shown.map((j) => <div className="card offer" key={j.id}><h3>{j.title}</h3>
+      <p>{j.employer}<br /><small>{t(j.skill)} · {j.area} · {j.type} · {j.date} · {j.days} day(s)</small></p>
+      <div className="pair"><b className="ok">₹{j.rate}/day</b><span>{Math.max(0, j.positions - j.filled)} of {j.positions} places open</span></div>
+      {j.details && <p>{j.details}</p>}
+      <div className="row"><button onClick={() => act(() => api('/rozgar/apply', { jobId: j.id, workerId: who || undefined }), 'Applied')}>{t('Apply now')}</button>
+        <button className="alt" aria-pressed={saved.has(j.id)} onClick={() => saved.toggle(j.id)}>{t(saved.has(j.id) ? 'Remove saved' : 'Save job')}</button></div></div>)}
   </>;
 }
 
@@ -22,7 +49,7 @@ export function PostWork() {
   const { user } = useApp(); const act = useAct(); const [jobs, reload] = useData<any[]>('/rozgar/jobs'); const [projects] = useData<any[]>(user.org ? '/projects' : null);
   const [match, setMatch] = useState<any>(null);
   return <>
-    <Form button="Post work" fields={[{ k: 'title', label: 'Work needed' }, { k: 'details', label: 'Details', type: 'area', optional: true }, { k: 'type', label: 'Type', options: ['day', 'multi-day', 'piece-rate', 'repair'] }, { k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'date', label: 'Start date', type: 'date', value: today() }, { k: 'days', label: 'Days', type: 'number', value: 1 }, { k: 'positions', label: 'Workers needed', type: 'number', value: 1 },
+    <Form button="Post work" fields={[{ k: 'title', label: 'Work needed' }, { k: 'details', label: 'Details', type: 'area', optional: true }, { k: 'type', label: 'Type', options: JOB_TYPES }, { k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'date', label: 'Start date', type: 'date', value: today() }, { k: 'days', label: 'Days', type: 'number', value: 1 }, { k: 'positions', label: 'Workers needed', type: 'number', value: 1 },
       ...(projects?.length ? [{ k: 'projectId', label: 'Link to project', options: [['', 'None'], ...projects.map((p) => [p.id, p.name])] } as Field] : [])]}
       onSubmit={(v) => act(async () => { await api('/rozgar/jobs', v); reload(); }, 'Posted')} />
     {jobs?.filter((j) => j.mine).map((j) => <div className="card" key={j.id}><h3>{j.title}</h3><p>{j.date} · Rs {j.rate} · {j.filled}/{j.positions} filled</p>
@@ -33,16 +60,38 @@ export function PostWork() {
   </>;
 }
 
+const TABS = ['Individuals', 'Mastris', 'Teams'];
 export function FindWorkers() {
   const [workers] = useData<any[]>('/rozgar/workers'); const [jobs] = useData<any[]>('/rozgar/jobs'); const act = useAct(); const { t } = useApp();
-  const [skill, setSkill] = useState(''); const [job, setJob] = useState('');
+  const [tab, setTab] = useState('Individuals'); const [q, setQ] = useState(''); const [skill, setSkill] = useState(''); const [wage, setWage] = useState(''); const [years, setYears] = useState(''); const [only, setOnly] = useState(false);
+  const [invite, setInvite] = useState(''); const saved = useSaved('worker');
   const mine = jobs?.filter((j) => j.mine) ?? [];
+  const inTab = (w: any) => (tab === 'Individuals' ? w.role === 'worker' : tab === 'Mastris' ? w.role === 'mastri' : w.role === 'mastri' && w.team > 0);
+  const shown = (workers ?? []).filter((w) => inTab(w) && matches(q, w.name, w.skills.join(' '), w.area) && (!skill || w.skills.includes(skill)) && (!wage || w.rate <= Number(wage)) && (!years || (w.experience ?? 0) >= Number(years)) && (!only || saved.has(w.id)));
   return <>
-    <div className="row"><label>{t('Skill')}<select value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">All</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select></label>
-      <label>Request for job<select value={job || mine[0]?.id || ''} onChange={(e) => setJob(e.target.value)}>{mine.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}</select></label></div>
-    {!mine.length && <p>Post the work first, then send requests.</p>}
-    <Table head={['Name', 'Skill', 'Area', 'Rate', 'Verified days', '']} rows={(workers ?? []).filter((w) => !skill || w.skills.includes(skill)).map((w) => [w.name, w.skills.join(', '), w.area, w.rate, w.passport.days,
-      <button disabled={!mine.length} onClick={() => act(() => api('/rozgar/request', { jobId: job || mine[0].id, workerId: w.id }), 'Request sent')}>Request</button>])} />
+    <p className="hint">{t('Registered workers who are available now. No job posting is needed to browse.')}</p>
+    <Search value={q} onChange={setQ} hint="Search by name, skill or area" />
+    <div className="row" role="tablist">{TABS.map((x) => <button key={x} role="tab" aria-selected={tab === x} className={tab === x ? '' : 'alt'} onClick={() => setTab(x)}>{t(x)}</button>)}</div>
+    <div className="filters">
+      <label>{t('Skill')}<select value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">All</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select></label>
+      <label>{t('Highest wage (Rs/day)')}<input type="number" min="0" value={wage} onChange={(e) => setWage(e.target.value)} /></label>
+      <label>{t('Years of experience, at least')}<input type="number" min="0" value={years} onChange={(e) => setYears(e.target.value)} /></label>
+    </div>
+    <label className="check"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> {t('Shortlisted only')}</label>
+    {!shown.length && <p>{t('No matching worker yet.')}</p>}
+    {shown.map((w) => <div className="card offer" key={w.id}><h3>{w.name}</h3>
+      <p>{w.skills.map(t).join(', ')} · {w.experience ?? 0} years experience{w.team > 0 && ` · team of ${w.team + 1}`}<br /><small>{w.area} · {w.passport.days} days of work recorded here{w.passport.rating ? ` · rating ${w.passport.rating}` : ''}</small></p>
+      <div className="pair"><span className="ok">{t('Available')}</span><b>₹{w.rate}/day</b></div>
+      <div className="row"><button onClick={() => setInvite(invite === w.id ? '' : w.id)}>{t('Invite to work')}</button>
+        <button className="alt" aria-pressed={saved.has(w.id)} onClick={() => saved.toggle(w.id)}>{t(saved.has(w.id) ? 'Remove from shortlist' : 'Shortlist')}</button></div>
+      {invite === w.id && <>
+        {mine.length > 0 && <><b>{t('Invite to a job you posted')}</b><div className="row">{mine.map((j) => <button key={j.id} className="alt small" onClick={() => act(async () => { await api('/rozgar/request', { jobId: j.id, workerId: w.id }); setInvite(''); }, 'Request sent')}>{j.title}</button>)}</div></>}
+        <b>{t('Or send a work offer with terms')}</b>
+        <Form button="Send work offer" fields={[{ k: 'title', label: 'Work needed' }, { k: 'type', label: 'Job type', options: JOB_TYPES }, { k: 'skill', label: 'Skill', options: w.skills }, { k: 'area', label: 'Work area', value: w.area }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number', value: w.rate }, { k: 'date', label: 'Start date', type: 'date', value: today() }, { k: 'days', label: 'Days', type: 'number', value: 1 }, { k: 'details', label: 'Terms of work', type: 'area', optional: true }]}
+          onSubmit={(v) => act(async () => { await api('/rozgar/offer', { ...v, workerId: w.id }); setInvite(''); }, 'Work offer sent')} />
+      </>}
+    </div>)}
+    <p><button className="gold" onClick={() => { location.hash = '/labourai'; }}>{t('Ask AI to find my workforce')}</button></p>
   </>;
 }
 
@@ -58,7 +107,7 @@ export function Bookings() {
       const pending = ['applied', 'requested', 'waitlisted'].includes(b.state);
       const myTurn = pending && (b.initiatedBy === 'worker') !== w;
       return <div className="card" key={b.id}><h3>{b.job.title} <span className="tag">{b.state}</span></h3>
-        <p>{b.job.date} · Rs {b.job.rate}/day · {b.worker.name} ↔ {b.hirer.name}<br />{other.phone ? `Phone: ${other.phone}` : t('Phone shows after both confirm.')}</p>
+        <p>{b.job.date} · Rs {b.job.rate}/day · {b.worker.name} ↔ {b.hirer.name}{b.job.details && <><br />{b.job.details}</>}<br />{other.phone ? `Phone: ${other.phone}` : t('Phone shows after both confirm.')}</p>
         {b.startCode && <p>{t('Start code')}: <b>{b.startCode}</b> (give to the worker on arrival)</p>}
         <div className="row">
           {myTurn && <><button onClick={() => respond(b.id, true)}>{t('Accept')}</button><button className="alt" onClick={() => respond(b.id, false)}>{t('Decline')}</button></>}

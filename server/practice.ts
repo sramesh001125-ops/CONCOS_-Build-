@@ -40,7 +40,13 @@ export async function seed(call: Call, owner: string, who: { pin: string; name: 
   await confirm(await call(`/stores/${p}/move`, { type: 'opening', date: ago(10), lines: [{ itemId: cement, qty: 120 }, { itemId: steel, qty: 900 }] }, owner), 'opening');
   await confirm(await call(`/stores/${p}/move`, { type: 'issue', date: ago(2), lines: [{ itemId: cement, qty: 105 }, { itemId: steel, qty: 860 }], issuedTo: `${name} Mason` }, keeperToken), 'issue');
   await call(`/milestones/${p}`, { list: [{ name: 'Foundation', pct: 40 }, { name: 'Finishing', pct: 60 }] }, owner);
-  await call(`/bills/${p}`, { workToDate: 100000, retentionPct: 5 }, owner);
+  const bill = await call(`/bills/${p}`, { workToDate: 100000, retentionPct: 5 }, owner);
+  await call('/bill-certify', { id: bill.id }, owner);
+  await call('/accounts/voucher', { requestId: 'sample-capital', kind: 'receipt', category: 'Owner capital', amount: 200000, date: ago(30), party: `${name} Owner` }, owner);
+  await call('/accounts/voucher', { requestId: 'sample-fuel', kind: 'expense', category: 'Fuel', amount: 4200, date: ago(3), party: 'Fuel station', projectId: p, gstPct: 0 }, owner);
+  await call('/accounts/voucher', { requestId: 'sample-hire', kind: 'expense', category: 'Equipment hire and repair', amount: 12000, date: ago(5), party: `${name} Equipment`, projectId: p, paid: 'later', gstPct: 18, tdsPct: 2 }, owner);
+  await call('/accounts/budget', { projectId: p, category: 'Fuel', amount: 15000 }, owner);
+  await call('/accounts/budget', { projectId: p, category: 'Materials', amount: 450000 }, owner);
   await call('/ledger', { date, memo: 'Cement purchase', lines: [{ account: 'Materials', debit: 5000 }, { account: 'Cash', credit: 5000 }] }, owner);
   await call(`/dpr/${p}`, { date: ago(1), note: 'Brickwork on ground floor.' }, owner);
   await call(`/reg/task/${p}`, { name: 'Brick masonry', start: ago(20), end: ago(2), progress: 60 }, owner);

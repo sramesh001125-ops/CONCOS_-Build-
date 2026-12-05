@@ -9,9 +9,9 @@ export const MODULES = [
   m(13,'Subcontractors and work orders','Procure','Working','subcontracts'), m(14,'Procurement','Procure','Working','procure'), m(15,'Vendors','Procure','Working','procure'),
   m(16,'Inventory and stores','Procure','Working','stores'), m(17,'Equipment and fuel','Build','Working','equipment'), m(18,'Daily progress report','Build','Working','dpr'),
   m(19,'Quality and snags','Build','Working','quality'), m(20,'Safety and heat','Build','Working','safety'), m(21,'Measurement and RA billing','Bill','Working','finance'),
-  m(22,'Change orders and claims','Bill','Working','changes'), m(23,'Client view and handover','Handover','Preview','handover'), m(24,'Accounting ledger','Bill','Working','finance'),
+  m(22,'Change orders and claims','Bill','Working','changes'), m(23,'Client view and handover','Handover','Preview','handover'), m(24,'Accounting ledger','Bill','Working','accounts'),
   m(25,'Budget and cash flow','Bill','Working','cashplan'), m(26,'Tax exports','Bill','Preview','reports'), m(27,'Compliance register','Handover','Working','compliance'),
-  m(28,'Lender (bankability) view','Handover','Preview','reports'), m(29,'Reports','Handover','Working','reports'), m(30,'Admin and audit','Handover','Working','audit'),
+  m(28,'Financial statements and profitability','Bill','Working','accounts'), m(29,'Reports','Handover','Working','reports'), m(30,'Admin and audit','Handover','Working','audit'),
 ];
 const a = (id: number, name: string, team: 'Managing'|'Engineering'|'Operations'|'Finance'|'Audit', status: Status) => ({ id, name, team, status });
 export const AGENTS = [
@@ -35,7 +35,15 @@ export const TEMPLATES = [
   t('MEP contracting',['Electrical','Plumbing','HVAC','Fire fighting','Testing']),
   t('Water and utilities',['Trenching','Pipe laying','Chambers','Testing','Restoration']),
 ];
-export const SKILLS = ['Helper','Mason','Bar bender','Carpenter','Painter','Plumber','Electrician','Tile layer','Welder','Waterproofing'];
+export const SKILLS = ['Helper','Mason','Bar bender','Carpenter','Painter','Plumber','Electrician','Tile layer','Welder','Waterproofing','Site supervisor','Site engineer'];
+export const JOB_TYPES = ['day', 'multi-day', 'piece-rate', 'repair', 'contract', 'permanent'];
+// The four divisions of the product, each made of work groups.
+export const DIVISIONS = [
+  { id: 'cos', name: 'Construction Operating System', about: 'Tendering, planning, site work, quality, safety and handover.', groups: ['plan', 'site', 'handover', 'admin'] },
+  { id: 'work', name: 'Employment and Workforce Exchange', about: 'Workers, mastris, teams and employers find each other.', groups: ['labour'] },
+  { id: 'supply', name: 'Supply Chain, Procurement and Stores', about: 'Vendors, orders, materials, stock and work orders.', groups: ['buy'] },
+  { id: 'accounts', name: 'Accounts, Cost Management and Cash Flow', about: 'Income, expenses, budgets, cash flow, profit and statements.', groups: ['money'] },
+];
 export const ROLES = ['owner','manager','engineer','supervisor','storekeeper','accountant','auditor','worker','mastri','hirer'] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -44,9 +52,9 @@ export const GROUPS = [
   { id: 'ai', icon: '🤖', name: 'Agentic AI', about: 'Give a job in plain words and watch the agents work', modules: [] as number[], agents: [1] },
   { id: 'plan', icon: '📐', name: 'Tender and planning', about: 'Projects, quantities, drawings and schedule', modules: [2, 3, 4, 5, 6, 7, 8], agents: [2, 3, 4, 5, 6] },
   { id: 'site', icon: '👷', name: 'Site and workers', about: 'Workers, attendance, daily report, quality and safety', modules: [9, 10, 17, 18, 19, 20], agents: [7, 10, 15, 16, 17, 18] },
-  { id: 'labour', icon: '🤝', name: 'Labour work', about: 'Find work or find workers', modules: [12], agents: [9, 23, 24, 25] },
-  { id: 'buy', icon: '🧱', name: 'Buying and stores', about: 'Materials, vendors and subcontractors', modules: [13, 14, 15, 16], agents: [11, 12, 13, 14] },
-  { id: 'money', icon: '💰', name: 'Money and billing', about: 'Wages, bills and accounts', modules: [11, 21, 22, 24, 25, 26], agents: [8, 19, 20] },
-  { id: 'handover', icon: '🔑', name: 'Handover and compliance', about: 'Client, legal records, lender view and reports', modules: [23, 27, 28, 29], agents: [21] },
+  { id: 'labour', icon: '🤝', name: 'Employment and workforce exchange', about: 'Find work or find workers', modules: [12], agents: [9, 23, 24, 25] },
+  { id: 'buy', icon: '🧱', name: 'Supply chain, procurement and stores', about: 'Materials, vendors and subcontractors', modules: [13, 14, 15, 16], agents: [11, 12, 13, 14] },
+  { id: 'money', icon: '💰', name: 'Accounts, cost and cash flow', about: 'Wages, bills, books, budget and profit', modules: [11, 21, 22, 24, 25, 26, 28], agents: [8, 19, 20] },
+  { id: 'handover', icon: '🔑', name: 'Handover and compliance', about: 'Client, legal records and reports', modules: [23, 27, 29], agents: [21] },
   { id: 'admin', icon: '🛡️', name: 'Management and audit', about: 'Team, access and independent checks', modules: [1, 30], agents: [22] },
 ];

@@ -5,7 +5,7 @@ import type { Db, Doc } from './db.ts';
 import { route, allow, audit, bad, str, num, date, phone, pinOf, hashPin, type Ctx } from './core.ts';
 import { findByPhone, profileFrom, publicUser } from './auth.ts';
 import { matchWorkers, r2 } from '../shared/rules.ts';
-import { SKILLS } from '../shared/catalog.ts';
+import { SKILLS, JOB_TYPES } from '../shared/catalog.ts';
 
 const HIRERS = ['owner', 'manager', 'supervisor', 'hirer', 'mastri'] as const;
 const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
@@ -28,7 +28,9 @@ export function rozgarRoutes(db: Db, router: Router) {
     const stars = done.map((b) => b.ratingByHirer?.stars).filter(Boolean);
     return { jobs: done.length, days: done.reduce((s, b) => s + b.days, 0), rating: stars.length ? r2(stars.reduce((a: number, x: number) => a + x, 0) / stars.length) : null };
   };
-  const card = (w: any) => ({ id: w.id, name: w.name, ...w.profile, consentAt: undefined, passport: passport(w.id) });
+  // A mastri's team is the workers that mastri registered. Phone numbers are never part of a card.
+  const card = (w: any) => ({ id: w.id, name: w.name, ...w.profile, consentAt: undefined, passport: passport(w.id), role: w.role,
+    team: w.role === 'mastri' ? db.list('user').filter((u) => u.mastriId === w.id).length : 0 });
 
   const view = (c: Ctx, b: Doc) => {
     const job = db.get('job', b.jobId)!, w = db.get('user', b.workerId)!, poster = db.get('user', job.postedBy)!;
@@ -36,7 +38,7 @@ export function rozgarRoutes(db: Db, router: Router) {
     const show = !['applied', 'requested', 'waitlisted', 'declined', 'expired'].includes(b.state) && b.state !== 'cancelled';
     const state = ['applied', 'requested', 'waitlisted'].includes(b.state) && endOf(job.date, job.days) < today() ? 'expired' : b.state;
     return { ...b, state, startCode: mineAsWorker ? undefined : b.state === 'confirmed' ? b.startCode : undefined,
-      side: mineAsWorker ? 'worker' : 'hirer', job: { title: job.title, skill: job.skill, area: job.area, rate: job.rate, date: job.date, days: job.days },
+      side: mineAsWorker ? 'worker' : 'hirer', job: { title: job.title, type: job.type, details: job.details, skill: job.skill, area: job.area, rate: job.rate, date: job.date, days: job.days },
       worker: { name: w.name, phone: show ? w.phone : null }, hirer: { name: poster.name, phone: show ? poster.phone : null } };
   };
 
@@ -60,18 +62,32 @@ export function rozgarRoutes(db: Db, router: Router) {
     allow(c.user, ...HIRERS);
     return db.list('user').filter((u) => u.profile?.available && u.id !== c.user.id).map(card);
   });
-  r.get('/rozgar/jobs', (c) => db.list('job').filter((j) => endOf(j.date, j.days) >= today() && j.open)
-    .map((j) => ({ ...j, org: undefined, projectId: undefined, mine: j.org === c.user.org, filled: filled(j.id) })));
-  r.post('/rozgar/jobs', (c, req) => {
-    allow(c.user, ...HIRERS);
-    const b = req.body, day = date(b.date, 'Work date');
+  r.get('/rozgar/jobs', (c) => db.list('job').filter((j) => endOf(j.date, j.days) >= today() && j.open && !j.direct)
+    .map((j) => ({ ...j, org: undefined, projectId: undefined, mine: j.org === c.user.org, filled: filled(j.id), employer: db.get('org', j.org)?.name ?? db.get('user', j.postedBy)?.name ?? '' })));
+  const jobFrom = (c: Ctx, b: any, extra: object = {}) => {
+    const day = date(b.date, 'Work date');
     if (day < today()) bad('Work date is in the past');
     if (!SKILLS.includes(b.skill)) bad('Choose a skill');
+    const type = JOB_TYPES.includes(b.type) ? b.type : 'day';
     let projectId = null;
     if (b.projectId) { const p = db.get('project', b.projectId); if (!p || p.org !== c.user.org) bad('Project not found', 404); projectId = p!.id; }
     return db.put('job', { org: c.user.org, postedBy: c.user.id, projectId, title: str(b.title, 'Title', 120), details: String(b.details ?? '').slice(0, 1000),
-      type: ['day', 'multi-day', 'piece-rate', 'repair'].includes(b.type) ? b.type : 'day', skill: b.skill, area: str(b.area, 'Area', 80),
-      rate: num(b.rate, 'Daily rate offered', 1, 100000), date: day, days: Math.floor(num(b.days ?? 1, 'Days', 1, 90)), positions: Math.floor(num(b.positions ?? 1, 'Positions', 1, 200)), open: true });
+      type, skill: b.skill, area: str(b.area, 'Area', 80), rate: num(b.rate, 'Daily rate offered', 1, 100000), date: day,
+      days: Math.floor(num(b.days ?? 1, 'Days', 1, ['contract', 'permanent'].includes(type) ? 365 : 90)), positions: Math.floor(num(b.positions ?? 1, 'Positions', 1, 200)), open: true, ...extra });
+  };
+  r.post('/rozgar/jobs', (c, req) => { allow(c.user, ...HIRERS); return jobFrom(c, req.body); });
+
+  // Saved jobs and shortlisted workers, private to the person who saved them.
+  const savedOf = (userId: string) => db.list('saved').filter((x) => x.userId === userId);
+  r.get('/rozgar/saved', (c) => savedOf(c.user.id).map((x) => ({ kind: x.kind, ref: x.ref })));
+  r.post('/rozgar/saved', (c, req) => {
+    const b = req.body, kind = ['job', 'worker'].includes(b.kind) ? b.kind : bad('Choose a job or a worker');
+    if (kind === 'worker') allow(c.user, ...HIRERS);
+    const ref = str(b.ref, 'Item', 80);
+    if (kind === 'job' ? !db.get('job', ref) : !db.get('user', ref)?.profile) bad('Not found', 404);
+    const id = `${c.user.id}_${kind}_${ref}`;
+    if (b.on === false) db.del('saved', id); else db.put('saved', { id, org: c.user.org, userId: c.user.id, kind: kind as string, ref });
+    return savedOf(c.user.id).map((x) => ({ kind: x.kind, ref: x.ref }));
   });
   r.get('/rozgar/match/:jobId', (c, req) => {
     const job = db.get('job', String(req.params.jobId));
@@ -95,7 +111,7 @@ export function rozgarRoutes(db: Db, router: Router) {
   r.post('/rozgar/apply', (c, req) => {
     const job = db.get('job', req.body.jobId);
     const worker = db.get('user', req.body.workerId ?? c.user.id);
-    if (!job?.open || !worker?.profile) bad('Job or worker not found', 404);
+    if (!job?.open || job.direct || !worker?.profile) bad('Job or worker not found', 404);
     if (!workerSide(c.user, worker)) bad('You cannot apply for this worker', 403);
     if (job!.org === c.user.org || job!.org === worker!.org) bad('You cannot apply to your own job');
     return view(c, create(c, job!, worker!, 'applied'));
@@ -105,6 +121,16 @@ export function rozgarRoutes(db: Db, router: Router) {
     if (!job?.open || !hirerSide(c.user, job) || !worker?.profile) bad('Job or worker not found', 404);
     if (worker!.id === c.user.id || worker!.mastriId === c.user.id) bad('You cannot be both hirer and worker side');
     return view(c, create(c, job!, worker!, 'requested'));
+  });
+
+  // A work offer to one chosen worker, with the terms written down. It becomes a booking only if accepted.
+  r.post('/rozgar/offer', (c, req) => {
+    allow(c.user, ...HIRERS);
+    const worker = db.get('user', req.body.workerId);
+    if (!worker?.profile?.available) bad('This worker is not available', 409);
+    if (worker!.id === c.user.id || worker!.mastriId === c.user.id) bad('You cannot be both hirer and worker side');
+    const job = jobFrom(c, { ...req.body, positions: 1 }, { direct: true, offeredTo: worker!.id });
+    return view(c, create(c, job, worker!, 'requested'));
   });
 
   function respond(c: Ctx, bookingId: string, accept: boolean) {

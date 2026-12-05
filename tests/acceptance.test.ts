@@ -194,9 +194,9 @@ const day = (n: number) => new Date(Date.parse(today) + n * 864e5).toISOString()
 const pass = { checks: Object.fromEntries(['licence', 'tax', 'safety', 'finance', 'legal'].map((k) => [k, { result: 'yes', evidence: 'doc' }])) };
 
 test('registers: role checks, maker cannot approve own record, wrong input refused', async () => {
-  const { owner, pid } = await org('9700000001');
-  await ok('/team', { name: 'Eng', phone: '9700000002', pin: '123456', role: 'engineer' }, owner);
-  const eng = (await ok('/auth/login', { phone: '9700000002', pin: '123456' })).token;
+  const { owner, pid } = await org('9871230001');
+  await ok('/team', { name: 'Eng', phone: '9871230002', pin: '123456', role: 'engineer' }, owner);
+  const eng = (await ok('/auth/login', { phone: '9871230002', pin: '123456' })).token;
   const body = { title: 'Extra room', reason: 'Client asked', amount: 50000, days: 10 };
   const [x] = await ok(`/reg/change/${pid}`, body, eng);
   assert.equal((await call('/reg-step', { key: 'change', id: x.id, to: 'approved' }, eng)).status, 403);
@@ -205,7 +205,7 @@ test('registers: role checks, maker cannot approve own record, wrong input refus
   assert.equal((await call('/reg-step', { key: 'change', id: mine.id, to: 'approved' }, owner)).status, 403);
   assert.equal((await call(`/reg/change/${pid}`, { ...body, amount: 'lots' }, owner)).status, 400);
   assert.equal((await call(`/reg/__proto__/${pid}`, body, owner)).status, 404);
-  const other = await org('9700000003');
+  const other = await org('9871230003');
   assert.equal((await call(`/reg/change/${pid}`, undefined, other.owner)).status, 404);
   for (const key of ['lead', 'tender', 'task', 'drawing', 'rfi', 'subcontract', 'quote', 'po', 'equipment', 'quality', 'safety', 'cash', 'handover', 'compliance']) await ok(`/reg/${key}/${pid}`, undefined, owner);
   const report = await ok(`/report/${pid}`, undefined, owner);
@@ -382,4 +382,56 @@ test('languages: server translation sends only fixed wording and drops broken re
     assert.ok(keys.length > 500 && keys.every((k) => fixed.includes(k) && !/\{\d\}/.test(k)));
     assert.ok(prompts.every((p) => JSON.parse(p.slice(p.indexOf('\n') + 1)).every((x: any) => fixed.includes(x.s))));
   } finally { s.close(); }
+});
+
+test('accounts: records post themselves once, statements balance, roles are enforced', async () => {
+  const owner = (await ok('/auth/register-org', { orgName: 'Books Co', name: 'Owner', phone: '9351740001', pin: '123456' })).token;
+  const p = await ok('/projects', { name: 'Tower', client: 'Client A', site: 'S', start: today, end: '2030-01-01', value: 100000, template: 'Residential' }, owner);
+  const w = await ok('/workers', { name: 'Ravi', phone: '9351740002', skill: 'Mason', rate: 800 }, owner);
+  const a = await ok('/attendance', { projectId: p.id, workerId: w.id, date: today, status: 'present' }, owner);
+  const bill = await ok(`/bills/${p.id}`, { workToDate: 10000, retentionPct: 5 }, owner);
+  let books = await ok('/accounts', undefined, owner);
+  assert.equal(books.profitLoss.totalIncome, 0); // nothing counts before approval
+  assert.equal(books.profitLoss.totalExpense, 0);
+  await ok('/attendance/approve', { items: [{ id: a.id, version: a.version }] }, owner);
+  await ok('/bill-certify', { id: bill.id }, owner);
+  assert.equal((await call('/bill-certify', { id: bill.id }, owner)).status, 409);
+  const voucher = { requestId: 'v1', kind: 'expense', category: 'Fuel', amount: 1000, gstPct: 18, tdsPct: 2, date: today, projectId: p.id, paid: 'later', party: 'Pump' };
+  await ok('/accounts/voucher', voucher, owner);
+  books = await ok('/accounts/voucher', voucher, owner); // the same request is recorded once
+  assert.equal(books.profitLoss.totalIncome, 10000);
+  assert.equal(books.profitLoss.totalExpense, 1800);
+  assert.equal(books.trial.debit, books.trial.credit);
+  assert.equal(books.balanceSheet.totalAssets, books.balanceSheet.totalLiabilitiesAndEquity);
+  assert.equal(books.receivables.find((x: any) => x.party === 'Client A').amount, 10000);
+  assert.equal(books.payables.find((x: any) => x.party === 'Pump').amount, 1160);
+  await ok('/accounts/category', { name: 'Security guard', type: 'expense' }, owner);
+  const budget = await ok('/accounts/budget', { projectId: p.id, category: 'Fuel', amount: 900 }, owner);
+  assert.equal(budget.budget.find((x: any) => x.category === 'Fuel').left, -100);
+  assert.equal((await call('/accounts/voucher', { ...voucher, requestId: 'v2', category: 'Cash' }, owner)).status, 400);
+  await ok('/team', { name: 'Sup', phone: '9351740003', pin: '123456', role: 'supervisor' }, owner);
+  const sup = (await ok('/auth/login', { phone: '9351740003', pin: '123456' })).token;
+  assert.equal((await call('/accounts', undefined, sup)).status, 403);
+  const other = (await ok('/auth/register-org', { orgName: 'Other Books', name: 'O', phone: '9351740004', pin: '123456' })).token;
+  assert.equal((await ok('/accounts', undefined, other)).journal.length, 0);
+  assert.equal((await call(`/accounts?projectId=${p.id}`, undefined, other)).status, 404);
+});
+
+test('workforce exchange: browse, shortlist and a private work offer with terms', async () => {
+  const profile = { skills: ['Painter'], area: 'Uppal', rate: 700, experience: 6, adult: true, consent: true };
+  const w = await ok('/auth/register-public', { role: 'worker', name: 'Devi', phone: '9650000001', pin: '123456', ...profile });
+  const boss = (await ok('/auth/register-public', { role: 'hirer', name: 'Employer', phone: '9650000002', pin: '123456' })).token;
+  const stranger = (await ok('/auth/register-public', { role: 'worker', name: 'Other', phone: '9650000003', pin: '123456', ...profile }));
+  const card = (await ok('/rozgar/workers', undefined, boss)).find((x: any) => x.id === w.user.id);
+  assert.equal(card.experience, 6);
+  assert.ok(!JSON.stringify(card).includes('9650000001'));
+  await ok('/rozgar/saved', { kind: 'worker', ref: w.user.id }, boss);
+  assert.equal((await ok('/rozgar/saved', undefined, boss)).length, 1);
+  assert.equal((await ok('/rozgar/saved', undefined, stranger.token)).length, 0);
+  const offer = await ok('/rozgar/offer', { workerId: w.user.id, title: 'Paint two rooms', type: 'contract', skill: 'Painter', area: 'Uppal', rate: 750, date: today, days: 120, details: 'Tea and lunch given' }, boss);
+  assert.equal(offer.state, 'requested');
+  assert.equal(offer.job.details, 'Tea and lunch given');
+  assert.ok(!(await ok('/rozgar/jobs', undefined, stranger.token)).some((j: any) => j.title === 'Paint two rooms'));
+  assert.equal((await call('/rozgar/apply', { jobId: offer.jobId }, stranger.token)).status, 404);
+  assert.equal((await ok('/rozgar/respond', { bookingId: offer.id, accept: true }, w.token)).state, 'confirmed');
 });

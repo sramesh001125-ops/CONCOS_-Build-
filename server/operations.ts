@@ -76,7 +76,7 @@ export function operationsRoutes(db: Db, router: Router) {
     allow(c.user, 'owner', 'accountant');
     const e = own(c, 'entry', req.body.id);
     if (e.reversalOf || db.list('entry', c.user.org).some((x) => x.reversalOf === e.id)) bad('This entry cannot be reversed again', 409);
-    db.put('entry', { org: c.user.org, date: e.date, memo: `Reversal: ${e.memo}`, reversalOf: e.id, lines: e.lines.map((l: any) => ({ account: l.account, debit: l.credit, credit: l.debit })) });
+    db.put('entry', { org: c.user.org, date: e.date, memo: `Reversal: ${e.memo}`, reversalOf: e.id, projectId: e.projectId ?? null, party: e.party ?? '', source: e.source ?? 'Journal', lines: e.lines.map((l: any) => ({ account: l.account, debit: l.credit, credit: l.debit })) });
     audit(db, c.user, 'ledger.reversed', e.id);
     return ledger(c);
   });

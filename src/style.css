@@ -248,3 +248,8 @@ html:not([lang=en]) .tag{white-space:normal;overflow-wrap:anywhere;max-width:100
 .herob .eyebrow{text-transform:none;font-size:.82rem;letter-spacing:.04em}
 /* Mixed pages: English sentences and amounts such as "₹14.50 L" keep their own reading order inside right-to-left pages */
 [dir=rtl] main :is(p,small,h1,h2,h3,li,td,strong,b,summary,.tag,.big,div:not(:has(*))){unicode-bidi:plaintext}
+
+/* Workforce exchange */
+.finder{display:flex;gap:8px;margin:8px 0}.finder input{flex:1;min-width:0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:8px}.filters :is(select,input){display:block;width:100%;min-width:0}
+.card.offer h3{margin:0 0 4px}.card.offer .row{margin-bottom:0}

@@ -64,7 +64,6 @@ export function projectReport(c: Ctx, projectId: string) {
   const tasks = rows(c, 'task', projectId);
   const progress = tasks.length ? r2(tasks.reduce((s, x) => s + Number(x.progress), 0) / tasks.length) : null;
   const handover = rows(c, 'handover', projectId);
-  const compliance = rows(c, 'compliance').filter((x) => x.status === 'valid');
   const site = {
     'Average activity progress %': progress ?? 'no activities',
     'Open RFIs and submittals': count('rfi', (x) => x.status === 'open'),
@@ -78,13 +77,6 @@ export function projectReport(c: Ctx, projectId: string) {
     // What a client may see: progress and handover, no costs or wages.
     client: { progress, handover: handover.map((x) => ({ item: x.item, status: x.status })), lastReports: c.db.list('dpr', c.user.org).filter((x) => x.projectId === projectId).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5).map((x) => ({ date: x.date, note: x.note })) },
     money: ['owner', 'manager', 'accountant', 'auditor'].includes(c.user.role) ? money : null,
-    // Facts a lender asks for, from records only. It is not a credit rating.
-    lender: ['owner', 'accountant', 'auditor'].includes(c.user.role) ? {
-      'Revised contract (Rs)': money.revisedContract, 'Billed to date (Rs)': money.billed,
-      'Billed % of contract': money.revisedContract ? r2((money.billed / money.revisedContract) * 100) : 0,
-      'Physical progress %': progress ?? 'no activities', '90-day net cash (Rs)': money.windows[2].net,
-      'Valid compliance records': compliance.filter((x) => x.validTill >= todayIST()).length, 'Expired compliance records': compliance.filter((x) => x.validTill < todayIST()).length,
-    } : null,
   };
 }
 
@@ -105,7 +97,7 @@ export function registerRoutes(db: Db, router: Router) {
     const step = stepsFor(c, def, x).find((s) => s.to === req.body.to) ?? bad('This step is not allowed for you now', 403);
     const needs = (step as any).needs;
     if (needs && !x[needs]) bad('Fill the answer first');
-    db.put(`r_${def.key}`, { ...x, status: (step as any).to, [`${(step as any).to}By`]: c.user.name });
+    db.put(`r_${def.key}`, { ...x, status: (step as any).to, [`${(step as any).to}By`]: c.user.name, [`${(step as any).to}At`]: new Date().toISOString() });
     audit(db, c.user, `${def.key}.${(step as any).to}`, x.id, { status: x.status }, { status: (step as any).to });
     return list(c, def.key, x.projectId ?? '-');
   });

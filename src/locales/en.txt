@@ -101,9 +101,9 @@
 101|Agentic AI
 102|Tender and planning
 103|Site and workers
-104|Labour work
-105|Buying and stores
-106|Money and billing
+104|Employment and workforce exchange
+105|Supply chain, procurement and stores
+106|Accounts, cost and cash flow
 107|Handover and compliance
 108|Management and audit
 109|Agent command centre
@@ -221,12 +221,12 @@
 221|Labour and workforce management
 222|Procurement and inventory
 223|Contracts and billing
-224|Accounting and financial management
-225|Banking and credit readiness
+224|Accounts, cost management and cash flow
+225|Tax records and accounting audit
 226|Quality, safety and compliance
 227|Skilled and unskilled workers, mastris, contractors and homeowners meet in one labour exchange.
 228|Post and find work
-229|Hirers post work with skill, area, rate and date. Workers apply or are invited.
+229|Workers search and save jobs. Employers search, shortlist and send work offers with terms.
 230|Assisted registration
 231|A mastri or supervisor can register a worker who has no smartphone, with the worker’s consent.
 232|Your language
@@ -262,3 +262,34 @@
 262|Sign in to your workspace.
 263|Forgot your PIN? Self-service reset is not available in this version.
 264|New to BuildCOSE? Create an account
+265|Accounts and cash flow
+266|Four integrated divisions
+267|Construction Operating System
+268|Employment and Workforce Exchange
+269|Supply Chain, Procurement and Stores
+270|Accounts, Cost Management and Cash Flow
+271|Summary
+272|Money owed
+273|Cash flow
+274|Statements
+275|Tax and audit
+276|Add entry
+277|Income
+278|Expenses
+279|Profit or loss
+280|Cash balance
+281|Apply now
+282|Save job
+283|Open opportunities
+284|Individuals
+285|Mastris
+286|Teams
+287|Shortlist
+288|Invite to work
+289|Send work offer
+290|Ask AI to find my workforce
+291|Job type
+292|Available
+293|Saved only
+294|Receivables
+295|Payables
