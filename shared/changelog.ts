@@ -1,6 +1,12 @@
 // Add an entry here for every release, newest first. The app's What's New page, the tour and the PDF read this.
 // `screens` are route names; those screens are marked "Changed" in the tour. A test keeps package.json in step.
 export const CHANGELOG: { version: string; date: string; changes: { text: string; screens?: string[] }[] }[] = [
+  { version: '3.2', date: '2026-12-05', changes: [
+    { text: 'Twelve languages: English, Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Bengali, Gujarati, Punjabi, Odia and Urdu (right to left). The choice is remembered.', screens: [''] },
+    { text: 'Translations are AI drafts, not professionally reviewed, and cover the main wording. A review sheet for native speakers is included.', screens: [''] },
+    { text: 'The endorsement now reads A RaMYOS Initiative.', screens: [''] },
+    { text: 'Shorter first screen on phones, so the stakeholder choices appear sooner.', screens: [''] },
+  ] },
   { version: '3.1', date: '2026-12-05', changes: [
     { text: 'New visual identity: logo, colours, fonts, icons, start-up screen, light and dark themes.', screens: [''] },
     { text: 'New public page: stakeholders, construction lifecycle, AI agents, enterprise management, employment and a fictional-data sample you can explore.', screens: ['', 'p'] },

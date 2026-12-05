@@ -33,10 +33,10 @@ function Attention({ d }: { d: any }) {
 
 export function Enterprise() {
   const { user } = useApp(); const [d] = useData<any>('/dashboard');
-  if (!d) return <div className="empty">Loading your site position…</div>;
+  if (!d) return <div className="empty" data-loading>Loading your site position…</div>;
   const k = d.kpi, can = (r: string[]) => r.includes(user.role);
   return <>
-    <div className="pagehead"><div style={{ flex: 1 }}><h1>Management command centre</h1><p>{new Date(d.today).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+    <div className="pagehead"><div style={{ flex: 1 }}><h1>Management command centre</h1><p>{new Date(d.today).toLocaleDateString(`${document.documentElement.lang || 'en'}-IN-u-nu-latn`, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
       {can(['owner', 'manager']) && <button onClick={() => go('projects')}><Plus size={18} /> New project</button>}</div>
     <div className="kpis">
       <Kpi label="Active projects" value={k.activeProjects} note={`${d.portfolio.filter((p: any) => p.state === 'Behind').length} behind schedule`} to="projects" />
@@ -64,7 +64,7 @@ export function Enterprise() {
 /** Someone building one house: money, progress, material and people. */
 export function Homeowner() {
   const [d] = useData<any>('/dashboard');
-  if (!d) return <div className="empty">Loading your house…</div>;
+  if (!d) return <div className="empty" data-loading>Loading your house…</div>;
   const p = d.portfolio[0];
   if (!p) return <><div className="pagehead"><div><h1>My house</h1><p>Start by adding your house as a project.</p></div></div>
     <div className="big"><button onClick={() => go('projects')}><Plus size={28} />Add my house</button><button className="alt" onClick={() => go('command')}><Bot size={28} />Load practice data</button></div></>;

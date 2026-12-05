@@ -52,7 +52,7 @@ function ReportFor({ pid }: { pid: string }) {
   const { user } = useApp(); const act = useAct(); const [r] = useData<any>(`/report/${pid}`);
   const taxOk = ['owner', 'accountant', 'auditor'].includes(user.role);
   const [tax] = useData<any[]>(taxOk ? `/tax-export/${pid}` : null);
-  if (!r) return <p>Loading...</p>;
+  if (!r) return <p data-loading>Loading…</p>;
   const csv = () => act(async () => {
     const rows = tax ?? [];
     if (!rows.length) throw new Error('Add expected receipts or payments first');

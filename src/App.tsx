@@ -3,7 +3,7 @@ import { Menu, ArrowLeft, Bell, Moon, Sun, LogOut, LogIn, Mic, MoreHorizontal } 
 import { App as Ctx, api, setToken, hasToken, listen, store, SAMPLE, SAMPLE_LANG, useApp } from './ui.tsx';
 import { Tour, WhatsNew } from './tour.tsx';
 import { VERSION } from '../shared/changelog.ts';
-import { tr, type Lang } from './i18n.ts';
+import { LANGS, langOf, setLanguage, translate, type Lang } from './i18n.ts';
 import { VIEWS, SCREEN_AGENTS } from './nav.tsx';
 import { ScreenAgents } from './agents.tsx';
 import { useAutoBackup } from './backup.tsx';
@@ -23,12 +23,14 @@ const SHORT: Record<string, string> = { command: 'Agents', approvals: 'Approvals
 /** Global search over the screens this person may open. */
 function Jump({ views }: { views: typeof VIEWS }) {
   const { t } = useApp(); const [q, setQ] = useState('');
-  const hits = q.trim() ? views.filter((v) => `${v.label} ${t(v.label)} ${v.help}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
+  const hits = q.trim() ? views.filter((v) => `${v.label} ${translate(v.label)} ${v.help}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
   return <div className="search"><input type="search" aria-label="Search screens" placeholder="Search screens" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && hits[0]) { go(hits[0].id); setQ(''); } if (e.key === 'Escape') setQ(''); }} />
     {hits.length > 0 && <div className="results">{hits.map((v) => <button key={v.id} onClick={() => { go(v.id); setQ(''); }}><Icon id={v.id} size={16} />{t(v.label)}</button>)}</div>}</div>;
 }
 export default function App() {
-  const [lang, setLang] = useState<Lang>((SAMPLE_LANG as Lang) || (store.get('lang') as Lang) || 'en'); const t = tr(lang);
+  const [lang, setLang] = useState<Lang>(langOf(SAMPLE_LANG || store.get('lang')).code);
+  // Screens are written in English; the page translator in i18n.ts replaces the wording.
+  const t = (s: string) => s;
   const [theme, setTheme] = useState(store.get('theme') === 'dark' ? 'dark' : 'light');
   const [user, setUser] = useState<any>(null); const [loading, setLoading] = useState(hasToken());
   const [route, setRoute] = useState(path()); const [menu, setMenu] = useState(false); const [narrow, setNarrow] = useState(false); const [msg, setMsg] = useState(''); const [waiting, setWaiting] = useState(0);
@@ -42,7 +44,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', count);
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { void setLanguage(lang); }, [lang]);
   useEffect(() => { if (msg) { const id = setTimeout(() => setMsg(''), 6000); return () => clearTimeout(id); } }, [msg]);
   useEffect(() => { if (user) api('/agent/overview').then((o) => setWaiting(o.approvals.length)).catch(() => {}); }, [user?.id, route]);
 
@@ -51,17 +53,17 @@ export default function App() {
   const [head, arg] = route.split('/');
   const view = VIEWS.find((v) => v.id === head);
   const house = !!user && user.role === 'owner' && String(user.org ?? '').startsWith('House of ');
-  const voice = () => listen(lang, (s) => { const hit = mine.find((v) => s.toLowerCase().includes(t(v.label).toLowerCase())); hit ? go(hit.id) : setMsg(`Heard "${s}". Say a menu name.`); }, setMsg);
+  const voice = () => listen(lang, (s) => { const hit = mine.find((v) => s.toLowerCase().includes(translate(v.label).toLowerCase())); hit ? go(hit.id) : setMsg(`Heard "${s}". Say a menu name.`); }, setMsg);
   const onIn = async (r: any) => { setToken(r.token); const me = await api('/me'); setUser({ ...me.user, org: me.org }); const next = '#/' + (view && view.roles.includes(me.user.role) ? view.id : ''); if (location.hash !== next) depth.current -= 1; location.replace(next); };
   const signOut = () => { setToken(''); store.set('queue', null); location.hash = ''; location.reload(); };
-  const language = <select aria-label="Language" value={lang} onChange={(e) => { setLang(e.target.value as Lang); store.set('lang', e.target.value); }}><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select>;
+  const language = <select aria-label="Language" value={lang} onChange={(e) => { setLang(e.target.value as Lang); store.set('lang', e.target.value); }}>{LANGS.map((l) => <option key={l.code} value={l.code} translate="no">{l.name}</option>)}</select>;
   const toggleTheme = () => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); store.set('theme', next === 'dark' ? 'dark' : null); };
 
   const isPublic = !loading && (head === 'p' || (!user && (route === '' || head === 'info')));
   const sampleBar = SAMPLE && window.self === window.top && <div className="samplebar"><span>Fictional sample data · read only</span><button className="alt small" onClick={() => { location.href = location.pathname; }}>Exit sample</button></div>;
 
   const page = () => {
-    if (loading) return <div className="empty">Loading…</div>;
+    if (loading) return <div className="empty" data-loading>Loading…</div>;
     if (head === 'workflow') return <Workflow />;
     if (head === 'modules') return <Modules />;
     if (head === 'group') return <Group id={arg} />;
@@ -100,7 +102,7 @@ export default function App() {
       {menu && <div className="shade" onClick={() => setMenu(false)} />}
       <nav className={menu ? 'side open' : 'side'} aria-label={t('Menu')}>
         <button className="logobtn" onClick={() => { setMenu(false); go(''); }}><Logo inverse size={34} sub={false} /></button>
-        {user && <p className="who">{user.name}<small>{user.role}{user.org ? ` · ${user.org}` : ''}</small></p>}
+        {user && <p className="who"><span translate="no">{user.name}</span><small>{user.role}{user.org ? ` · ${user.org}` : ''}</small></p>}
         <Link to="" icon="home" label={t('Home')} />
         {user && GROUPS.filter((g) => mine.some((v) => v.group === g.id)).map((g) => <div key={g.id}><p className="navhead">{t(g.name)}</p>{mine.filter((v) => v.group === g.id).map((v) => <Link key={v.id} to={v.id} icon={v.id} label={t(v.label)} />)}</div>)}
         <p className="navhead">BuildCOSE</p>

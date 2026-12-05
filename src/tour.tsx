@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileText, Download, Share2, Play, Pause, SkipBack, SkipForward, X } from 'lucide-react';
 import { useApp } from './ui.tsx';
+import { langOf, translate } from './i18n.ts';
 import { VIEWS } from './nav.tsx';
 import { READY_PDF } from './landing.tsx';
 import { CHANGELOG, VERSION, changed } from '../shared/changelog.ts';
@@ -82,7 +83,7 @@ async function show(frame: HTMLIFrameElement, step: Step, lang: string) {
       await pause(120);
       const doc = frame.contentDocument, main = doc?.querySelector('main');
       if (doc?.querySelector('[data-sample-error]')) return false;
-      const loading = !main || (frame.contentWindow as any).__pending || /Loading|Preparing the sample/.test(main.textContent ?? '');
+      const loading = !main || (frame.contentWindow as any).__pending || !!doc!.querySelector('[data-loading]');
       quiet = loading ? 0 : quiet + 1;
     }
     return quiet >= 3;
@@ -100,6 +101,27 @@ async function looksBlank(url: string) {
   const d = g.getImageData(0, 0, 60, 90).data, seen = new Map<string, number>();
   for (let i = 0; i < d.length; i += 4) { const k = `${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`; seen.set(k, (seen.get(k) ?? 0) + 1); }
   return Math.max(...seen.values()) / (d.length / 4) > 0.995;
+}
+
+// The PDF's built-in font has Latin letters only. Other scripts are drawn by the browser, which shapes
+// them correctly, and placed as pictures. Urdu is drawn right to left.
+const NOT_LATIN = /[^\x00-\u024F\u2010-\u2027\u20B9]/;
+async function pictureLines(text: string, pt: number, bold: boolean, colour: string, widthPt: number, rtl: boolean) {
+  const k = 3, font = `${bold ? 700 : 400} ${pt * k}px ${getComputedStyle(document.body).fontFamily}`;
+  await document.fonts.load(font, text).catch(() => {});
+  const probe = document.createElement('canvas').getContext('2d')!; probe.font = font;
+  const rows: string[] = [];
+  for (const word of text.split(/\s+/)) {
+    const last = rows[rows.length - 1], next = last ? `${last} ${word}` : word;
+    if (last && probe.measureText(next).width <= widthPt * k) rows[rows.length - 1] = next; else rows.push(word);
+  }
+  return rows.map((row) => {
+    const c = document.createElement('canvas'); c.width = widthPt * k; c.height = Math.ceil(pt * 1.75 * k);
+    const g = c.getContext('2d')!; g.font = font; g.fillStyle = colour; g.textBaseline = 'middle';
+    g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = rtl ? 'right' : 'left';
+    g.fillText(row, rtl ? c.width : 0, c.height / 2);
+    return { data: c.toDataURL('image/png'), h: c.height / k };
+  });
 }
 
 export function Tour() {
@@ -154,20 +176,30 @@ export function Tour() {
       const [{ jsPDF }, { domToJpeg }] = await Promise.all([import('jspdf'), import('modern-screenshot')]);
       await pause(100);
       const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-      let y = 70;
-      const line = (text: string, pt = 11, bold = false) => {
+      let y = 70, colour = '#172a46';
+      const ink = (c: string) => { colour = c; doc.setTextColor(c); };
+      const line = async (english: string, pt = 11, bold = false) => {
+        // "- item" and "Screen   [Changed in vX]" are translated part by part.
+        const text = english.split(/(?<=^- )|\s{3}/).map((x) => translate(x)).join(' ');
+        if (NOT_LATIN.test(text)) {
+          for (const row of await pictureLines(text, pt, bold, colour, 515, 'rtl' in langOf(lang))) {
+            if (y > 800) { doc.addPage(); y = 60; }
+            doc.addImage(row.data, 'PNG', 40, y - pt, 515, row.h, undefined, 'FAST'); y += row.h;
+          }
+          return;
+        }
         doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(pt);
         for (const part of doc.splitTextToSize(text, 515)) { if (y > 800) { doc.addPage(); y = 60; } doc.text(part, 40, y); y += pt * 1.45; }
       };
-      doc.setFillColor(25, 46, 76); doc.rect(0, 0, 595, 190, 'F'); doc.setTextColor(255, 255, 255);
-      line('BuildCOSE', 28, true); y += 4; line('Comprehensive Integrated Construction Operating System & Employment Platform', 12);
-      line('From Tender to Handover. From Site to Balance Sheet.', 11); line(`Product walkthrough, version ${VERSION}. A RaMYOS initiative.`, 11);
-      doc.setTextColor(23, 42, 70); y = 220;
-      line(`Made by the app on ${new Date().toLocaleDateString('en-IN')}. All names and figures are invented samples.`);
-      y += 8; line("New in this version", 13, true); CHANGELOG[0].changes.forEach((c) => line(`- ${c.text}`));
-      y += 8; line('Still in preview or not built', 13, true);
-      line(`Preview modules: ${MODULES.filter((m) => m.status !== 'Working').map((m) => m.name).join(', ')}. Preview agents: ${AGENTS.filter((a) => a.status !== 'Working').map((a) => a.name).join(', ')}.`);
-      line('Not built: supplier sign-in, independent consultant sign-in, maintenance after handover, PIN self-reset, real SMS and payments, production-grade storage.');
+      doc.setFillColor(25, 46, 76); doc.rect(0, 0, 595, 190, 'F'); ink('#ffffff');
+      await line('BuildCOSE', 28, true); y += 4; await line('Comprehensive Integrated Construction Operating System & Employment Platform', 12);
+      await line('From Tender to Handover. From Site to Balance Sheet.', 11); await line(`Product walkthrough, version ${VERSION}. A RaMYOS Initiative.`, 11);
+      ink('#172a46'); y = 220;
+      await line(`Made by the app on ${new Date().toLocaleDateString('en-IN')}. All names and figures are invented samples.`);
+      y += 8; await line("New in this version", 13, true); for (const c of CHANGELOG[0].changes) await line(`- ${c.text}`);
+      y += 8; await line('Still in preview or not built', 13, true);
+      await line(`Preview modules: ${MODULES.filter((m) => m.status !== 'Working').map((m) => m.name).join(', ')}. Preview agents: ${AGENTS.filter((a) => a.status !== 'Working').map((a) => a.name).join(', ')}.`);
+      await line('Not built: supplier sign-in, independent consultant sign-in, maintenance after handover, PIN self-reset, real SMS and payments, production-grade storage.');
 
       const missed: string[] = []; let shots = 0, part = '';
       for (let n = 0; n < list.length; n++) {
@@ -196,14 +228,14 @@ export function Tour() {
         shots++;
         doc.addPage('a4', s.wide ? 'landscape' : 'portrait'); y = 36;
         const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
-        if (s.part !== part) { part = s.part; doc.setTextColor(56, 95, 145); line(part.toUpperCase(), 9, true); doc.setTextColor(23, 42, 70); }
-        line(`${s.title}${changed(s.route.split('/')[0]) ? `   [Changed in v${VERSION}]` : ''}`, 14, true); line(s.text);
+        if (s.part !== part) { part = s.part; ink('#385f91'); await line(lang === 'en' ? part.toUpperCase() : part, 9, true); ink('#172a46'); }
+        await line(`${s.title}${changed(s.route.split('/')[0]) ? `   [Changed in v${VERSION}]` : ''}`, 14, true); await line(s.text);
         const room = pageH - 36 - y, scale = Math.min((pageW - 80) / iw, room / ih);
         doc.addImage(img, 'JPEG', (pageW - iw * scale) / 2, y, iw * scale, ih * scale); doc.setDrawColor(200, 210, 225); doc.rect((pageW - iw * scale) / 2, y, iw * scale, ih * scale);
       }
       if (!shots) throw new Error('no screen could be captured on this device. Use the ready copy.');
-      doc.addPage('a4', 'portrait'); y = 60; line('Capture check', 14, true); line(`${shots} of ${list.length} screens captured and checked.`);
-      if (missed.length) { line('Not captured (left out rather than printed blank):', 11, true); missed.forEach((m) => line(`- ${m}`)); }
+      doc.addPage('a4', 'portrait'); y = 60; await line('Capture check', 14, true); await line(`${shots} of ${list.length} screens captured and checked.`);
+      if (missed.length) { await line('Not captured (left out rather than printed blank):', 11, true); for (const m of missed) await line(`- ${m}`); }
       const name = `BuildCOSE_Walkthrough_v${VERSION}.pdf`;
       const file = new File([doc.output('blob')], name, { type: 'application/pdf' });
       setPdf({ url: URL.createObjectURL(file), name, file, shots, missed });

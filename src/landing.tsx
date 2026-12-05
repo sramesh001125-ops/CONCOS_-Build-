@@ -81,7 +81,7 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
 
     <section className="herob" id="s-hero"><div className="wrap">
       <div>
-        <span className="eyebrow">{t('A RaMYOS initiative')}</span>
+        <span className="eyebrow">{t('A RaMYOS Initiative')}</span>
         <h1>{t('Comprehensive Integrated Construction Operating System & Employment Platform')}</h1>
         <p className="tagline">{t('From Tender to Handover. From Site to Balance Sheet.')}</p>
         <p>{t('Connecting construction companies, contractors, engineers, architects, suppliers, homeowners and skilled workers through one intelligent digital ecosystem.')}</p>
@@ -133,7 +133,7 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
 
     <section className="band white" id="s-employ"><div className="wrap">
       <h2>An employment ecosystem for the construction workforce</h2><p className="lead">Skilled and unskilled workers, mastris, contractors and homeowners meet in one labour exchange.</p>
-      <div className="grid">{[['Post and find work', 'Hirers post work with skill, area, rate and date. Workers apply or are invited.'], ['Assisted registration', 'A mastri or supervisor can register a worker who has no smartphone, with the worker’s consent.'], ['Your language', 'Menus and key steps in English, Hindi and Telugu. Translation is partial and needs a native check.'], ['Transparent earnings', 'The rate is shown before accepting. Payment is recorded by the hirer and confirmed by the worker.'], ['Fair work', 'Adults only. An agent flags offers below the minimum wage you set. Either side can complain.'], ['Honest limits', 'SMS is simulated and money is not moved by the app in this version.']].map(([a, b]) => <div className="card" key={a}><b>{a}</b><p className="hint" style={{ margin: '8px 0 0' }}>{b}</p></div>)}</div>
+      <div className="grid">{[['Post and find work', 'Hirers post work with skill, area, rate and date. Workers apply or are invited.'], ['Assisted registration', 'A mastri or supervisor can register a worker who has no smartphone, with the worker’s consent.'], ['Your language', 'Twelve languages. These translations are drafts awaiting review by native speakers, and some text stays in English.'], ['Transparent earnings', 'The rate is shown before accepting. Payment is recorded by the hirer and confirmed by the worker.'], ['Fair work', 'Adults only. An agent flags offers below the minimum wage you set. Either side can complain.'], ['Honest limits', 'SMS is simulated and money is not moved by the app in this version.']].map(([a, b]) => <div className="card" key={a}><b>{a}</b><p className="hint" style={{ margin: '8px 0 0' }}>{b}</p></div>)}</div>
       <div className="row" style={{ justifyContent: 'center' }}><button onClick={() => go('signin/worker')}>{t('I want work')}</button><button className="alt" onClick={() => go('signin/hirer')}>{t('I need workers')}</button></div>
     </div></section>
 
@@ -148,7 +148,7 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
     </div></section>
 
     <footer className="sitefoot" id="s-about"><div className="wrap cols">
-      <div><Logo inverse size={34} /><p>From Tender to Handover. From Site to Balance Sheet.</p><p>A RaMYOS initiative.</p></div>
+      <div><Logo inverse size={34} /><p>From Tender to Handover. From Site to Balance Sheet.</p><p>A RaMYOS Initiative.</p></div>
       <div><h4>Product</h4><button className="link" onClick={() => jump('product')}>Enterprise management</button><button className="link" onClick={() => jump('agents')}>AI agents</button><button className="link" onClick={() => go('whatsnew')}>Version {VERSION}</button></div>
       <div><h4>Support</h4><button className="link" onClick={() => go('help')}>Help and tutorials</button><button className="link" onClick={() => go('info/contact')}>Contact</button><button className="link" onClick={() => go('info/about')}>About</button></div>
       <div><h4>Legal</h4><button className="link" onClick={() => go('info/privacy')}>Privacy policy</button><button className="link" onClick={() => go('info/terms')}>Terms of service</button><button className="link" onClick={() => go('info/accessibility')}>Accessibility</button></div>

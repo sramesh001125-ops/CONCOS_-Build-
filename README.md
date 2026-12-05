@@ -1,8 +1,17 @@
 # RaMYOS BuildCOSE: Construction Operating System with Agents and Labour Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 3.1
+**From Tender to Handover. From Site to Balance Sheet.** Version 3.2
 
 Team: S Ramesh, Shanti Kiran
+
+## Languages
+
+Twelve: English, Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Bengali, Gujarati, Punjabi, Odia, Urdu (right to left). The choice is saved on the device.
+
+- Wording is in `src/locales/<code>.txt`, numbered like `en.txt`. To add a language: add its file and one line in `LANGS` (`src/i18n.ts`).
+- `node scripts/review.mjs` writes `docs/translation-review.csv` for native-speaker reviewers. **All wording is AI-drafted and unreviewed.**
+- Only the main wording is bundled. Other text stays in English unless `GEMINI_API_KEY` is set: then the server translates the fixed wording in `shared/strings.json` once per language and stores it (`server/translate.ts`). This uses your Gemini quota. It has been tested with a stand-in, not with a real key. Names and records typed by people are never sent.
+- `node scripts/strings.mjs` refreshes `shared/strings.json` after wording changes.
 
 ## Walkthrough
 Help > **Download walkthrough (PDF)** gives the ready copy (`public/walkthrough/`). Help > Walkthrough > **Make a fresh PDF** photographs the screens on your device and checks each one. The slideshow for video is optional.
@@ -10,7 +19,7 @@ Help > **Download walkthrough (PDF)** gives the ready copy (`public/walkthrough/
 ## Preview or not built
 - Preview: client view and handover, tax export, lender view, voice and language helper, engineer/architect entry.
 - Not built: supplier sign-in, independent consultant sign-in, client sign-in, maintenance after handover, PIN self-reset, real SMS, payments, cloud storage.
-- Privacy policy and terms are drafts. Hindi and Telugu cover menus and main headings only.
+- Privacy policy and terms are drafts. Translations into 11 Indian languages are AI drafts, partial, and not professionally reviewed.
 
 ## Run
     npm install
@@ -74,6 +83,6 @@ Server copies every 10 minutes (`data/backups`), a copy on the owner's device, a
 - Stock "days left", labour rates, unbilled-work estimates and cash outlook are estimates from simple rules; confidence is shown.
 - Tax export uses percentages you type. Lender view is facts from records, not a credit rating. Client view is a screen for staff to show; clients have no sign-in.
 - Drawings and compliance are registers; files are not uploaded.
-- Hindi and Telugu cover menus and main labels only and need native-speaker checking.
+- Translations (11 languages besides English) are AI drafts, cover the main wording only, and need native-speaker review (`docs/translation-review.csv`).
 - Not built: grievance officer screen, rating appeals, emergency button, rule packs for minimum wage, welfare-fee ledger, photo upload.
 - **Legal**: labour codes, gig and platform worker law and data protection duties need professional review.

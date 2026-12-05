@@ -1,61 +1,132 @@
-// [Hindi, Telugu]. Machine-drafted: have a native speaker check wording before real use.
-const D: Record<string, [string, string]> = {
-  'Get Started': ['शुरू करें', 'ప్రారంభించండి'], 'My workspace': ['मेरा कार्यक्षेत्र', 'నా పని విభాగం'], 'Help': ['मदद', 'సహాయం'], 'Product': ['उत्पाद', 'ఉత్పత్తి'], 'Solutions': ['समाधान', 'పరిష్కారాలు'], 'AI Agents': ['एआई एजेंट', 'ఏఐ ఏజెంట్లు'], 'How It Works': ['यह कैसे काम करता है', 'ఇది ఎలా పనిచేస్తుంది'], 'About': ['परिचय', 'గురించి'],
-  'Comprehensive Integrated Construction Operating System & Employment Platform': ['व्यापक एकीकृत निर्माण संचालन प्रणाली और रोज़गार मंच', 'సమగ్ర నిర్మాణ నిర్వహణ వ్యవస్థ మరియు ఉపాధి వేదిక'],
-  'From Tender to Handover. From Site to Balance Sheet.': ['टेंडर से हैंडओवर तक। साइट से बैलेंस शीट तक।', 'టెండర్ నుండి అప్పగింత వరకు. సైట్ నుండి బ్యాలెన్స్ షీట్ వరకు.'],
-  'Explore BuildCOSE': ['BuildCOSE देखें', 'BuildCOSE చూడండి'], 'Watch the product demonstration': ['प्रदर्शन देखें', 'ప్రదర్శన చూడండి'], 'One Platform. Every Stakeholder.': ['एक मंच। हर हितधारक।', 'ఒకే వేదిక. అందరికీ.'], 'Choose how you want to use BuildCOSE.': ['चुनें कि आप BuildCOSE कैसे इस्तेमाल करेंगे।', 'BuildCOSE ఎలా వాడాలో ఎంచుకోండి.'],
-  'Construction Companies and Contractors': ['निर्माण कंपनियाँ और ठेकेदार', 'నిర్మాణ సంస్థలు, కాంట్రాక్టర్లు'], 'Workers and Mastris': ['मज़दूर और मिस्त्री', 'కార్మికులు, మేస్త్రీలు'], 'Individual Employers and Hirers': ['काम देने वाले व्यक्ति', 'పని ఇచ్చే వ్యక్తులు'], 'Individual Home Builders': ['अपना घर बनाने वाले', 'సొంత ఇల్లు కట్టుకునేవారు'], 'Suppliers and Equipment Vendors': ['आपूर्तिकर्ता और उपकरण विक्रेता', 'సరఫరాదారులు, యంత్ర విక్రేతలు'], 'Engineers, Architects and Consultants': ['इंजीनियर, आर्किटेक्ट और सलाहकार', 'ఇంజనీర్లు, ఆర్కిటెక్టులు, సలహాదారులు'],
-  'Manage my business': ['मेरा व्यवसाय संभालें', 'నా వ్యాపారం నిర్వహించు'], 'Hire workers': ['मज़दूर रखें', 'కార్మికులను పిలవండి'], 'Start building': ['घर बनाना शुरू करें', 'నిర్మాణం మొదలుపెట్టు'], 'Approvals and notices': ['मंज़ूरी और सूचनाएँ', 'ఆమోదాలు, సూచనలు'], 'Approvals': ['मंज़ूरी', 'ఆమోదాలు'], 'Agents': ['एजेंट', 'ఏజెంట్లు'], 'Bookings': ['बुकिंग', 'బుకింగ్‌లు'],
-  'Agentic AI': ['एआई एजेंट', 'ఏఐ ఏజెంట్లు'], 'Agent command centre': ['एजेंट कमांड केंद्र', 'ఏజెంట్ కమాండ్ కేంద్రం'], 'Labour assistant': ['मज़दूर सहायक', 'కార్మిక సహాయకుడు'], 'Agent map': ['एजेंट नक्शा', 'ఏజెంట్ పటం'], 'Bid documents': ['बोली दस्तावेज़', 'బిడ్ పత్రాలు'], 'Reports': ['रिपोर्ट', 'నివేదికలు'],
-  'Stores': ['भंडार', 'స్టోర్స్'], 'Backup': ['बैकअप', 'బ్యాకప్'], 'Stock now': ['अभी का स्टॉक', 'ప్రస్తుత నిల్వ'], 'Indent': ['सामान की माँग', 'సామగ్రి కోరిక'], 'Receive': ['सामान मिला', 'సామగ్రి స్వీకరణ'], 'Issue / use': ['निकासी / उपयोग', 'జారీ / వాడకం'],
-  'Confirm': ['पुष्टि करें', 'నిర్ధారించు'], 'Daily register': ['दैनिक रजिस्टर', 'రోజువారీ రిజిస్టర్'], 'How long?': ['कितने दिन चलेगा?', 'ఎన్ని రోజులు వస్తుంది?'], 'Return / correct': ['वापसी / सुधार', 'తిరిగి / సవరణ'], 'People and settings': ['ज़िम्मेदार लोग', 'బాధ్యులు మరియు అమరికలు'],
-  'Category': ['श्रेणी', 'వర్గం'], 'Search': ['खोजें', 'వెతుకు'], 'Send for confirmation': ['पुष्टि के लिए भेजें', 'నిర్ధారణకు పంపు'], 'Send indent': ['माँग भेजें', 'కోరిక పంపు'], 'I have checked these quantities': ['मैंने मात्रा जाँच ली है', 'నేను పరిమాణాలు సరిచూశాను'],
-  'I am building my house': ['मैं अपना घर बना रहा हूँ', 'నేను నా ఇల్లు కట్టుకుంటున్నాను'],
-  'Sign in': ['साइन इन', 'సైన్ ఇన్'], 'Sign out': ['साइन आउट', 'సైన్ అవుట్'], 'Enter workspaces': ['कार्यक्षेत्र खोलें', 'పని విభాగాలు తెరవండి'], 'Voice': ['आवाज़', 'వాయిస్'],
-  'Register': ['पंजीकरण', 'నమోదు'], 'Name': ['नाम', 'పేరు'], 'Mobile': ['मोबाइल', 'మొబైల్'], 'PIN (6 digits or more)': ['पिन (6 या अधिक अंक)', 'పిన్ (6 లేదా ఎక్కువ అంకెలు)'],
-  'Worker': ['मज़दूर', 'కార్మికుడు'], 'Mastri': ['मिस्त्री', 'మేస్త్రీ'], 'Homeowner / hirer': ['घर मालिक / नियोक्ता', 'ఇంటి యజమాని / పని ఇచ్చేవారు'], 'Construction company': ['निर्माण कंपनी', 'నిర్మాణ సంస్థ'],
-  'Company name': ['कंपनी का नाम', 'సంస్థ పేరు'], 'Skill': ['हुनर', 'నైపుణ్యం'], 'Work area': ['काम का इलाका', 'పని ప్రాంతం'], 'Daily rate (Rs)': ['दैनिक मज़दूरी (रु)', 'రోజు కూలి (రూ)'],
-  'I am 18 or older': ['मेरी उम्र 18 या अधिक है', 'నా వయసు 18 లేదా ఎక్కువ'], 'I agree that hirers may see my work profile': ['काम देने वाले मेरी कार्य प्रोफ़ाइल देख सकते हैं, मैं सहमत हूँ', 'పని ఇచ్చేవారు నా పని వివరాలు చూడవచ్చని అంగీకరిస్తున్నాను'],
-  'Save': ['सहेजें', 'భద్రపరచు'], 'Projects': ['परियोजनाएँ', 'ప్రాజెక్టులు'], 'BOQ': ['BOQ', 'BOQ'], 'Workers': ['मज़दूर', 'కార్మికులు'], 'Attendance': ['हाज़िरी', 'హాజరు'], 'Wages': ['मज़दूरी', 'కూలి'],
-  'Find work': ['काम खोजें', 'పని వెతకండి'], 'My bookings': ['मेरी बुकिंग', 'నా బుకింగ్‌లు'], 'Messages': ['संदेश', 'సందేశాలు'], 'Post work': ['काम डालें', 'పని పెట్టండి'], 'Find workers': ['मज़दूर खोजें', 'కార్మికులను వెతకండి'],
-  'Apply': ['आवेदन करें', 'దరఖాస్తు'], 'Accept': ['स्वीकार', 'ఒప్పుకుంటున్నాను'], 'Decline': ['अस्वीकार', 'వద్దు'], 'Present': ['उपस्थित', 'హాజరు'], 'Half day': ['आधा दिन', 'సగం రోజు'], 'Absent': ['अनुपस्थित', 'గైర్హాజరు'],
-  'Late hours': ['देरी के घंटे', 'ఆలస్యం గంటలు'], 'Overtime hours': ['ओवरटाइम घंटे', 'ఓవర్‌టైమ్ గంటలు'], 'Approve all pending': ['सभी लंबित मंज़ूर करें', 'పెండింగ్ అన్నీ ఆమోదించు'], 'Start work': ['काम शुरू', 'పని మొదలు'],
-  'Start code': ['शुरू करने का कोड', 'మొదలు పెట్టే కోడ్'], 'Money received': ['पैसा मिला', 'డబ్బు అందింది'], 'Cancel': ['रद्द करें', 'రద్దు'], 'Complain': ['शिकायत', 'ఫిర్యాదు'], 'Team': ['टीम', 'బృందం'], 'Help register': ['पंजीकरण में मदद', 'నమోదులో సహాయం'],
-  'I am available': ['मैं उपलब्ध हूँ', 'నేను అందుబాటులో ఉన్నాను'],
-  'Not available': ['उपलब्ध नहीं', 'అందుబాటులో లేను'],
-  'No open work right now.': ['अभी कोई काम नहीं है।', 'ప్రస్తుతం పని లేదు.'],
-  'No bookings yet.': ['अभी कोई बुकिंग नहीं।', 'ఇంకా బుకింగ్‌లు లేవు.'],
-  'Phone shows after both confirm.': ['दोनों की पुष्टि के बाद फ़ोन दिखेगा।', 'ఇద్దరూ నిర్ధారించిన తర్వాత ఫోన్ కనిపిస్తుంది.'],
-  'Helper': ['हेल्पर', 'హెల్పర్'],
-  'Mason': ['राजमिस्त्री', 'తాపీ మేస్త్రీ'],
-  'Bar bender': ['सरिया मिस्त्री', 'రాడ్ బెండర్'],
-  'Carpenter': ['बढ़ई', 'వడ్రంగి'],
-  'Painter': ['पेंटर', 'పెయింటర్'],
-  'Plumber': ['प्लंबर', 'ప్లంబర్'],
-  'Electrician': ['बिजली मिस्त्री', 'ఎలక్ట్రీషియన్'],
-  'Tile layer': ['टाइल मिस्त्री', 'టైల్స్ పనివారు'],
-  'Welder': ['वेल्डर', 'వెల్డర్'],
-  'Waterproofing': ['वॉटरप्रूफ़िंग', 'వాటర్‌ప్రూఫింగ్'],
-  'Home': ['होम', 'హోమ్'],
-  'Back': ['वापस', 'వెనక్కి'],
-  'Menu': ['मेनू', 'మెనూ'],
-  'Help and walkthrough': ['मदद और गाइड', 'సహాయం, గైడ్'],
-  'All modules': ['सभी मॉड्यूल', 'అన్ని విభాగాలు'],
-  'Tender and planning': ['टेंडर और योजना', 'టెండర్, ప్రణాళిక'],
-  'Site and workers': ['साइट और मज़दूर', 'సైట్, కార్మికులు'],
-  'Labour work': ['मज़दूरी का काम', 'కూలి పని'],
-  'Buying and stores': ['खरीद और स्टोर', 'కొనుగోలు, స్టోర్'],
-  'Money and billing': ['पैसा और बिल', 'డబ్బు, బిల్లులు'],
-  'Handover and compliance': ['सौंपना और नियम', 'అప్పగింత, నిబంధనలు'],
-  'Management and audit': ['प्रबंधन और जाँच', 'నిర్వహణ, తనిఖీ'],
-  'Daily report': ['दैनिक रिपोर्ट', 'రోజువారీ నివేదిక'],
-  'Procurement': ['खरीद', 'కొనుగోళ్లు'],
-  'Finance': ['हिसाब', 'ఖాతాలు'],
-  'Audit log': ['काम का रिकॉर्ड', 'చర్యల రికార్డు'],
-  'I want work': ['मुझे काम चाहिए', 'నాకు పని కావాలి'],
-  'I need workers': ['मुझे मज़दूर चाहिए', 'నాకు కార్మికులు కావాలి'],
-  'I run a construction company': ['मेरी निर्माण कंपनी है', 'నాకు నిర్మాణ సంస్థ ఉంది'],
-  'What do you want to do?': ['आप क्या करना चाहते हैं?', 'మీరు ఏం చేయాలనుకుంటున్నారు?'],
-};
-export type Lang = 'en' | 'hi' | 'te';
-export const tr = (lang: Lang) => (s: string) => (lang === 'en' ? s : D[s]?.[lang === 'hi' ? 0 : 1] ?? s);
+// Localisation. Screens are written in English; this turns whatever is on screen into the chosen language.
+// - Wording lives in src/locales/<code>.txt, one numbered line per entry of en.txt. Add a language there and in LANGS.
+// - Anything with no entry stays in English. Names and records typed by people are not translated.
+// - With a Gemini key the server fills further entries (server/translate.ts); {0}, {1} stand for numbers and names.
+// All bundled wording is drafted by an AI model and has NOT been reviewed by a professional translator.
+import { EXTRA } from './locales/extra.ts';
+
+export const LANGS = [
+  { code: 'en', name: 'English', speech: 'en-IN' }, { code: 'hi', name: 'हिन्दी', speech: 'hi-IN' }, { code: 'te', name: 'తెలుగు', speech: 'te-IN' },
+  { code: 'ta', name: 'தமிழ்', speech: 'ta-IN' }, { code: 'ml', name: 'മലയാളം', speech: 'ml-IN' }, { code: 'kn', name: 'ಕನ್ನಡ', speech: 'kn-IN' },
+  { code: 'mr', name: 'मराठी', speech: 'mr-IN' }, { code: 'bn', name: 'বাংলা', speech: 'bn-IN' }, { code: 'gu', name: 'ગુજરાતી', speech: 'gu-IN' },
+  { code: 'pa', name: 'ਪੰਜਾਬੀ', speech: 'pa-IN' }, { code: 'or', name: 'ଓଡ଼ିଆ', speech: 'or-IN' }, { code: 'ur', name: 'اردو', speech: 'ur-IN', rtl: true },
+] as const;
+export type Lang = (typeof LANGS)[number]['code'];
+export const langOf = (code: string | null | undefined) => LANGS.find((l) => l.code === code) ?? LANGS[0];
+
+const files = import.meta.glob('./locales/*.txt', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+const lines = (text: string) => new Map(text.trim().split('\n').map((l) => { const at = l.indexOf('|'); return [l.slice(0, at), l.slice(at + 1).trim()] as const; }));
+
+let current: Lang = 'en';
+let exact = new Map<string, string>();
+let patterns: { re: RegExp; out: string }[] = [];
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function use(entries: Record<string, string>) {
+  for (const [source, target] of Object.entries(entries)) {
+    if (!target) continue;
+    if (/\{\d\}/.test(source)) {
+      // A template needs enough fixed wording, or it would match anything.
+      if (source.replace(/\{\d\}/g, '').replace(/[^A-Za-z]/g, '').length < 5) continue;
+      patterns.push({ re: new RegExp(`^${source.split(/\{\d\}/).map(escape).join('(.+?)')}$`), out: target });
+    } else exact.set(source, target);
+  }
+}
+
+/** English wording in, current language out. Unknown wording is returned unchanged. */
+export function translate(text: string, depth = 0): string {
+  if (current === 'en' || !text) return text;
+  const s = text.replace(/\s+/g, ' ').trim();
+  if (!/[A-Za-z]/.test(s)) return text;
+  const wrap = (out: string) => text.replace(/^(\s*)[\s\S]*?(\s*)$/, (_m, a, b) => a + out + b);
+  // Labels written in capitals (as in the illustration) share the entry for the ordinary spelling.
+  const hit = exact.get(s) ?? exact.get(s[0].toUpperCase() + s.slice(1)) ?? (s === s.toUpperCase() ? exact.get(s[0] + s.slice(1).toLowerCase()) : undefined);
+  if (hit) return wrap(hit);
+  if (depth > 2) return text;
+  const part = (x: string) => translate(x, depth + 1);
+  const end = /^(.+?)([.:…]|\.\.\.)$/.exec(s);
+  if (end && exact.has(end[1])) return wrap(exact.get(end[1])! + end[2]);
+  if (s.includes(' · ')) return wrap(s.split(' · ').map(part).join(' · '));
+  const numbered = /^(\d+\.\s+|·\s+)(.+)$/.exec(s) ?? /^()(.+?)(\s\(\d+\))$/.exec(s);
+  if (numbered) { const inner = part(numbered[2]); if (inner !== numbered[2]) return wrap(numbered[1] + inner + (numbered[3] ?? '')); }
+  for (const p of patterns) { const m = p.re.exec(s); if (m) return wrap(p.out.replace(/\{(\d)\}/g, (_x, i) => part(m[Number(i) + 1] ?? ''))); }
+  return text;
+}
+
+// ---- applying it to the page ----
+const ATTRS = ['placeholder', 'aria-label', 'title', 'data-label'];
+const SKIP = 'script,style,textarea,[translate="no"]';
+type Seen = { src: string; out: string };
+const texts = new WeakMap<Text, Seen>();
+const attrs = new WeakMap<Element, Record<string, Seen>>();
+// The English wording of a node: what the app last wrote, even if we have since replaced it.
+const sourceOf = (n: Text) => { const r = texts.get(n); return r && n.nodeValue === r.out ? r.src : n.nodeValue ?? ''; };
+const write = (n: Text, src: string, out: string) => { texts.set(n, { src, out }); if (n.nodeValue !== out) n.nodeValue = out; };
+
+function element(el: Element) {
+  if (el.closest(SKIP)) return;
+  const records = attrs.get(el) ?? {};
+  for (const a of ATTRS) {
+    const now = el.getAttribute(a);
+    if (now === null) continue;
+    const src = records[a] && records[a].out === now ? records[a].src : now;
+    const out = translate(src);
+    records[a] = { src, out };
+    if (out !== now) el.setAttribute(a, out);
+  }
+  attrs.set(el, records);
+  const kids = [...el.childNodes].filter((n): n is Text => n.nodeType === 3);
+  if (!kids.length) return;
+  const sources = kids.map(sourceOf);
+  // An option with no value would send its visible words to the server, so fix the English value first.
+  if (el instanceof HTMLOptionElement && (!el.hasAttribute('value') || el.dataset.auto)) { const v = sources.join(''); el.dataset.auto = '1'; if (el.getAttribute('value') !== v) el.setAttribute('value', v); }
+  // React splits "3 of 4 done" into several pieces. Translate the sentence as one when nothing else sits between.
+  if (kids.length > 1 && kids.length === el.childNodes.length) {
+    const whole = sources.join(''), out = translate(whole);
+    if (out !== whole) return void kids.forEach((n, i) => write(n, sources[i], i ? '' : out));
+  }
+  kids.forEach((n, i) => write(n, sources[i], translate(sources[i])));
+}
+
+function sweep(root: Node) {
+  if (root.nodeType === 3) { if (root.parentElement) element(root.parentElement); return; }
+  if (!(root instanceof Element)) return;
+  element(root);
+  root.querySelectorAll('*').forEach(element);
+}
+
+let watching = false;
+function watch() {
+  if (watching) return;
+  watching = true;
+  new MutationObserver((changes) => {
+    for (const c of changes) c.type === 'childList' ? (c.target instanceof Element && element(c.target), c.addedNodes.forEach(sweep)) : c.type === 'characterData' ? sweep(c.target) : element(c.target as Element);
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  // The browser's own "fill this in" messages follow the phone's language, not the app's.
+  document.addEventListener('invalid', (e) => { const f = e.target as HTMLInputElement; if (current !== 'en' && f.validity.valueMissing) f.setCustomValidity(translate('Please fill in this field.')); }, true);
+  document.addEventListener('input', (e) => (e.target as HTMLInputElement).setCustomValidity?.(''), true);
+  document.addEventListener('change', (e) => (e.target as HTMLInputElement).setCustomValidity?.(''), true);
+}
+
+let asked = 0;
+export async function setLanguage(code: string): Promise<void> {
+  const lang = langOf(code), turn = ++asked;
+  const w = window as any; w.__pending = (w.__pending ?? 0) + 1;
+  try {
+    let entries: Record<string, string> = {}, extra: Record<string, string> = {};
+    if (lang.code !== 'en') {
+      const [en, own] = await Promise.all([files['./locales/en.txt'](), files[`./locales/${lang.code}.txt`]()]);
+      const target = lines(own);
+      entries = Object.fromEntries([...lines(en)].map(([id, source]) => [source, target.get(id) ?? '']));
+      if (lang.code === 'hi' || lang.code === 'te') extra = Object.fromEntries(Object.entries(EXTRA).map(([source, v]) => [source, v[lang.code === 'hi' ? 0 : 1]]));
+    }
+    // Entries filled by the server (if a model key is set). The app works without them.
+    const more: Record<string, string> = lang.code === 'en' ? {} : await fetch(`/api/i18n/${lang.code}`, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : {})).then((j: any) => j.entries ?? {}).catch(() => ({}));
+    if (turn !== asked) return;
+    current = lang.code; exact = new Map(); patterns = [];
+    use(more); use(extra); use(entries);
+    document.documentElement.lang = lang.code;
+    document.documentElement.dir = 'rtl' in lang ? 'rtl' : 'ltr';
+    watch(); sweep(document.body);
+  } finally { w.__pending -= 1; }
+}

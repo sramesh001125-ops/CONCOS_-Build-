@@ -7,7 +7,7 @@ import { SKILLS, TEMPLATES } from '../shared/catalog.ts';
 export let lastProject = '';
 export function ProjectPicker({ children }: { children: (pid: string, project: any) => React.ReactNode }) {
   const [projects] = useData<any[]>('/projects'); const [pid, setPid] = useState('');
-  if (!projects) return <p>Loading...</p>;
+  if (!projects) return <p data-loading>Loading…</p>;
   if (!projects.length) return <p>Create a project first.</p>;
   const p = projects.find((x) => x.id === (pid || lastProject)) ?? projects[0];
   lastProject = p.id;

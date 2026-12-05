@@ -167,7 +167,7 @@ function StoresFor({ pid }: { pid: string }) {
     const timer = SAMPLE ? 0 : window.setInterval(load, 15000);
     return () => { live = false; clearInterval(timer); };
   }, [pid]);
-  if (!d) return <p>Loading...</p>;
+  if (!d) return <p data-loading>Loading…</p>;
   const waiting = d.moves.filter((m: any) => m.status === 'pending').length;
   return <>
     <div className="chips">{TABS.filter(([id]) => !['indent', 'receipt', 'issue', 'other'].includes(id) || !['accountant', 'auditor'].includes(user.role)).map(([id, label]) => <button key={id} className={tab === id ? '' : 'alt'} onClick={() => setTab(id)}>{t(label)}{id === 'confirm' && waiting ? ` (${waiting})` : ''}</button>)}</div>

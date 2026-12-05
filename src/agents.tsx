@@ -85,7 +85,7 @@ const EXAMPLES: Record<string, string[]> = {
 // In the walkthrough, a finished job is shown directly so it appears in the video and PDF.
 function SampleJob({ stepsOnly }: { stepsOnly: boolean }) {
   const [data] = useData<any>('/agent/overview'); const [job] = useData<any>(data?.jobs[0] ? `/agent/job/${data.jobs[0].id}` : null);
-  if (!job) return data && !data.jobs.length ? <p>Say what you need, then tap Run agents. Findings and approvals appear here.</p> : <p>Loading...</p>;
+  if (!job) return data && !data.jobs.length ? <p>Say what you need, then tap Run agents. Findings and approvals appear here.</p> : <p data-loading>Loading…</p>;
   return <JobCard job={job} onChange={() => {}} part={stepsOnly ? 'steps' : 'actions'} />;
 }
 
@@ -132,7 +132,7 @@ function LiveCommand() {
 
 export function AgentMap() {
   const [data] = useData<any>('/agent/overview');
-  if (!data) return <p>Loading...</p>;
+  if (!data) return <p data-loading>Loading…</p>;
   return <>
     <div className="card flow"><b>How a job flows</b>{['Your words (typed or spoken)', 'Managing agent plans', 'Specialist agents read records', 'Findings with sources and confidence', 'A person approves', 'The normal app does the action', 'Auditor rechecks, everything is logged'].map((x, i) => <div key={x}>{i ? '↓ ' : ''}{x}</div>)}</div>
     {GROUPS.map((g) => <section key={g.id}><h3>{g.name}</h3>{data.agents.filter((a: any) => g.agents.includes(a.id)).map((a: any) => <div className="card" key={a.id}><b>{a.id}. {a.name}</b> <span className={`tag ${a.status}`}>{a.status}</span><div>{a.what}</div></div>)}</section>)}

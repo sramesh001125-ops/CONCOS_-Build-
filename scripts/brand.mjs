@@ -10,7 +10,7 @@ const out = {
   'logo-compact-light.svg': svg(48, 48, mark(NAVY, '#fff')),
   'logo-compact-dark.svg': svg(48, 48, mark('#fff', NAVY)),
   'app-icon.svg': svg(48, 48, mark(NAVY, '#fff')),
-  'splash.svg': svg(240, 200, `<rect width="240" height="200" fill="${NAVY}"/><g transform="translate(96 40)">${mark('#233c61', '#fff')}</g><g font-family="Inter, Arial, sans-serif" text-anchor="middle"><text x="120" y="128" font-size="26" font-weight="800" fill="#fff">BuildCOSE</text><text x="120" y="148" font-size="9.5" fill="#c3d0e4">From Tender to Handover. From Site to Balance Sheet.</text><text x="120" y="182" font-size="8.5" fill="${GOLD}">A RaMYOS initiative</text></g>`),
+  'splash.svg': svg(240, 200, `<rect width="240" height="200" fill="${NAVY}"/><g transform="translate(96 40)">${mark('#233c61', '#fff')}</g><g font-family="Inter, Arial, sans-serif" text-anchor="middle"><text x="120" y="128" font-size="26" font-weight="800" fill="#fff">BuildCOSE</text><text x="120" y="148" font-size="9.5" fill="#c3d0e4">From Tender to Handover. From Site to Balance Sheet.</text><text x="120" y="182" font-size="8.5" fill="${GOLD}">A RaMYOS Initiative</text></g>`),
 };
 for (const [name, body] of Object.entries(out)) writeFileSync(`public/brand/${name}`, body);
 writeFileSync('public/favicon.svg', out['app-icon.svg']);

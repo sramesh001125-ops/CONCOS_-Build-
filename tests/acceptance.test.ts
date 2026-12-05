@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import express from 'express';
 import { VERSION } from '../shared/changelog.ts';
 import { mountSample } from '../server/sample.ts';
+import { translateRoutes, catalogue } from '../server/translate.ts';
 import { wageFor, orderQty, levelBids, raBill, checkMilestones, checkEntry } from '../shared/rules.ts';
 
 let base = '', server: any;
@@ -345,4 +346,40 @@ test('practice data: only for an empty company, and gives the agents work to do'
   assert.ok(/Raise indent.*cement/i.test(titles) && /purchase order/i.test(titles) && /Follow up/.test(titles), titles + JSON.stringify(job.steps));
   for (const x of job.proposals) await ok('/agent/decide', { id: x.id, approve: true }, owner);
   assert.deepEqual((await ok('/agent/overview', undefined, owner)).approvals, []);
+});
+
+test('languages: every locale has the same numbered entries and keeps the brand names', () => {
+  const read = (c: string) => readFileSync(`src/locales/${c}.txt`, 'utf8').trim().split('\n').map((l) => [l.slice(0, l.indexOf('|')), l.slice(l.indexOf('|') + 1)]);
+  const en = read('en');
+  for (const code of ['hi', 'te', 'ta', 'ml', 'kn', 'mr', 'bn', 'gu', 'pa', 'or', 'ur']) {
+    const own = read(code);
+    assert.deepEqual(own.map((x) => x[0]), en.map((x) => x[0]), code);
+    own.forEach(([id, text], i) => {
+      assert.ok(text.trim(), `${code} ${id} is empty`);
+      for (const brand of ['BuildCOSE', 'RaMYOS']) if (en[i][1].includes(brand)) assert.ok(text.includes(brand), `${code} ${id} must keep ${brand}`);
+    });
+  }
+});
+
+test('languages: server translation sends only fixed wording and drops broken results', async () => {
+  const db = await openDb(null), router = express.Router(), prompts: string[] = [];
+  const fixed = catalogue();
+  const generate = async (prompt: string) => {
+    prompts.push(prompt);
+    const batch = JSON.parse(prompt.slice(prompt.indexOf('\n') + 1)) as { i: number; s: string }[];
+    // A stand-in model that loses every {0}.
+    return { text: JSON.stringify({ items: batch.map((x) => ({ i: x.i, t: 'x' })) }), inputTokens: 1, outputTokens: 1 };
+  };
+  translateRoutes(db, router, () => generate);
+  const app = express(); app.use('/api', router);
+  const s = app.listen(0); const url = `http://127.0.0.1:${(s.address() as any).port}/api/i18n/`;
+  try {
+    assert.equal((await fetch(url + 'xx')).status, 404);
+    await fetch(url + 'ta');
+    let got: any;
+    for (let i = 0; i < 100; i++) { got = await (await fetch(url + 'ta')).json(); if (!got.filling) break; await new Promise((r) => setTimeout(r, 50)); }
+    const keys = Object.keys(got.entries);
+    assert.ok(keys.length > 500 && keys.every((k) => fixed.includes(k) && !/\{\d\}/.test(k)));
+    assert.ok(prompts.every((p) => JSON.parse(p.slice(p.indexOf('\n') + 1)).every((x: any) => fixed.includes(x.s))));
+  } finally { s.close(); }
 });

@@ -1,0 +1,264 @@
+1|Home
+2|Back
+3|Menu
+4|Language
+5|Help
+6|About
+7|Product
+8|Solutions
+9|AI Agents
+10|How It Works
+11|Sign in
+12|Sign out
+13|Get Started
+14|My workspace
+15|Explore BuildCOSE
+16|Watch the product demonstration
+17|A RaMYOS Initiative
+18|Comprehensive Integrated Construction Operating System & Employment Platform
+19|From Tender to Handover. From Site to Balance Sheet.
+20|Connecting construction companies, contractors, engineers, architects, suppliers, homeowners and skilled workers through one intelligent digital ecosystem.
+21|One Platform. Every Stakeholder.
+22|Choose how you want to use BuildCOSE.
+23|Construction Companies and Contractors
+24|Workers and Mastris
+25|Individual Employers and Hirers
+26|Individual Home Builders
+27|Suppliers and Equipment Vendors
+28|Engineers, Architects and Consultants
+29|Manage projects, tenders, workforce, procurement and finance.
+30|Find work, manage bookings, attendance and earnings.
+31|Find and engage skilled construction workers.
+32|Manage budget, materials, labour and construction progress.
+33|Manage my business
+34|Find work
+35|Hire workers
+36|Start building
+37|See what is planned
+38|How to join
+39|Coming soon
+40|Preview
+41|Working
+42|Planned
+43|One connected construction lifecycle
+44|Your Intelligent Team of Virtual Construction Specialists
+45|Enterprise management
+46|An employment ecosystem for the construction workforce
+47|See it working
+48|Tender
+49|Estimate
+50|Plan
+51|Hire
+52|Procure
+53|Build
+54|Measure
+55|Bill
+56|Audit
+57|Handover
+58|Maintain
+59|Managing Agent
+60|Engineering
+61|Operations
+62|Finance
+63|Choose your role
+64|Welcome back
+65|Register
+66|Name
+67|Mobile
+68|PIN (6 digits or more)
+69|Company name
+70|Skill
+71|Work area
+72|Daily rate (Rs)
+73|Worker
+74|Mastri
+75|Construction company
+76|Homeowner / hirer
+77|Save
+78|Cancel
+79|Approve
+80|Reject
+81|Confirm
+82|Search
+83|Update
+84|Apply
+85|Close
+86|Speak
+87|Voice
+88|All
+89|All screens
+90|All modules
+91|Work flow
+92|Help and walkthrough
+93|What's new
+94|Dark theme
+95|Light theme
+96|Search screens
+97|More
+98|Agents
+99|Approvals
+100|Bookings
+101|Agentic AI
+102|Tender and planning
+103|Site and workers
+104|Labour work
+105|Buying and stores
+106|Money and billing
+107|Handover and compliance
+108|Management and audit
+109|Agent command centre
+110|Approvals and notices
+111|Agent map
+112|Bid documents
+113|Labour assistant
+114|Projects
+115|BOQ
+116|Workers
+117|Attendance
+118|Daily report
+119|Post work
+120|Find workers
+121|My bookings
+122|Messages
+123|Help register
+124|Procurement
+125|Stores
+126|Wages
+127|Reports
+128|Backup
+129|Team
+130|Audit log
+131|Leads and clients
+132|Tender and estimation
+133|Planning and schedule
+134|Drawings and documents
+135|Submittals and RFIs
+136|Subcontractors and work orders
+137|Quotations
+138|Purchase orders
+139|Equipment and fuel
+140|Quality and snags
+141|Safety and heat
+142|Change orders and claims
+143|Expected receipts and payments
+144|Client handover
+145|Compliance register
+146|Management command centre
+147|New project
+148|Active projects
+149|Open tenders
+150|Receivables expected
+151|Payables due
+152|Stock alerts
+153|Workers present today
+154|Open safety alerts
+155|Pending approvals
+156|Budget variance
+157|Project portfolio
+158|Needs attention
+159|Open approval centre
+160|AI Managing Agent
+161|What needs your attention?
+162|Run job
+163|Run agents
+164|Project
+165|Date
+166|Status
+167|Progress
+168|Behind
+169|My house
+170|Construction progress
+171|Budget
+172|Materials on site
+173|Find skilled workers
+174|Nothing here yet.
+175|Loading…
+176|Please fill in this field.
+177|This mobile number is already registered
+178|Fictional sample data · read only
+179|Exit sample
+180|Ask the agent for this screen
+181|Waiting for your approval
+182|Proposed actions and approvals
+183|Execution plan: what each agent did
+184|Download ready PDF
+185|Make a fresh PDF
+186|Walkthrough
+187|Helper
+188|Mason
+189|Carpenter
+190|Painter
+191|Plumber
+192|Electrician
+193|Welder
+194|Bar bender
+195|Tile layer
+196|Waterproofing
+197|Residential
+198|Commercial
+199|Infrastructure
+200|Tap a stage to see what it does and what works today.
+201|Record enquiries and prepare tenders with margin and deposit.
+202|See this work group
+203|One Managing Agent plans the job and calls the specialists.
+204|Typed or spoken instructions
+205|Speech uses your browser, where it supports it.
+206|Multi-agent collaboration
+207|Each specialist reads its own records and reports.
+208|Evidence-based
+209|Findings carry their sources and how sure they are.
+210|Human approval
+211|Nothing is ordered, booked or sent without a named person.
+212|Independent audit
+213|A separate auditor agent rechecks.
+214|Persistent state
+215|A job can pause, resume and be checked again.
+216|Fictional example, not live data
+217|Run through the sample project
+218|One set of project records, from estimate to balance sheet.
+219|Project planning and control
+220|BOQ and estimation
+221|Labour and workforce management
+222|Procurement and inventory
+223|Contracts and billing
+224|Accounting and financial management
+225|Banking and credit readiness
+226|Quality, safety and compliance
+227|Skilled and unskilled workers, mastris, contractors and homeowners meet in one labour exchange.
+228|Post and find work
+229|Hirers post work with skill, area, rate and date. Workers apply or are invited.
+230|Assisted registration
+231|A mastri or supervisor can register a worker who has no smartphone, with the worker’s consent.
+232|Your language
+233|Twelve languages. These translations are drafts awaiting review by native speakers, and some text stays in English.
+234|Transparent earnings
+235|The rate is shown before accepting. Payment is recorded by the hirer and confirmed by the worker.
+236|Fair work
+237|Adults only. An agent flags offers below the minimum wage you set. Either side can complain.
+238|Honest limits
+239|SMS is simulated and money is not moved by the app in this version.
+240|I want work
+241|I need workers
+242|All sample names and figures are invented.
+243|Explore a sample project
+244|The real screens, read only
+245|Download the product walkthrough (PDF)
+246|Help and tutorials
+247|Intelligent construction ecosystem
+248|Version
+249|Support
+250|Contact
+251|Legal
+252|Privacy policy
+253|Terms of service
+254|Accessibility
+255|Register for the workspace you need.
+256|Lead a team of workers
+257|Already registered? Sign in
+258|Demonstration build: use test data only. Data may be lost when the server restarts.
+259|I am 18 or older
+260|I agree that hirers may see my work profile
+261|Choose another role
+262|Sign in to your workspace.
+263|Forgot your PIN? Self-service reset is not available in this version.
+264|New to BuildCOSE? Create an account

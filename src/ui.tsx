@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { Lang } from './i18n.ts';
+import { langOf, type Lang } from './i18n.ts';
 
 export const App = createContext<{ lang: Lang; t: (s: string) => string; user: any; say: (m: string) => void }>(null!);
 export const useApp = () => useContext(App);
@@ -87,7 +87,7 @@ export const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().sli
 export function listen(lang: Lang, onText: (s: string) => void, say: (m: string) => void) {
   const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
   if (!SR) return say('Voice input is not supported in this browser.');
-  const rec = new SR(); rec.lang = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' }[lang];
+  const rec = new SR(); rec.lang = langOf(lang).speech;
   rec.onresult = (e: any) => onText(e.results[0][0].transcript);
   rec.onerror = () => say('Could not hear. Check microphone permission.');
   rec.start(); say('Listening...');

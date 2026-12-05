@@ -9,7 +9,7 @@ export function ApprovalCentre() {
   const { user } = useApp(); const isStaff = staff.includes(user.role);
   const [data, reload] = useData<any>('/agent/overview'); const [dash] = useData<any>(isStaff ? '/dashboard' : null); const [sms] = useData<any[]>('/rozgar/sms');
   const replies = (sms ?? []).filter((m) => m.code);
-  if (!data) return <div className="empty">Loading…</div>;
+  if (!data) return <div className="empty" data-loading>Loading…</div>;
   return <>
     <h3>Agent proposals ({data.approvals.length})</h3>
     {!data.approvals.length && <div className="empty">No agent proposal is waiting for you.</div>}
