@@ -46,6 +46,17 @@ export async function seed(call: Call, owner: string, who: { pin: string; name: 
   await confirm(await call(`/stores/${p}/move`, { type: 'opening', date: ago(10), lines: [{ itemId: cement, qty: 120 }, { itemId: steel, qty: 900 }] }, owner), 'opening');
   await confirm(await call(`/stores/${p}/move`, { type: 'issue', date: ago(2), lines: [{ itemId: cement, qty: 105 }, { itemId: steel, qty: 860 }], issuedTo: `${name} Mason` }, keeperToken), 'issue');
   await call(`/milestones/${p}`, { list: [{ name: 'Foundation', pct: 40 }, { name: 'Finishing', pct: 60 }] }, owner);
+  // An approved measurement must cover the work before a bill can be certified.
+  const wall = (await call(`/boq/${p}`, undefined, owner)).items[0];
+  await call(`/boq/${p}`, { section: 'Concrete', item: 'RCC slab, cement concrete', unit: 'cum', qty: 20, rate: 8000 }, owner);
+  const supToken = (await call('/auth/login', { phone: supPhone, pin })).token;
+  const slab = (await call(`/boq/${p}`, undefined, owner)).items.find((i: any) => i.item.startsWith('RCC'));
+  for (const [item, qty] of [[wall, 8], [slab, 8]] as const) {
+    const book = await call(`/measure/${p}`, { boqId: item.id, location: 'Ground floor', date: ago(4), qty, evidence: 'Invented joint record' }, supToken);
+    const mine = book.entries.find((e: any) => e.boqId === item.id && e.status === 'recorded');
+    await call('/measure-step', { id: mine.id, to: 'checked' }, owner);
+    await call('/measure-step', { id: mine.id, to: 'approved' }, owner);
+  }
   const bill = await call(`/bills/${p}`, { workToDate: 100000, retentionPct: 5 }, owner);
   await call('/bill-certify', { id: bill.id }, owner);
   await call('/accounts/voucher', { requestId: 'sample-capital', kind: 'receipt', category: 'Owner capital', amount: 200000, date: ago(30), party: `${name} Owner` }, owner);

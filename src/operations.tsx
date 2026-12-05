@@ -40,3 +40,33 @@ export function Finance() {
       onSubmit={(v) => act(async () => { await api('/ledger', { date: v.date, memo: v.memo, lines: [{ account: v.dr, debit: v.amt }, { account: v.cr, credit: v.amt }] }); reload(); })} /></Add>}
   </>;
 }
+
+export function ProcurePlan() {
+  const { t, user } = useApp(); const act = useAct();
+  return <ProjectPicker>{(pid) => <PlanBody pid={pid} t={t} role={user.role} act={act} />}</ProjectPicker>;
+}
+function PlanBody({ pid, t, role, act }: { pid: string; t: (s: string) => string; role: string; act: ReturnType<typeof useAct> }) {
+  const [d, reload] = useData<any>(`/procure/plan/${pid}`);
+  const n = (v: number | null) => (v === null ? t('Not enough data') : v.toLocaleString('en-IN'));
+  return <>
+    {d && <>
+      <p className="hint">{d.method} {t('As of')} {d.asOf}. {d.boqLines} BOQ lines.</p>
+      {!!d.missing.length && <p><span className="tag watch">{t('Missing information')}</span> {d.missing.join('. ')}</p>}
+      <h3>1. {t('Material need and stock')}</h3>
+      <Table head={['Material', 'Estimated need', 'In stock', 'Days left', 'Suggested order', 'BOQ lines']} rows={d.materials.map((m: any) => [`${m.label} (${m.unit})`, n(m.totalNeed), n(m.onHand), m.daysLeft ?? '-', n(m.order), m.boqLines.map((b: any) => b.item).join('; ') || '-'])} />
+      <h3>2. {t('Quotations, levelled and verified')}</h3>
+      {d.enquiries.map((e: any) => <div className="card" key={e.enquiry}><b>{e.enquiry}</b>{e.ordered && <> <span className="tag">order {e.ordered}</span></>}
+        <Table head={['Vendor', 'Quoted', 'Like for like', 'Lead days', 'Vendor check']} rows={e.bids.map((b: any) => [b.vendor, n(b.amount), n(b.levelled), b.leadDays, b.vendorCheck])} />
+        <p>{e.recommended ? <b>{t('Recommended')}: {e.recommended}. </b> : null}{e.why}.</p>
+        {e.checks.map((x: any) => <div className="pair" key={x.name}><span>{t(x.name)}<br /><small className="hint">{x.detail}</small></span><span className={`tag ${x.result === 'pass' ? 'good' : 'watch'}`}>{x.result}</span></div>)}
+        {e.canDraft && ['owner', 'manager'].includes(role) && <><button onClick={() => act(async () => { await api('/procure/plan/order', { projectId: pid, enquiry: e.enquiry, vendor: e.recommended }); reload(); }, 'Draft order created. Nothing was sent to the vendor.')}>{t('Approve draft order')}</button>{e.deliveryRisk && <p className="alert">{t('Delivery may be later than the stock lasts.')}</p>}</>}
+      </div>)}
+      {d.lateOrders.map((o: any) => <p className="alert" key={o.enquiry}>{o.enquiry}: {o.vendor} was due {o.due}</p>)}
+      <h3>3. {t('Workforce for this project')}</h3>
+      <Table head={['Requirement', 'Skill', 'Required', 'Confirmed', 'Listed as matching']} rows={d.workforce.map((w: any) => [w.title, w.skill, w.required, w.confirmed, w.matchingListed])} />
+      {d.cost && <><h3>4. {t('Cost effect')}</h3><div className="card">{([['Approved cost budget', d.cost.budget], ['Actual cost recorded', d.cost.actual], ['Committed, not yet billed', d.cost.committed], ['Recommended, not yet ordered', d.cost.proposed]] as [string, number | null][]).map(([k, v]) => <div className="pair" key={k}><span>{t(k)}</span><b>{v === null ? t('Not enough data') : `₹${n(v)}`}</b></div>)}
+        <p>{d.cost.withinBudget === null ? t('No budget to compare with.') : d.cost.withinBudget ? t('Inside the approved budget.') : <span className="alert">{t('Above the approved budget.')}</span>}</p></div></>}
+      <p><a href="#/procure">{t('Check bid documents with cited sources')}</a></p>
+    </>}
+  </>;
+}

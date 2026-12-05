@@ -1,6 +1,7 @@
 // Books built from the records the other modules already hold, plus the vouchers an accountant types.
 // Nothing is copied: wages, bills, orders and work orders are turned into entries each time the books are read.
 import type { Router } from 'express';
+import { measurementBook } from './measure.ts';
 import type { Db, Doc } from './db.ts';
 import { route, own, allow, audit, bad, str, num, date, type Ctx } from './core.ts';
 import { rows, cashFlow } from './registers.ts';
@@ -196,6 +197,9 @@ export function accountRoutes(db: Db, router: Router) {
     allow(c.user, 'owner', 'manager');
     const bill = own(c, 'bill', req.body.id) as Doc;
     if (bill.status === 'certified') bad('This bill is already certified', 409);
+    // Progress estimates are not enough: certified work must be covered by approved measurements.
+    const measured = measurementBook(c, bill.projectId).measuredValue;
+    if (bill.workToDate > measured + 0.5) bad(`Approved measurements cover only Rs ${measured}. Record and approve measurements before certifying Rs ${bill.workToDate}.`, 409);
     db.put('bill', { ...bill, status: 'certified', certifiedBy: c.user.name, certifiedAt: new Date().toISOString() });
     audit(db, c.user, 'bill.certified', bill.id, { status: bill.status }, { status: 'certified' });
     return { ok: true };

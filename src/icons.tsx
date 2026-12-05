@@ -7,7 +7,7 @@ const MAP: Record<string, LucideIcon> = {
   workers: HardHat, attendance: CalendarCheck, dpr: NotebookPen, equipment: Tractor, quality: BadgeCheck, safety: TriangleAlert,
   rozgar: Search, post: Megaphone, search: UserSearch, bookings: Handshake, messages: Mail, assist: UserPlus,
   procure: ShoppingCart, stores: Package, subcontracts: FileSignature, quotes: FileText, orders: Truck,
-  wages: Wallet, payments: ReceiptText, addas: MapPin, mypay: Wallet, finance: ReceiptText, accounts: Calculator, recruit: UserSearch, mastri: HardHat, myprofile: ContactRound, earnings: Wallet, changes: Replace, cashplan: CalendarClock,
+  wages: Wallet, payments: ReceiptText, addas: MapPin, procureplan: ShieldCheck, measure: Calculator, mypay: Wallet, finance: ReceiptText, accounts: Calculator, recruit: UserSearch, mastri: HardHat, myprofile: ContactRound, earnings: Wallet, changes: Replace, cashplan: CalendarClock,
   reports: ChartColumn, handover: KeyRound, compliance: ShieldCheck, backup: DatabaseBackup, team: Users, audit: ScrollText,
   workflow: Workflow, modules: LayoutGrid, help: BookOpen, whatsnew: Sparkles, approvals: Bell,
   'g:ai': Bot, 'g:plan': DraftingCompass, 'g:site': HardHat, 'g:labour': Handshake, 'g:buy': ShoppingCart, 'g:money': Wallet, 'g:handover': KeyRound, 'g:admin': ShieldCheck,

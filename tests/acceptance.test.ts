@@ -394,6 +394,17 @@ test('accounts: records post themselves once, statements balance, roles are enfo
   assert.equal(books.profitLoss.totalIncome, 0); // nothing counts before approval
   assert.equal(books.profitLoss.totalExpense, 0);
   await ok('/attendance/approve', { items: [{ id: a.id, version: a.version }] }, owner);
+  // v4: certification needs approved measurements, checked by someone other than the measurer.
+  assert.equal((await call('/bill-certify', { id: bill.id }, owner)).status, 409);
+  const item = (await ok(`/boq/${p.id}`, { section: 'S', item: 'Wall', unit: 'cum', qty: 4, rate: 5000 }, owner)).items[0];
+  await ok('/team', { name: 'Site Engineer', phone: '9351740077', pin: '123456', role: 'engineer' }, owner);
+  const engineer = (await ok('/auth/login', { phone: '9351740077', pin: '123456' })).token;
+  assert.equal((await call(`/measure/${p.id}`, { boqId: item.id, location: 'L', date: today, qty: 5 }, engineer)).status, 409, 'no billing beyond the BOQ without a variation');
+  const [entry] = (await ok(`/measure/${p.id}`, { boqId: item.id, location: 'Ground floor', date: today, nos: 2, length: 1, breadth: 1, height: 1, evidence: 'Joint record 1' }, engineer)).entries;
+  assert.equal(entry.qty, 2);
+  assert.equal((await call('/measure-step', { id: entry.id, to: 'checked' }, engineer)).status, 403, 'the measurer cannot check');
+  await ok('/measure-step', { id: entry.id, to: 'checked' }, owner);
+  await ok('/measure-step', { id: entry.id, to: 'approved' }, owner);
   await ok('/bill-certify', { id: bill.id }, owner);
   assert.equal((await call('/bill-certify', { id: bill.id }, owner)).status, 409);
   const voucher = { requestId: 'v1', kind: 'expense', category: 'Fuel', amount: 1000, gstPct: 18, tdsPct: 2, date: today, projectId: p.id, paid: 'later', party: 'Pump' };

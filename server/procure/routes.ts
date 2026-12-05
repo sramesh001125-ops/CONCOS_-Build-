@@ -3,6 +3,7 @@ import type { Router } from 'express';
 import type { Db } from '../db.ts';
 import { route, later, own, allow, audit, bad, type Ctx } from '../core.ts';
 import { listSampleProjects, loadProject, type Doc } from './docs.ts';
+import { projectPlan, draftOrder } from './plan.ts';
 import { createJob, run, load, updateDocument, decide, publicJob } from './conductor.ts';
 
 const mine = (c: Ctx, id: string) => { own(c, 'procureJob', id); return load(id); };
@@ -10,6 +11,8 @@ const mine = (c: Ctx, id: string) => { own(c, 'procureJob', id); return load(id)
 export function procureRoutes(db: Db, router: Router) {
   const r = route(db, router);
   const USERS = ['owner', 'manager', 'engineer'] as const;
+  r.get('/procure/plan/:pid', (c, req) => projectPlan(c, String(req.params.pid)));
+  r.post('/procure/plan/order', (c, req) => draftOrder(c, req.body));
   r.get('/procure/samples', (c) => { allow(c.user, ...USERS); return listSampleProjects(); });
   r.get('/procure/jobs', (c) => { allow(c.user, ...USERS); return db.list('procureJob', c.user.org).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20); });
   r.get('/procure/job/:id', (c, req) => { allow(c.user, ...USERS); return publicJob(mine(c, String(req.params.id))); });

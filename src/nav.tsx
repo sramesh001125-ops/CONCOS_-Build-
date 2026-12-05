@@ -1,5 +1,5 @@
 import { Projects, Boq, Workers, Attendance, Wages, Dpr, Team, Audit } from './construction.tsx';
-import { Procure, Finance } from './operations.tsx';
+import { Procure, Finance, ProcurePlan } from './operations.tsx';
 import { Command, AgentMap, ProcureDocs } from './agents.tsx';
 import { RegisterScreen, Reports } from './registers.tsx';
 import { REGISTERS, READERS } from '../shared/registers.ts';
@@ -9,6 +9,7 @@ import { Backup } from './backup.tsx';
 import { Accounts } from './accounts.tsx';
 import { WagePayments, MyPayments } from './payments.tsx';
 import { Addas } from './addas.tsx';
+import { Measure } from './measure.tsx';
 import { PostWork, Bookings, Messages, Assist } from './rozgar.tsx';
 import { FindWork, FindWorkers, MyProfile, Earnings, Mastri, Recruit } from './exchange.tsx';
 
@@ -25,6 +26,8 @@ const BASE: View[] = [
   v('command', 'ai', '', 'Agent command centre', 'Say what you want. The agents plan, check and propose. You approve.', staff, <Command />),
   v('approvals', 'ai', '', 'Approvals and notices', 'Everything waiting for a person, in one place.', [...new Set([...staff, ...hire, 'worker'])], <ApprovalCentre />),
   v('agentmap', 'ai', '', 'Agent map', 'Every agent, what it does and how a job flows.', anyone, <AgentMap />),
+  v('measure', 'site', '', 'Measurement Book', 'Measured quantities against the BOQ, checked and approved.', ['owner', 'manager', 'engineer', 'supervisor', 'accountant', 'auditor'], <Measure />),
+  v('procureplan', 'buy', '', 'Procurement intelligence', 'Need, stock, quotations, checks and your approval for one project.', ['owner', 'manager', 'engineer'], <ProcurePlan />),
   v('docs', 'ai', '', 'Bid documents', 'Four specialists read bid files and cite file and line.', ['owner', 'manager', 'engineer'], <ProcureDocs />),
   v('labourai', 'labour', '', 'Labour assistant', 'Say what work or workers you need. Approve what the agents propose.', [...hire, 'worker'], <Command />),
   v('projects', 'plan', '', 'Projects', 'See your projects. Tap "New project" to add one.', staff, <Projects />),
@@ -60,6 +63,6 @@ export const VIEWS: View[] = [...BASE, ...registers];
 
 // Which agents belong to which screen.
 export const SCREEN_AGENTS: Record<string, number[]> = {
-  projects: [4, 22], boq: [2], attendance: [7], wages: [8], dpr: [16], stores: [14, 11], procure: [13, 12], finance: [19, 22], accounts: [20, 22], post: [10, 25], search: [9], bookings: [24], recruit: [4, 2, 23, 9, 24, 25, 20, 22],
+  projects: [4, 22], boq: [2], attendance: [7], wages: [8], dpr: [16], stores: [14, 11], procure: [13, 12], procureplan: [13, 11, 20], finance: [19, 22], accounts: [20, 22], post: [10, 25], search: [9], bookings: [24], recruit: [4, 2, 23, 9, 24, 25, 20, 22],
   tender: [3], schedule: [4, 23], drawings: [5], rfis: [6], subcontracts: [13, 19], quotes: [12, 13], orders: [14], equipment: [15], quality: [17], safety: [18], cashplan: [20], handover: [21], compliance: [21], reports: [20, 22],
 };
