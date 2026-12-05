@@ -4,7 +4,9 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node';
 import { z } from 'zod';
 import type { Db } from '../db.ts';
-import { userOf, STAFF, type Ctx } from '../core.ts';
+import { userOf, allow, own, STAFF, type Ctx } from '../core.ts';
+import { books } from '../accounts.ts';
+import { workforceSearch } from '../rozgar.ts';
 import { describeAgents } from './checks.ts';
 import { projectPlan } from '../procure/plan.ts';
 import { startJob, getJob, listJobs, resumeJob, levelOnly } from './orchestrator.ts';
@@ -12,7 +14,7 @@ import { startJob, getJob, listJobs, resumeJob, levelOnly } from './orchestrator
 const reply = (data: object) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }], structuredContent: data as Record<string, unknown> });
 
 export function buildMcp(c: Ctx) {
-  const server = new McpServer({ name: 'ramyos-buildcose', version: '3.0.0' });
+  const server = new McpServer({ name: 'ramyos-buildcose', version: '4.0.0' });
   const tool = (name: string, description: string, shape: z.ZodRawShape, fn: (a: any) => Promise<object> | object) =>
     server.registerTool(name, { description, inputSchema: z.object(shape) }, async (a: any) => {
       try { const out = await fn(a); c.db.flush(); return reply(out); }
@@ -21,6 +23,24 @@ export function buildMcp(c: Ctx) {
   tool('list_agents', 'The specialist agents and what each one does.', {}, () => ({ agents: describeAgents() }));
   tool('list_projects', 'Projects of the signed-in organisation.', {}, () => ({
     projects: STAFF.includes(c.user.role) ? c.db.list('project', c.user.org).map((p) => ({ id: p.id, name: p.name })) : [] }));
+  tool('project_summary', 'Dates, schedule progress and open items of one project.', { projectId: z.string() }, (a) => {
+    allow(c.user, ...(STAFF as any));
+    const p = own(c, 'project', a.projectId), of = (k: string) => c.db.list(k, c.user.org).filter((x) => x.projectId === p.id);
+    return { name: p.name, site: p.site, start: p.start, end: p.end, activities: of('r_task').map((t) => ({ name: t.name, progress: t.progress, end: t.end })),
+      openQueries: of('r_rfi').filter((x) => x.status === 'open').length, openOrders: of('r_po').filter((x) => x.status === 'issued').length };
+  });
+  tool('boq_lines', 'Bill of quantities of one project.', { projectId: z.string() }, (a) => {
+    allow(c.user, ...(STAFF as any));
+    const p = own(c, 'project', a.projectId);
+    return { lines: c.db.list('boq', c.user.org).filter((x) => x.projectId === p.id).map((x) => ({ section: x.section, item: x.item, unit: x.unit, quantity: x.qty, rate: x.rate })) };
+  });
+  tool('project_costs', 'Contract value, budget, costs and what is missing, for one project. Owner, manager, accountant or auditor only.', { projectId: z.string() }, (a) => {
+    allow(c.user, 'owner', 'manager', 'accountant', 'auditor');
+    return { position: books(c, a.projectId).position[0] };
+  });
+  tool('workforce_search', 'Workers who consented to be listed. Same rules as the search screen; no phone numbers or addresses.',
+    { skills: z.string().optional(), city: z.string().optional(), on: z.string().optional(), maxWage: z.number().optional() },
+    (a) => ({ workers: workforceSearch(c, { skills: a.skills, city: a.city, on: a.on, max: a.maxWage }) }));
   tool('start_job', 'Give a construction job in plain English. Returns findings with sources and confidence, and actions waiting for a person to approve.',
     { goal: z.string().max(500), projectId: z.string().optional() }, (a) => startJob(c, a));
   tool('run_agent', 'Run one specialist agent.', { agentId: z.number().int(), projectId: z.string().optional(), instruction: z.string().max(500).optional() },

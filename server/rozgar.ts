@@ -18,6 +18,9 @@ const LIVE = ['confirmed', 'started'];
 const DONE = ['completed', 'paid', 'closed'];
 const PENDING = ['applied', 'requested', 'waitlisted'];
 
+// Set when the routes are built; the MCP tool uses the same search and the same privacy rules as the screen.
+export let workforceSearch: (c: Ctx, f: Record<string, unknown>) => object[];
+
 export function rozgarRoutes(db: Db, router: Router) {
   const r = route(db, router);
   const bookings = () => db.list('booking');
@@ -166,13 +169,13 @@ export function rozgarRoutes(db: Db, router: Router) {
 
   // ---- search ----
   const q = (v: unknown) => (typeof v === 'string' ? v : '');
-  r.get('/rozgar/workers', (c, req) => {
+  workforceSearch = (c: Ctx, f: Record<string, unknown>) => {
     allow(c.user, ...HIRERS);
-    const f = req.query as Record<string, unknown>;
     return filterWorkers(db.list('user').filter((u) => listed(u) && u.id !== c.user.id).map(card), {
       q: q(f.q), kind: (['worker', 'mastri', 'team'].includes(q(f.kind)) ? q(f.kind) : undefined) as any, skills: list(q(f.skills)), area: q(f.area), km: Number(f.km) || 0,
       years: Number(f.years) || 0, state: q(f.state), district: q(f.district), city: q(f.city), adda: q(f.adda), on: q(f.on), relocate: f.relocate === '1', max: Number(f.max) || 0, from: q(f.from), to: q(f.to), verified: f.verified === '1', team: Number(f.team) || 0, certificate: q(f.certificate) });
-  });
+  };
+  r.get('/rozgar/workers', (c, req) => workforceSearch(c, req.query as Record<string, unknown>));
   r.get('/rozgar/jobs', (c, req) => {
     const f = req.query as Record<string, unknown>;
     return filterJobs(openJobs().map((j) => publicJob(c, j)), { q: q(f.q), skill: q(f.skill), area: q(f.area), km: Number(f.km) || 0, min: Number(f.min) || 0, max: Number(f.max) || 0,
