@@ -65,6 +65,6 @@ export function Backup() {
     <div className="card"><h3>Backup file</h3><div className="row"><button onClick={save}>Download backup file</button></div>
       <label>Restore from a file<input type="file" accept="application/json,.json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { restore(JSON.parse(await f.text())); } catch { say('This is not a backup file'); } }} /></label></div>
     <p className="hint">Restore only adds what is missing; it never overwrites. Team sign-ins and PINs are not in the backup: add the team again, then choose the store persons again. Labour exchange records are not included.</p>
-    <p className="hint">Cloud backup is not set up yet. On cloud hosting the server copies can be lost, so keep the device copy or a file.</p>
+    <p className="hint">{status?.database === 'postgresql' ? 'Records are kept in an external PostgreSQL database. Its own backups are managed by the database provider; keep a file copy too.' : 'No external database is connected. On cloud hosting this server and its copies can be lost, so keep the device copy or a file.'}</p>
   </>;
 }

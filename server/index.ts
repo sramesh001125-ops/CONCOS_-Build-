@@ -6,14 +6,16 @@ import { mountSample } from './sample.ts';
 import { recover, snapshot } from './backup.ts';
 
 const file = process.env.DB_FILE || 'data/buildcose.sqlite';
-const recovered = recover(file);
+const url = process.env.DATABASE_URL || undefined;
+const recovered = url ? null : recover(file);
 if (recovered) console.log(`Database was missing: restored ${recovered}`);
-const db = await openDb(file);
-const backUp = () => { try { db.flush(); snapshot(file); } catch (e) { console.error('Backup failed', e); } };
+const db = await openDb(file, url);
+console.log(url ? 'Records are kept in PostgreSQL.' : `Records are kept in the file ${file}. Set DATABASE_URL to keep them when this server is replaced.`);
+const backUp = () => { try { db.flush(); if (!url) snapshot(file); } catch (e) { console.error('Backup failed', e); } };
 backUp();
 setTimeout(backUp, 60_000).unref(); // first copy soon after start, then every 10 minutes
 setInterval(backUp, 10 * 60_000).unref();
-const app = createApp(db, file);
+const app = createApp(db, url ? null : file);
 mountSample(app);
 if (process.env.NODE_ENV === 'production') {
   const dist = path.resolve('dist');
@@ -26,4 +28,4 @@ if (process.env.NODE_ENV === 'production') {
 }
 const port = Number(process.env.PORT ?? 3000);
 app.listen(port, '0.0.0.0', () => console.log(`BuildCOSE on http://localhost:${port}`));
-for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { db.flush(); process.exit(0); });
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { db.flush(); db.close().finally(() => process.exit(0)); });

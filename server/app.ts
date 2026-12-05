@@ -25,6 +25,17 @@ export function createApp(db: Db, file: string | null = null) {
   app.use('/api/backup/restore', express.json({ limit: '8mb' }));
   app.use('/api/procure', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '1mb' }));
+  // With PostgreSQL, a reply leaves only after the change it reports has been committed.
+  if (db.remote) app.use(['/api', '/mcp'], (_req, res, next) => {
+    db.healthy().then(() => {
+      const send = res.json.bind(res);
+      res.json = (body: unknown) => {
+        db.persisted().then(() => send(body), (e) => { console.error('Database save failed', e.message); res.status(503); send({ error: 'Not saved: the database could not be reached. Try again.' }); });
+        return res;
+      };
+      next();
+    }, () => { res.status(503).json({ error: 'The database cannot be reached. Try again shortly.' }); });
+  });
   mountMcp(app, db);
   const api = express.Router();
   app.use('/api', (req, _res, next) => { req.body ??= {}; next(); }, api);

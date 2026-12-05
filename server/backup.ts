@@ -42,7 +42,7 @@ export function backupRoutes(db: Db, router: Router, file: string | null) {
     allow(c.user, 'owner');
     const list = file ? copies(path.join(path.dirname(file), 'backups')) : [];
     const last = list.at(-1);
-    return { serverCopies: list.length, lastServerCopy: last ? fs.statSync(path.join(path.dirname(file!), 'backups', last)).mtime.toISOString() : null, records: mine(c).length, cloud: false };
+    return { serverCopies: list.length, lastServerCopy: last ? fs.statSync(path.join(path.dirname(file!), 'backups', last)).mtime.toISOString() : null, records: mine(c).length, cloud: false, database: db.remote ? 'postgresql' : 'file' };
   });
   // Everything of this organisation. No sign-in details, PINs, sessions or confirmation codes.
   r.get('/backup/export', (c) => {
