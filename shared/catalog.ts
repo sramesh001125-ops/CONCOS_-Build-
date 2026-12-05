@@ -7,7 +7,7 @@ export const MODULES = [
   m(7,'Drawings and documents','Plan','Planned'), m(8,'Submittals and RFIs','Plan','Planned'), m(9,'Workforce register','Build','Working','workers'),
   m(10,'Attendance','Build','Working','attendance'), m(11,'Wages','Bill','Working','wages'), m(12,'Labour exchange','Employ','Working','rozgar'),
   m(13,'Subcontractors and work orders','Procure','Planned'), m(14,'Procurement','Procure','Preview','procure'), m(15,'Vendors','Procure','Preview','procure'),
-  m(16,'Inventory and stores','Procure','Preview','procure'), m(17,'Equipment and fuel','Build','Planned'), m(18,'Daily progress report','Build','Preview','dpr'),
+  m(16,'Inventory and stores','Procure','Working','stores'), m(17,'Equipment and fuel','Build','Planned'), m(18,'Daily progress report','Build','Preview','dpr'),
   m(19,'Quality and snags','Build','Planned'), m(20,'Safety and heat','Build','Planned'), m(21,'Measurement and RA billing','Bill','Preview','finance'),
   m(22,'Change orders and claims','Bill','Planned'), m(23,'Client view and handover','Handover','Planned'), m(24,'Accounting ledger','Bill','Preview','finance'),
   m(25,'Budget and cash flow','Bill','Planned'), m(26,'Tax exports','Bill','Planned'), m(27,'Compliance register','Handover','Planned'),
@@ -19,7 +19,7 @@ export const AGENTS = [
   a(5,'Documents and drawings','Engineering','Planned'), a(6,'Submittal and RFI','Engineering','Planned'), a(7,'Attendance checker','Operations','Working'),
   a(8,'Wage checker','Finance','Working'), a(9,'Labour matching','Operations','Working'), a(10,'Voice and language helper','Operations','Preview'),
   a(11,'Procurement planner','Operations','Preview'), a(12,'Bid levelling','Operations','Working'), a(13,'Vendor pre-qualification','Operations','Preview'),
-  a(14,'Delivery and stock','Operations','Planned'), a(15,'Equipment','Operations','Planned'), a(16,'Daily report','Operations','Planned'), a(17,'Quality','Engineering','Planned'),
+  a(14,'Delivery and stock','Operations','Working'), a(15,'Equipment','Operations','Planned'), a(16,'Daily report','Operations','Planned'), a(17,'Quality','Engineering','Planned'),
   a(18,'Safety','Operations','Planned'), a(19,'Billing','Finance','Planned'), a(20,'Cost and cash flow','Finance','Planned'), a(21,'Compliance','Audit','Planned'),
   a(22,'Independent auditor','Audit','Working'),
 ];

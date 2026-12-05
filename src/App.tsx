@@ -4,6 +4,7 @@ import { Tour, WhatsNew } from './tour.tsx';
 import { VERSION } from '../shared/changelog.ts';
 import { tr, type Lang } from './i18n.ts';
 import { VIEWS } from './nav.tsx';
+import { useAutoBackup } from './backup.tsx';
 import { GROUPS } from '../shared/catalog.ts';
 import { go, Welcome, Home, Workflow, Modules, Group, Help, SignIn } from './pages.tsx';
 
@@ -14,6 +15,7 @@ export default function App() {
   const [user, setUser] = useState<any>(null); const [loading, setLoading] = useState(hasToken());
   const [route, setRoute] = useState(path()); const [menu, setMenu] = useState(false); const [msg, setMsg] = useState('');
   const depth = useRef(0);
+  useAutoBackup(user);
   useEffect(() => { if (hasToken()) api('/me').then((r) => setUser({ ...r.user, org: r.org })).catch((e) => { if (e.status === 401) setToken(''); }).finally(() => setLoading(false)); }, []);
   useEffect(() => {
     const onHash = () => { setRoute(path()); setMenu(false); setMsg(''); window.scrollTo(0, 0); };

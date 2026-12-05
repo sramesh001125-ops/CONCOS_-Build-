@@ -31,6 +31,12 @@ export async function openDb(file: string | null) {
     list: (kind: string, org?: string): Doc[] => org === undefined
       ? rows('SELECT json FROM docs WHERE kind=?', [kind])
       : rows('SELECT json FROM docs WHERE kind=? AND org=?', [kind, org]),
+    byOrg(org: string): { kind: string; doc: Doc }[] {
+      const s = sql.prepare('SELECT kind, json FROM docs WHERE org=?'); s.bind([org]);
+      const out: { kind: string; doc: Doc }[] = [];
+      while (s.step()) { const r = s.getAsObject(); out.push({ kind: String(r.kind), doc: JSON.parse(String(r.json)) }); }
+      s.free(); return out;
+    },
     put(kind: string, doc: Partial<Doc> & { org: string }): Doc {
       const id = doc.id ?? db.id();
       const prev = db.get(kind, id);

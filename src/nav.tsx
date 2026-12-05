@@ -1,5 +1,7 @@
 import { Projects, Boq, Workers, Attendance, Wages, Dpr, Team, Audit } from './construction.tsx';
 import { Procure, Finance, Agents } from './operations.tsx';
+import { Stores } from './stores.tsx';
+import { Backup } from './backup.tsx';
 import { FindWork, PostWork, FindWorkers, Bookings, Messages, Assist } from './rozgar.tsx';
 
 const staff = ['owner', 'manager', 'engineer', 'supervisor', 'storekeeper', 'accountant', 'auditor'];
@@ -18,12 +20,14 @@ export const VIEWS: View[] = [
   v('post', 'labour', '📣', 'Post work', 'Describe the work you need done and tap Post work.', hire, <PostWork />),
   v('search', 'labour', '🧑‍🔧', 'Find workers', 'Post work first. Then send a request to a worker.', hire, <FindWorkers />),
   v('bookings', 'labour', '🤝', 'My bookings', 'Accept, start, complete and pay for work here.', [...hire, 'worker'], <Bookings />),
-  v('messages', 'labour', '✉️', 'Messages', 'Practice SMS. Reply 1 for yes or 2 for no.', [...hire, 'worker'], <Messages />),
+  v('messages', 'labour', '✉️', 'Messages', 'Practice SMS. Reply 1 for yes or 2 for no.', [...new Set([...hire, 'worker', ...staff])], <Messages />),
   v('assist', 'labour', '🙋', 'Help register', 'Register a worker who has no smartphone.', hire, <Assist />),
-  v('procure', 'buy', '🧱', 'Procurement', 'Material need, vendor checks and bid comparison.', ['owner', 'manager', 'engineer', 'storekeeper', 'accountant'], <Procure />),
+  v('procure', 'buy', '🧱', 'Procurement', 'Vendor checks and bid comparison.', ['owner', 'manager', 'engineer', 'storekeeper', 'accountant'], <Procure />),
+  v('stores', 'buy', '📦', 'Stores', 'Indent, receive, use and confirm material. Choose the project first.', staff, <Stores />),
   v('wages', 'money', '💵', 'Wages', 'Approve attendance, then see what is due to each worker.', ['owner', 'manager', 'accountant', 'auditor', 'supervisor'], <Wages />),
   v('finance', 'money', '🧾', 'Finance', 'Payment milestones, running bills and ledger.', ['owner', 'accountant', 'auditor'], <Finance />),
   v('agents', 'admin', '🔍', 'Agents', 'Tap "Run checks" to find mistakes and open items.', staff, <Agents />),
+  v('backup', 'admin', '💾', 'Backup', 'Copies of your data, and restore.', ['owner'], <Backup />),
   v('team', 'admin', '👥', 'Team', 'Add your staff and choose their role.', ['owner'], <Team />),
   v('audit', 'admin', '📜', 'Audit log', 'Who did what, and when.', ['owner', 'auditor'], <Audit />),
 ];

@@ -1,6 +1,6 @@
 # RaMYOS BuildCOSE: Construction Operating System and Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 1.3
+**From Tender to Handover. From Site to Balance Sheet.** Version 2.0
 
 Team: S Ramesh, Shanti Kiran
 
@@ -25,6 +25,16 @@ For each release add an entry to `shared/changelog.ts` and set the same version 
 1. Sign in > Construction company: create the company (you are the owner).
 2. Team: add a supervisor. Projects: add a project. BOQ, Workers, Attendance, Wages.
 3. In another browser, register a Worker or Homeowner to try the labour exchange.
+
+## Stores
+1. Team: add a storekeeper. 2. Stores > People and settings: choose store in-charge and manager, area in sq ft.
+3. Return / correct > Opening stock. 4. Indent > approve. 5. Receive. 6. Issue / use.
+7. Each stock entry waits in Confirm until both persons enter their own code (see Messages; practice SMS only).
+
+Figures per square foot are starting estimates and must be replaced with the project's own.
+
+## Backup
+Server copies every 10 minutes (in `data/backups`), a copy on the owner's device, and a downloadable file. No cloud backup yet.
 
 ## What works
 See the status on each module and agent on the home page (list in `shared/catalog.ts`).

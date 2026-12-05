@@ -2,7 +2,7 @@ import type { Router } from 'express';
 import type { Db, Doc } from './db.ts';
 import { route, own, allow, audit, bad, str, num, date, STAFF, type Ctx } from './core.ts';
 import { byProject } from './construction.ts';
-import { orderQty, levelBids, raBill, checkMilestones, checkEntry, r2 } from '../shared/rules.ts';
+import { levelBids, raBill, checkMilestones, checkEntry, r2 } from '../shared/rules.ts';
 
 export function vendorVerdict(checks: Record<string, { result: string; evidence: string }>) {
   const list = Object.values(checks);
@@ -12,18 +12,6 @@ export function vendorVerdict(checks: Record<string, { result: string; evidence:
 
 export function operationsRoutes(db: Db, router: Router) {
   const r = route(db, router);
-  const stockView = (c: Ctx, pid: unknown) => byProject(c, 'stock', pid).map((s) => ({ ...s, toOrder: orderQty(s.required, s.onHand, s.inTransit) }));
-  r.get('/stock/:pid', (c, req) => { allow(c.user, ...STAFF); return stockView(c, req.params.pid); });
-  r.post('/stock/:pid', (c, req) => {
-    allow(c.user, 'owner', 'manager', 'engineer', 'storekeeper');
-    own(c, 'project', req.params.pid);
-    const b = req.body, name = str(b.name, 'Material', 80);
-    const x = db.put('stock', { id: `${req.params.pid}_${name.toLowerCase()}`, org: c.user.org, projectId: req.params.pid, name, unit: str(b.unit, 'Unit', 20),
-      required: num(b.required, 'Required'), onHand: num(b.onHand, 'On hand'), inTransit: num(b.inTransit, 'In transit') });
-    audit(db, c.user, 'stock.set', x.id, null, x);
-    return stockView(c, req.params.pid);
-  });
-
   r.get('/vendors', (c) => { allow(c.user, ...STAFF); return db.list('vendor', c.user.org); });
   r.post('/vendors', (c, req) => {
     allow(c.user, 'owner', 'manager', 'accountant');

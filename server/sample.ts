@@ -26,7 +26,18 @@ async function build() {
     const w = (await call('/workers', { name: 'Sample Mason', phone: '9000000009', skill: 'Mason', rate: 600 }, owner)).id;
     await call('/attendance', { projectId: p, workerId: w, date, status: 'present', ot: 2 }, owner);
     await call('/team', { name: 'Sample Supervisor', phone: '9000000002', pin, role: 'supervisor' }, owner);
-    await call(`/stock/${p}`, { name: 'Cement', unit: 'bags', required: 100, onHand: 30, inTransit: 20 }, owner);
+    const keeper = await call('/team', { name: 'Sample Storekeeper', phone: '9000000003', pin, role: 'storekeeper' }, owner);
+    const keeperToken = (await call('/auth/login', { phone: '9000000003', pin })).token;
+    const me = (await call('/me', undefined, owner)).user.id;
+    await call(`/stores/${p}/setup`, { keeperId: keeper.id, managerId: me, areaSqft: 1200, leadDays: 5 }, owner);
+    const cement = 'cement-and-binding-ppc-cement', steel = 'steel-tmt-bar-12-mm';
+    const view = await call(`/stores/${p}/move`, { type: 'opening', date, lines: [{ itemId: cement, qty: 120 }, { itemId: steel, qty: 900 }] }, owner);
+    for (const t of [owner, keeperToken]) {
+      const text = (await call('/rozgar/sms', undefined, t)).find((m: any) => m.text.includes('Your code')).text;
+      await call('/stores/confirm', { id: view.moves[0].id, code: /Your code (\d{6})/.exec(text)![1] }, t);
+    }
+    await call(`/stores/${p}/indent`, { lines: [{ itemId: cement, qty: 100 }], neededBy: date }, keeperToken);
+    await call(`/stores/${p}/move`, { type: 'issue', date, lines: [{ itemId: cement, qty: 25 }], issuedTo: 'Sample Mason' }, keeperToken);
     await call(`/milestones/${p}`, { list: [{ name: 'Foundation', pct: 40 }, { name: 'Finishing', pct: 60 }] }, owner);
     await call(`/bills/${p}`, { workToDate: 100000, retentionPct: 5 }, owner);
     await call('/ledger', { date, memo: 'Cement purchase', lines: [{ account: 'Materials', debit: 5000 }, { account: 'Cash', credit: 5000 }] }, owner);

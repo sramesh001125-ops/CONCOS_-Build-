@@ -2,17 +2,11 @@ import { useState } from 'react';
 import { api, useData, useAct, useApp, Form, Table, Add, today } from './ui.tsx';
 import { ProjectPicker } from './construction.tsx';
 
-function Stock({ pid }: { pid: string }) {
-  const [list, reload] = useData<any[]>(`/stock/${pid}`); const act = useAct();
-  return <><h3>Material need</h3><Table head={['Material', 'Required', 'On hand', 'In transit', 'To order']} rows={(list ?? []).map((s) => [`${s.name} (${s.unit})`, s.required, s.onHand, s.inTransit, <b>{s.toOrder}</b>])} />
-    <Add title="Add or update material"><Form fields={[{ k: 'name', label: 'Material' }, { k: 'unit', label: 'Unit' }, { k: 'required', label: 'Required', type: 'number' }, { k: 'onHand', label: 'On hand', type: 'number' }, { k: 'inTransit', label: 'In transit', type: 'number' }]} onSubmit={(v) => act(async () => { await api(`/stock/${pid}`, v); reload(); })} /></Add></>;
-}
-
 export function Procure() {
   const act = useAct(); const [vendors, reload] = useData<any[]>('/vendors'); const [result, setResult] = useState<any>(null);
   const checks = ['licence', 'tax', 'safety', 'finance', 'legal'];
   return <>
-    <ProjectPicker>{(pid) => <Stock pid={pid} />}</ProjectPicker>
+    <div className="card">Material stock, indents and "how long will it last" are now in <a href="#/stores">Stores</a>.</div>
     <h3>Vendor pre-qualification</h3><p>Pass needs "yes" with evidence on all five checks. Any "no" is a fail; anything else is flagged.</p>
     <Table head={['Vendor', 'Result']} rows={(vendors ?? []).map((v) => [v.name, <b className={v.verdict === 'pass' ? 'ok' : v.verdict === 'fail' ? 'alert' : 'warn'}>{v.verdict}</b>])} />
     <Add title="Check a vendor"><Form fields={[{ k: 'name', label: 'Vendor name' }, ...checks.flatMap((k) => [{ k, label: `${k} check`, options: ['unknown', 'yes', 'no'] }, { k: `${k}E`, label: `${k} evidence`, optional: true }])]}

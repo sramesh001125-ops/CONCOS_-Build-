@@ -1,3 +1,7 @@
+import { mkdtempSync, writeFileSync, readFileSync, unlinkSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { recover, snapshot } from '../server/backup.ts';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../server/db.ts';
@@ -103,4 +107,78 @@ test('labour exchange: two-sided confirmation, privacy, no double booking', asyn
   await ok('/rozgar/action', { bookingId: b.id, action: 'complete' }, home);
   await ok('/rozgar/action', { bookingId: b.id, action: 'pay', amount: 850 }, home);
   assert.equal((await ok('/rozgar/action', { bookingId: b.id, action: 'received' }, worker.token)).state, 'closed');
+});
+
+test('stores: two confirmations, no negative stock, indent limits, forecast', async () => {
+  const owner = (await ok('/auth/register-org', { orgName: 'Store Co', name: 'Owner', phone: '9400000001', pin: '123456' })).token;
+  const me = (await ok('/me', undefined, owner)).user.id;
+  const keeper = await ok('/team', { name: 'Keeper', phone: '9400000002', pin: '123456', role: 'storekeeper' }, owner);
+  const kt = (await ok('/auth/login', { phone: '9400000002', pin: '123456' })).token;
+  const p = await ok('/projects', { name: 'Block', client: 'C', site: 'S', start: today, end: '2030-01-01', value: 100, template: 'Residential' }, owner);
+  const cement = 'cement-and-binding-ppc-cement';
+  const move = (type: string, qty: number, extra: object = {}, token = kt) => call(`/stores/${p.id}/move`, { type, lines: [{ itemId: cement, qty }], ...extra }, token);
+  assert.equal((await move('receipt', 10)).status, 400); // persons not chosen yet
+  assert.equal((await call(`/stores/${p.id}/setup`, { keeperId: me, managerId: me, areaSqft: 1000 }, owner)).status, 400);
+  await ok(`/stores/${p.id}/setup`, { keeperId: keeper.id, managerId: me, areaSqft: 1000, leadDays: 5 }, owner);
+  assert.equal((await move('opening', 50)).status, 403);
+  const codeOf = async (token: string, no: number) => {
+    const text = (await ok('/rozgar/sms', undefined, token)).find((m: any) => m.text.includes(`no. ${no} by`)).text;
+    return /Your code (\d{6})/.exec(text)![1];
+  };
+  const confirmBoth = async (view: any) => {
+    const m = view.moves[0];
+    await ok('/stores/confirm', { id: m.id, code: await codeOf(owner, m.no) }, owner);
+    return ok('/stores/confirm', { id: m.id, code: await codeOf(kt, m.no) }, kt);
+  };
+  const first = (await move('opening', 50, {}, owner)).data;
+  assert.ok(!JSON.stringify(first).includes('codes'));
+  const half = await ok('/stores/confirm', { id: first.moves[0].id, code: await codeOf(owner, 1) }, owner);
+  assert.equal(half.stock.length, 0); // one confirmation changes nothing
+  assert.equal((await call('/stores/confirm', { id: first.moves[0].id, code: '000000' }, kt)).status, 400);
+  const full = await ok('/stores/confirm', { id: first.moves[0].id, code: await codeOf(kt, 1) }, kt);
+  assert.equal(full.stock[0].closing, 50);
+  assert.equal((await move('issue', 60, { issuedTo: 'Mason' })).status, 400);
+  await ok(`/stores/${p.id}/move`, { type: 'issue', issuedTo: 'Mason', lines: [{ itemId: cement, qty: 40 }] }, kt);
+  assert.equal((await move('issue', 20, { issuedTo: 'Mason' })).status, 400); // waiting issue is held back
+
+  const indent = (await ok(`/stores/${p.id}/indent`, { lines: [{ itemId: cement, qty: 100 }], neededBy: today }, kt)).indents[0];
+  assert.equal((await call('/stores/indent-decide', { id: indent.id, approve: true }, kt)).status, 403);
+  await ok('/stores/indent-decide', { id: indent.id, approve: true, qty: { [cement]: 80 } }, owner);
+  assert.equal((await move('receipt', 90, { indentId: indent.id })).status, 400);
+  const received = await confirmBoth((await move('receipt', 80, { indentId: indent.id })).data);
+  assert.equal(received.indents[0].status, 'closed');
+  assert.equal(received.stock[0].closing, 130);
+  const c = received.forecast.find((f: any) => f.key === 'cement');
+  assert.equal(c.totalNeed, 400);
+  assert.ok(c.daysLeft > 0);
+  assert.equal(received.forecast.find((f: any) => f.key === 'paint').level, 'ok'); // never received: no alarm
+  const reg = await ok(`/stores/${p.id}/register/${today}`, undefined, owner);
+  assert.deepEqual([reg[0].received, reg[0].closing], [130, 130]);
+
+  const bad = (await move('return', 1)).data.moves[0];
+  for (let i = 0; i < 5; i++) await call('/stores/confirm', { id: bad.id, code: '1' }, kt);
+  assert.equal((await ok(`/stores/${p.id}`, undefined, kt)).moves.find((m: any) => m.id === bad.id).status, 'cancelled');
+
+  const other = (await ok('/auth/register-org', { orgName: 'Else', name: 'X', phone: '9400000009', pin: '123456' })).token;
+  assert.notEqual((await call(`/stores/${p.id}`, undefined, other)).status, 200);
+
+  // backup
+  assert.equal((await call('/backup/export', undefined, kt)).status, 403);
+  const file = await ok('/backup/export', undefined, owner);
+  assert.ok(!/"(pin|codes|token)"/.test(JSON.stringify(file)));
+  assert.equal((await ok('/backup/restore', file, owner)).added, 0);
+  assert.equal((await ok('/backup/restore', file, other)).added, 0); // cannot take over existing records
+});
+
+test('backup copies: made when changed, brought back when the database is missing', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'bc-'));
+  const file = path.join(dir, 'x.sqlite');
+  writeFileSync(file, 'one');
+  const name = snapshot(file);
+  assert.ok(name);
+  assert.equal(snapshot(file), null);
+  unlinkSync(file);
+  assert.equal(recover(file), name);
+  assert.equal(readFileSync(file, 'utf8'), 'one');
+  rmSync(dir, { recursive: true });
 });

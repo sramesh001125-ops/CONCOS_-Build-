@@ -19,6 +19,7 @@ export function Welcome({ voice }: { voice: () => void }) {
     <div className="grid">
       <Tile icon="👷" title={t('I want work')} sub="Worker or mastri" onClick={() => go('signin/worker')} />
       <Tile icon="🏠" title={t('I need workers')} sub="Home repairs or any job" onClick={() => go('signin/hirer')} />
+      <Tile icon="🧱" title={t('I am building my house')} sub="Stock, workers and spending for one house" onClick={() => go('signin/house')} />
       <Tile icon="🏗️" title={t('I run a construction company')} sub="Projects, wages, buying, accounts" onClick={() => go('signin/company')} />
     </div>
     <div className="row"><button onClick={() => go('signin/login')}>{t('Enter workspaces')}</button><button className="alt" onClick={() => go('signin/login')}>{t('Sign in')}</button><button className="alt" onClick={voice}>🎤 {t('Voice')}</button></div>
@@ -81,21 +82,22 @@ export function Help() {
       <Tile icon="✨" title="What's new" sub={`Version ${VERSION}`} onClick={() => go('whatsnew')} /></div>
     <div className="card"><h3>Moving around</h3><p>☰ opens the menu. ← Back goes to the last page. Tap the app name to go home. ➕ opens a form.</p></div>
     <div className="card"><h3>Company</h3><p>Register company → New project → Add worker → Attendance → Wages.</p></div>
+    <div className="card"><h3>Stores</h3><p>Team: add a storekeeper → Stores: People and settings → Opening stock → Indent → Receive → Issue → both persons Confirm with their own code.</p></div>
     <div className="card"><h3>Worker</h3><p>Register → Find work → Apply → My bookings → enter start code → confirm money received.</p></div>
     <div className="card"><h3>Hiring someone</h3><p>Register → Post work → Find workers → Request → give start code → Completed → Record payment.</p></div>
   </>;
 }
 
-type Mode = 'login' | 'company' | 'worker' | 'mastri' | 'hirer';
+type Mode = 'login' | 'house' | 'company' | 'worker' | 'mastri' | 'hirer';
 export function SignIn({ start, onIn }: { start: Mode; onIn: (r: any) => Promise<void> }) {
   const { t } = useApp(); const [mode, setMode] = useState<Mode>(start); const act = useAct();
   const base = [{ k: 'phone', label: 'Mobile' }, { k: 'pin', label: 'PIN (6 digits or more)', type: 'password' as const }];
   const send = (path: string, v: any) => act(async () => onIn(await api(path, v)), 'Welcome');
   return <><h2>{t(mode === 'login' ? 'Sign in' : 'Register')}</h2>
     <p>Already registered? Choose “Sign in”. New here? Choose who you are.</p>
-    <div className="chips">{([['login', 'Sign in'], ['worker', 'Worker'], ['mastri', 'Mastri'], ['hirer', 'Homeowner / hirer'], ['company', 'Construction company']] as const).map(([m, l]) => <button key={m} className={mode === m ? '' : 'alt'} onClick={() => setMode(m)}>{t(l)}</button>)}</div>
+    <div className="chips">{([['login', 'Sign in'], ['worker', 'Worker'], ['mastri', 'Mastri'], ['hirer', 'Homeowner / hirer'], ['house', 'Building my house'], ['company', 'Construction company']] as const).map(([m, l]) => <button key={m} className={mode === m ? '' : 'alt'} onClick={() => setMode(m)}>{t(l)}</button>)}</div>
     <Form key={mode} button={mode === 'login' ? 'Sign in' : 'Register'}
-      fields={mode === 'login' ? base : mode === 'company' ? [{ k: 'orgName', label: 'Company name' }, { k: 'name', label: 'Name' }, ...base] : [{ k: 'name', label: 'Name' }, ...base, ...(mode === 'hirer' ? [] : profileFields)]}
-      onSubmit={(v) => mode === 'login' ? send('/auth/login', v) : mode === 'company' ? send('/auth/register-org', v) : send('/auth/register-public', { ...withSkills(v), role: mode })} />
+      fields={mode === 'login' ? base : mode === 'house' ? [{ k: 'name', label: 'Name' }, ...base] : mode === 'company' ? [{ k: 'orgName', label: 'Company name' }, { k: 'name', label: 'Name' }, ...base] : [{ k: 'name', label: 'Name' }, ...base, ...(mode === 'hirer' ? [] : profileFields)]}
+      onSubmit={(v) => mode === 'login' ? send('/auth/login', v) : mode === 'company' ? send('/auth/register-org', v) : mode === 'house' ? send('/auth/register-org', { ...v, orgName: `House of ${v.name}`.slice(0, 100) }) : send('/auth/register-public', { ...withSkills(v), role: mode })} />
   </>;
 }

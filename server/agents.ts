@@ -3,7 +3,8 @@ import type { Router } from 'express';
 import type { Db } from './db.ts';
 import { route, own, allow, STAFF, type Ctx } from './core.ts';
 import { wagesSummary } from './construction.ts';
-import { wageFor, boqTotal, checkEntry, raBill, orderQty } from '../shared/rules.ts';
+import { storeForecast, todayIST } from './stores.ts';
+import { wageFor, boqTotal, checkEntry, raBill } from '../shared/rules.ts';
 
 export interface Finding { agent: number; severity: 'ok' | 'warn' | 'alert'; finding: string; sources: string[]; confidence: number; action: string; needsHuman: boolean }
 const f = (agent: number, severity: Finding['severity'], finding: string, sources: string[] = [], action = 'No action needed', confidence = 1): Finding =>
@@ -39,11 +40,14 @@ export function runAgents(c: Ctx, projectId: string): Finding[] {
   // 8 Wage checker
   const pending = projAtt.filter((a) => !a.approved);
   if (pending.length) out.push(f(8, 'warn', `${pending.length} attendance records await approval`, pending.slice(0, 5).map((a) => `attendance:${a.id}`), 'Owner or manager to approve'));
+  // 14 Delivery and stock: from the confirmed stock register.
+  storeForecast(c, projectId).filter((x) => x.level !== 'ok').forEach((x) =>
+    out.push(f(14, x.level as 'warn' | 'alert', `${x.label}: ${x.notes.join(' ')}`, [`stores:${projectId}:${x.key}`], x.order ? `Raise an indent for about ${x.order} ${x.unit}` : 'Check the stock register', x.confidence)));
+  const waiting = mine('move').filter((m) => m.projectId === projectId && m.status === 'pending');
+  if (waiting.length) out.push(f(14, 'warn', `${waiting.length} stock entries await both confirmations`, waiting.slice(0, 5).map((m) => `move:${m.id}`), 'Store in-charge and manager to confirm'));
   // 11 Procurement planner
-  mine('stock').filter((s) => s.projectId === projectId).forEach((s) => {
-    const q = orderQty(s.required, s.onHand, s.inTransit);
-    if (q > 0) out.push(f(11, 'warn', `Order ${q} ${s.unit} of ${s.name}`, [`stock:${s.id}`], 'Raise a purchase request'));
-  });
+  mine('indent').filter((i) => i.projectId === projectId && i.status !== 'rejected' && i.status !== 'closed' && i.neededBy < todayIST()).forEach((i) =>
+    out.push(f(11, 'warn', `Indent ${i.no} is past its needed-by date ${i.neededBy}`, [`indent:${i.id}`], 'Follow up with the supplier or approver')));
   // 22 Independent auditor: recompute from records.
   let errors = 0;
   projAtt.forEach((a) => { if (wageFor(a.rate, a.status, a.late, a.ot) !== a.wage) { errors++; out.push(f(22, 'alert', 'Stored wage does not match recomputation', [`attendance:${a.id}`], 'Investigate')); } });
