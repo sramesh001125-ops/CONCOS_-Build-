@@ -249,7 +249,7 @@ test('agents: propose only, approval runs once through the normal rules, never r
 });
 
 test('agents: pause, resume, retry after a failure, late delivery follow-up', async () => {
-  const { owner, pid } = await org('9700000080');
+  const { owner, pid } = await org('9700000020');
   const paused = await ok('/agent/run', { goal: 'Morning check of everything', projectId: pid, stopAfter: 2 }, owner);
   assert.equal(paused.status, 'paused');
   const firstTwo = paused.steps.slice(0, 2).map((s: any) => s.attempts);
