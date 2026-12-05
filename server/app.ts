@@ -1,0 +1,25 @@
+import express from 'express';
+import type { Db } from './db.ts';
+import { HttpError } from './core.ts';
+import { authRoutes } from './auth.ts';
+import { constructionRoutes } from './construction.ts';
+import { rozgarRoutes } from './rozgar.ts';
+import { operationsRoutes } from './operations.ts';
+import { agentRoutes } from './agents.ts';
+
+export function createApp(db: Db) {
+  const app = express();
+  app.use((_req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer'); next(); });
+  app.use(express.json({ limit: '1mb' }));
+  const api = express.Router();
+  app.use('/api', (req, _res, next) => { req.body ??= {}; next(); }, api);
+  authRoutes(db, api); constructionRoutes(db, api); rozgarRoutes(db, api); operationsRoutes(db, api); agentRoutes(db, api);
+  api.use((_req, res) => { res.status(404).json({ error: 'Not found' }); });
+  app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    // Rule violations carry plain messages; anything unexpected is logged, not shown.
+    const known = err instanceof HttpError || /^(Invalid|Work to date|Deductions)/.test(err?.message ?? '');
+    if (!known) console.error(err);
+    res.status(err.status ?? (known ? 400 : 500)).json({ error: known || err.status ? err.message : 'Something went wrong' });
+  });
+  return app;
+}

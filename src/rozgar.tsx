@@ -1,0 +1,88 @@
+import { useState } from 'react';
+import { api, useData, useAct, useApp, Form, Table, today, type Field } from './ui.tsx';
+import { SKILLS } from '../shared/catalog.ts';
+
+export const profileFields: Field[] = [{ k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'adult', label: 'I am 18 or older', type: 'check' }, { k: 'consent', label: 'I agree that hirers may see my work profile', type: 'check' }];
+export const withSkills = (v: any) => ({ ...v, skills: v.skill ? [v.skill] : [] });
+
+export function FindWork() {
+  const { t, user } = useApp(); const act = useAct(); const [jobs] = useData<any[]>('/rozgar/jobs'); const [team] = useData<any[]>(user.role === 'mastri' ? '/rozgar/team' : null);
+  const [who, setWho] = useState('');
+  return <>
+    {user.profile && <p><button className="alt" onClick={() => act(() => api('/rozgar/availability', { available: true }), 'You are shown as available')}>{t('I am available')}</button> <button className="alt" onClick={() => act(() => api('/rozgar/availability', { available: false }), 'You are hidden from search')}>{t('Not available')}</button></p>}
+    {user.role === 'mastri' && <label>Apply for<select value={who} onChange={(e) => setWho(e.target.value)}><option value="">Myself</option>{team?.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>}
+    {!jobs?.length && <p>{t('No open work right now.')}</p>}
+    {jobs?.filter((j) => !j.mine).map((j) => <div className="card" key={j.id}><h3>{j.title}</h3>
+      <p>{t(j.skill)} · {j.area} · {j.date} · {j.days} day(s) · <b>Rs {j.rate}/day</b> · {j.filled}/{j.positions} filled</p>{j.details && <p>{j.details}</p>}
+      <button onClick={() => act(() => api('/rozgar/apply', { jobId: j.id, workerId: who || undefined }), 'Applied')}>{t('Apply')}</button></div>)}
+  </>;
+}
+
+export function PostWork() {
+  const { user } = useApp(); const act = useAct(); const [jobs, reload] = useData<any[]>('/rozgar/jobs'); const [projects] = useData<any[]>(user.org ? '/projects' : null);
+  const [match, setMatch] = useState<any>(null);
+  return <>
+    <Form button="Post work" fields={[{ k: 'title', label: 'Work needed' }, { k: 'details', label: 'Details', type: 'area', optional: true }, { k: 'type', label: 'Type', options: ['day', 'multi-day', 'piece-rate', 'repair'] }, { k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'date', label: 'Start date', type: 'date', value: today() }, { k: 'days', label: 'Days', type: 'number', value: 1 }, { k: 'positions', label: 'Workers needed', type: 'number', value: 1 },
+      ...(projects?.length ? [{ k: 'projectId', label: 'Link to project', options: [['', 'None'], ...projects.map((p) => [p.id, p.name])] } as Field] : [])]}
+      onSubmit={(v) => act(async () => { await api('/rozgar/jobs', v); reload(); }, 'Posted')} />
+    {jobs?.filter((j) => j.mine).map((j) => <div className="card" key={j.id}><h3>{j.title}</h3><p>{j.date} · Rs {j.rate} · {j.filled}/{j.positions} filled</p>
+      <button className="alt" onClick={() => act(async () => setMatch({ job: j, ...(await api(`/rozgar/match/${j.id}`)) }), 'Suggestions ready')}>Suggest workers</button>
+      {match?.job.id === j.id && <>{!match.matches.length && <p>No matching worker yet.</p>}{match.matches.map((m: any) => <div className="card" key={m.id}><b>{m.worker.name}</b> · Rs {m.worker.rate} · {m.worker.area}<br /><small>{m.reasons.join(' · ')}</small><br />
+        <button onClick={() => act(() => api('/rozgar/request', { jobId: j.id, workerId: m.id }), 'Request sent')}>Send request</button></div>)}</>}
+    </div>)}
+  </>;
+}
+
+export function FindWorkers() {
+  const [workers] = useData<any[]>('/rozgar/workers'); const [jobs] = useData<any[]>('/rozgar/jobs'); const act = useAct(); const { t } = useApp();
+  const [skill, setSkill] = useState(''); const [job, setJob] = useState('');
+  const mine = jobs?.filter((j) => j.mine) ?? [];
+  return <>
+    <div className="row"><label>{t('Skill')}<select value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">All</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select></label>
+      <label>Request for job<select value={job || mine[0]?.id || ''} onChange={(e) => setJob(e.target.value)}>{mine.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}</select></label></div>
+    {!mine.length && <p>Post the work first, then send requests.</p>}
+    <Table head={['Name', 'Skill', 'Area', 'Rate', 'Verified days', '']} rows={(workers ?? []).filter((w) => !skill || w.skills.includes(skill)).map((w) => [w.name, w.skills.join(', '), w.area, w.rate, w.passport.days,
+      <button disabled={!mine.length} onClick={() => act(() => api('/rozgar/request', { jobId: job || mine[0].id, workerId: w.id }), 'Request sent')}>Request</button>])} />
+  </>;
+}
+
+export function Bookings() {
+  const { t } = useApp(); const act = useAct(); const [list, reload] = useData<any[]>('/rozgar/bookings');
+  const go = (id: string, action: string, extra: object = {}) => act(async () => { await api('/rozgar/action', { bookingId: id, action, ...extra }); reload(); });
+  const respond = (id: string, accept: boolean) => act(async () => { await api('/rozgar/respond', { bookingId: id, accept }); reload(); });
+  const ask = (q: string, fn: (v: string) => void) => { const v = window.prompt(q); if (v) fn(v); };
+  return <>{!list?.length && <p>{t('No bookings yet.')}</p>}
+    {list?.map((b) => {
+      const other = b.side === 'worker' ? b.hirer : b.worker, w = b.side === 'worker';
+      const pending = ['applied', 'requested', 'waitlisted'].includes(b.state);
+      const myTurn = pending && (b.initiatedBy === 'worker') !== w;
+      return <div className="card" key={b.id}><h3>{b.job.title} <span className="tag">{b.state}</span></h3>
+        <p>{b.job.date} · Rs {b.job.rate}/day · {b.worker.name} ↔ {b.hirer.name}<br />{other.phone ? `Phone: ${other.phone}` : t('Phone shows after both confirm.')}</p>
+        {b.startCode && <p>{t('Start code')}: <b>{b.startCode}</b> (give to the worker on arrival)</p>}
+        <div className="row">
+          {myTurn && <><button onClick={() => respond(b.id, true)}>{t('Accept')}</button><button className="alt" onClick={() => respond(b.id, false)}>{t('Decline')}</button></>}
+          {w && b.state === 'confirmed' && <button onClick={() => ask(t('Start code'), (v) => go(b.id, 'start', { startCode: v }))}>{t('Start work')}</button>}
+          {!w && b.state === 'confirmed' && <button className="alt" onClick={() => go(b.id, 'noshow')}>No-show</button>}
+          {!w && b.state === 'started' && <button onClick={() => go(b.id, 'complete')}>Work completed</button>}
+          {!w && b.state === 'completed' && <button onClick={() => ask('Amount paid (Rs)', (v) => go(b.id, 'pay', { amount: v }))}>Record payment</button>}
+          {w && b.state === 'paid' && <button onClick={() => go(b.id, 'received')}>{t('Money received')} (Rs {b.payment.amount})</button>}
+          {['completed', 'paid', 'closed'].includes(b.state) && <button className="alt" onClick={() => ask('Rating 1 to 5', (v) => go(b.id, 'rate', { stars: v }))}>Rate</button>}
+          {(pending || b.state === 'confirmed') && <button className="alt" onClick={() => go(b.id, 'cancel')}>{t('Cancel')}</button>}
+          <button className="alt" onClick={() => ask('What happened?', (v) => go(b.id, 'complain', { text: v }))}>{t('Complain')}</button>
+        </div></div>;
+    })}</>;
+}
+
+export function Messages() {
+  const act = useAct(); const [list, reload] = useData<any[]>('/rozgar/sms');
+  const reply = (code: string, r: string) => act(async () => { await api('/rozgar/sms-reply', { code, reply: r }); reload(); }, 'Reply recorded');
+  return <><p className="msg">SMS simulator. No real SMS is sent in this version.</p>
+    {list?.map((m) => <div className="card" key={m.id}>{m.text}{m.code && <div className="row"><button onClick={() => reply(m.code, '1')}>Reply 1 (yes)</button><button className="alt" onClick={() => reply(m.code, '2')}>Reply 2 (no)</button></div>}</div>)}</>;
+}
+
+export function Assist() {
+  const act = useAct(); const { user } = useApp(); const [team, reload] = useData<any[]>(user.role === 'mastri' ? '/rozgar/team' : null);
+  return <><p>Register a worker who has no smartphone. Read the consent line aloud and let the worker choose the PIN.</p>
+    <Form button="Register" fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'pin', label: 'PIN (6 digits or more)', type: 'password' }, ...profileFields]} onSubmit={(v) => act(async () => { await api('/rozgar/assist', withSkills(v)); reload(); }, 'Worker registered')} />
+    {team && <Table head={['Team member', 'Skill', 'Area']} rows={team.map((w) => [w.name, w.skills.join(', '), w.area])} />}</>;
+}

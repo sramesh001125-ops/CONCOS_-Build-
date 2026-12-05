@@ -1,0 +1,70 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { Lang } from './i18n.ts';
+
+export const App = createContext<{ lang: Lang; t: (s: string) => string; user: any; say: (m: string) => void }>(null!);
+export const useApp = () => useContext(App);
+
+const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* storage blocked */ } } };
+export { store };
+let token = store.get('token') ?? '';
+export const setToken = (v: string) => { token = v; store.set('token', v || null); };
+export const hasToken = () => !!token;
+
+export async function api<T = any>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json();
+  if (!res.ok) { const e: any = new Error(data.error ?? 'Request failed'); e.status = res.status; throw e; }
+  return data;
+}
+
+export function useData<T = any>(path: string | null): [T | undefined, () => void] {
+  const [data, setData] = useState<T>(); const [n, setN] = useState(0); const { say } = useApp();
+  useEffect(() => { let live = true; setData(undefined); if (path) api<T>(path).then((d) => live && setData(d)).catch((e) => live && say(e.message)); return () => { live = false; }; }, [path, n]);
+  return [data, useCallback(() => setN((x) => x + 1), [])];
+}
+
+export function useAct() {
+  const { say } = useApp();
+  return async (fn: () => Promise<unknown>, done = 'Saved') => { try { await fn(); say(done); return true; } catch (e: any) { say(e.message); return false; } };
+}
+
+export type Field = { k: string; label: string; type?: 'text' | 'number' | 'date' | 'password' | 'check' | 'area'; options?: (string | [string, string])[]; value?: any; optional?: boolean };
+export function Form({ fields, button = 'Save', onSubmit }: { fields: Field[]; button?: string; onSubmit: (v: Record<string, any>) => Promise<unknown> }) {
+  const { t } = useApp();
+  const init = () => Object.fromEntries(fields.map((f) => [f.k, f.value ?? (f.type === 'check' ? false : f.options ? (Array.isArray(f.options[0]) ? f.options[0][0] : f.options[0]) ?? '' : '')]));
+  const [v, setV] = useState<Record<string, any>>(init); const [busy, setBusy] = useState(false);
+  return (
+    <form className="row card" onSubmit={async (e) => { e.preventDefault(); setBusy(true); const done = await onSubmit({ ...init(), ...Object.fromEntries(Object.entries(v).filter(([, x]) => x !== '')) }); setBusy(false); if (done) setV(init()); }}>
+      {fields.map((f) => {
+        const set = (x: any) => setV((s) => ({ ...s, [f.k]: x }));
+        const val = v[f.k] || (f.options ? (Array.isArray(f.options[0]) ? f.options[0]?.[0] : f.options[0]) ?? '' : '');
+        if (f.type === 'check') return <div key={f.k} className="row" style={{ flexBasis: '100%' }}><input type="checkbox" id={f.k} checked={!!v[f.k]} onChange={(e) => set(e.target.checked)} /><label htmlFor={f.k}>{t(f.label)}</label></div>;
+        return (
+          <label key={f.k}>{t(f.label)}
+            {f.options ? <select value={val} onChange={(e) => set(e.target.value)}>{f.options.map((o) => { const [a, b] = Array.isArray(o) ? o : [o, o]; return <option key={a} value={a}>{t(b)}</option>; })}</select>
+              : f.type === 'area' ? <textarea rows={4} required={!f.optional} value={v[f.k]} onChange={(e) => set(e.target.value)} />
+              : <input type={f.type ?? 'text'} step="any" required={!f.optional} value={v[f.k]} onChange={(e) => set(e.target.value)} />}
+          </label>
+        );
+      })}
+      <button disabled={busy}>{t(button)}</button>
+    </form>
+  );
+}
+
+export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
+  const { t } = useApp();
+  if (!rows.length) return <p className="Planned">Nothing here yet.</p>;
+  return <div className="card scroll"><table><thead><tr>{head.map((h) => <th key={h}>{t(h)}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>;
+}
+
+export const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+export function listen(lang: Lang, onText: (s: string) => void, say: (m: string) => void) {
+  const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+  if (!SR) return say('Voice input is not supported in this browser.');
+  const rec = new SR(); rec.lang = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' }[lang];
+  rec.onresult = (e: any) => onText(e.results[0][0].transcript);
+  rec.onerror = () => say('Could not hear. Check microphone permission.');
+  rec.start(); say('Listening...');
+}
