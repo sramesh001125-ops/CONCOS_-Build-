@@ -10,6 +10,7 @@ import { Accounts } from './accounts.tsx';
 import { WagePayments, MyPayments } from './payments.tsx';
 import { Addas } from './addas.tsx';
 import { Measure } from './measure.tsx';
+import { SupplierDesk, Suppliers, Portal, Access } from './portal.tsx';
 import { PostWork, Bookings, Messages, Assist } from './rozgar.tsx';
 import { FindWork, FindWorkers, MyProfile, Earnings, Mastri, Recruit } from './exchange.tsx';
 
@@ -26,6 +27,10 @@ const BASE: View[] = [
   v('command', 'ai', '', 'Agent command centre', 'Say what you want. The agents plan, check and propose. You approve.', staff, <Command />),
   v('approvals', 'ai', '', 'Approvals and notices', 'Everything waiting for a person, in one place.', [...new Set([...staff, ...hire, 'worker'])], <ApprovalCentre />),
   v('agentmap', 'ai', '', 'Agent map', 'Every agent, what it does and how a job flows.', anyone, <AgentMap />),
+  v('supplierdesk', 'buy', '', 'Supplier desk', 'Your catalogue, enquiries, quotations and orders.', ['supplier'], <SupplierDesk />),
+  v('suppliers', 'buy', '', 'Supplier directory', 'Registered suppliers. Send an enquiry.', ['owner', 'manager', 'engineer', 'storekeeper'], <Suppliers />),
+  v('portal', 'plan', '', 'Shared projects', 'Projects a company has shared with you.', ['client', 'consultant'], <Portal />),
+  v('access', 'admin', '', 'Client and consultant access', 'Share one project, without costs or wages.', ['owner', 'manager'], <Access />),
   v('measure', 'site', '', 'Measurement Book', 'Measured quantities against the BOQ, checked and approved.', ['owner', 'manager', 'engineer', 'supervisor', 'accountant', 'auditor'], <Measure />),
   v('procureplan', 'buy', '', 'Procurement intelligence', 'Need, stock, quotations, checks and your approval for one project.', ['owner', 'manager', 'engineer'], <ProcurePlan />),
   v('docs', 'ai', '', 'Bid documents', 'Four specialists read bid files and cite file and line.', ['owner', 'manager', 'engineer'], <ProcureDocs />),

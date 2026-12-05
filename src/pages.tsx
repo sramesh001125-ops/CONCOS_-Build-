@@ -76,8 +76,8 @@ export function Help() {
   </>;
 }
 
-type Mode = 'choose' | 'login' | 'house' | 'company' | 'worker' | 'mastri' | 'hirer';
-const ROLE_NAMES: [Mode, string][] = [['company', 'Construction company'], ['worker', 'Worker'], ['mastri', 'Mastri'], ['hirer', 'Homeowner / hirer'], ['house', 'Building my house']];
+type Mode = 'choose' | 'login' | 'house' | 'company' | 'worker' | 'mastri' | 'hirer' | 'supplier' | 'client' | 'consultant';
+const ROLE_NAMES: [Mode, string][] = [['company', 'Construction company'], ['worker', 'Worker'], ['mastri', 'Mastri'], ['hirer', 'Homeowner / hirer'], ['supplier', 'Supplier or equipment vendor'], ['client', 'Client'], ['consultant', 'Engineer, architect or consultant'], ['house', 'Building my house']];
 export function SignIn({ start, onIn }: { start: Mode; onIn: (r: any) => Promise<void> }) {
   const { t } = useApp(); const [mode, setMode] = useState<Mode>(start); const act = useAct();
   const base = [{ k: 'phone', label: 'Mobile' }, { k: 'pin', label: 'PIN (6 digits or more)', type: 'password' as const }];
@@ -95,7 +95,7 @@ export function SignIn({ start, onIn }: { start: Mode; onIn: (r: any) => Promise
     <h1>{login ? 'Welcome back' : t('Register')}</h1>
     <p className="hint">{login ? 'Sign in to your workspace.' : `Registering as: ${t(ROLE_NAMES.find(([m]) => m === mode)?.[1] ?? '')}`}</p>
     <Form key={mode} button={login ? 'Sign in' : 'Register'}
-      fields={login ? base : mode === 'house' ? [{ k: 'name', label: 'Name' }, ...base] : mode === 'company' ? [{ k: 'orgName', label: 'Company name' }, { k: 'name', label: 'Name' }, ...base] : [{ k: 'name', label: 'Name' }, ...base, ...(mode === 'hirer' ? [] : profileFields)]}
+      fields={login ? base : mode === 'house' ? [{ k: 'name', label: 'Name' }, ...base] : mode === 'company' ? [{ k: 'orgName', label: 'Company name' }, { k: 'name', label: 'Name' }, ...base] : [{ k: 'name', label: 'Name' }, ...base, ...(['worker', 'mastri'].includes(mode) ? profileFields : [])]}
       onSubmit={(v) => login ? send('/auth/login', v) : mode === 'company' ? send('/auth/register-org', v) : mode === 'house' ? send('/auth/register-org', { ...v, orgName: `House of ${v.name}`.slice(0, 100) }) : send('/auth/register-public', { ...withSkills(v), role: mode })} />
     {login ? <><p><small>Forgot your PIN? Self-service reset is not available in this version.</small></p><button className="alt" onClick={() => setMode('choose')}>New to BuildCOSE? Create an account</button></>
       : <div className="row"><button className="alt" onClick={() => setMode('choose')}>Choose another role</button><button className="alt" onClick={() => setMode('login')}>{t('Sign in')}</button></div>}

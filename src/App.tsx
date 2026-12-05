@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, ArrowLeft, Bell, Moon, Sun, LogOut, LogIn, Mic, MoreHorizontal } from 'lucide-react';
+import { SupplierDesk, Portal } from './portal.tsx';
 import { App as Ctx, api, setToken, hasToken, listen, store, SAMPLE, SAMPLE_LANG, useApp } from './ui.tsx';
 import { Tour, WhatsNew } from './tour.tsx';
 import { VERSION } from '../shared/changelog.ts';
@@ -81,6 +82,8 @@ export default function App() {
     if (!user) return <SignIn key="choose" start="choose" onIn={onIn} />;
     if (user.role === 'worker') return <Worker />;
     if (['hirer', 'mastri'].includes(user.role)) return <Hirer />;
+    if (user.role === 'supplier') return <><h1>{t('Supplier desk')}</h1><SupplierDesk /></>;
+    if (['client', 'consultant'].includes(user.role)) return <><h1>{t('Shared projects')}</h1><Portal /></>;
     return house ? <Homeowner /> : <Enterprise />;
   };
 

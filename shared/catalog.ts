@@ -45,7 +45,7 @@ export const DIVISIONS = [
   { id: 'supply', name: 'Supply Chain, Procurement and Stores', about: 'Vendors, orders, materials, stock and work orders.', groups: ['buy'] },
   { id: 'accounts', name: 'Accounts, Cost Management and Cash Flow', about: 'Income, expenses, budgets, cash flow, profit and statements.', groups: ['money'] },
 ];
-export const ROLES = ['owner','manager','engineer','supervisor','storekeeper','accountant','auditor','worker','mastri','hirer'] as const;
+export const ROLES = ['owner','manager','engineer','supervisor','storekeeper','accountant','auditor','worker','mastri','hirer','supplier','client','consultant'] as const;
 export type Role = (typeof ROLES)[number];
 
 // Every module and agent belongs to exactly one group.

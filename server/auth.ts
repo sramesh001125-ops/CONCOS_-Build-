@@ -67,8 +67,8 @@ export function authRoutes(db: Db, router: Router) {
   });
   // Workers, mastris and individual hirers (homeowners) have their own private space.
   open('/auth/register-public', (b) => {
-    const role = ['worker', 'mastri', 'hirer'].includes(b.role) ? b.role : bad('Choose worker, mastri or hirer');
-    const extra = role === 'hirer' ? {} : { profile: profileFrom(b) };
+    const role = ['worker', 'mastri', 'hirer', 'supplier', 'client', 'consultant'].includes(b.role) ? b.role : bad('Choose a role');
+    const extra = !['worker', 'mastri'].includes(role) ? {} : { profile: profileFrom(b) };
     const u = create(b, role as string, db.id(), extra);
     return session(db, u.id);
   });

@@ -18,6 +18,7 @@ import { accountRoutes } from './accounts.ts';
 import { noticeRoutes } from './notices.ts';
 import { addaRoutes } from './addas.ts';
 import { measureRoutes } from './measure.ts';
+import { portalRoutes } from './portal.ts';
 import { paymentRoutes } from './payments.ts';
 
 export function createApp(db: Db, file: string | null = null) {
@@ -40,7 +41,7 @@ export function createApp(db: Db, file: string | null = null) {
   mountMcp(app, db);
   const api = express.Router();
   app.use('/api', (req, _res, next) => { req.body ??= {}; next(); }, api);
-  authRoutes(db, api); constructionRoutes(db, api); rozgarRoutes(db, api); operationsRoutes(db, api); agentRoutes(db, api); storesRoutes(db, api); backupRoutes(db, api, file); registerRoutes(db, api); procureRoutes(db, api); practiceRoutes(db, api); dashboardRoutes(db, api); translateRoutes(db, api); accountRoutes(db, api); noticeRoutes(db, api); addaRoutes(db, api); measureRoutes(db, api); paymentRoutes(db, api);
+  authRoutes(db, api); constructionRoutes(db, api); rozgarRoutes(db, api); operationsRoutes(db, api); agentRoutes(db, api); storesRoutes(db, api); backupRoutes(db, api, file); registerRoutes(db, api); procureRoutes(db, api); practiceRoutes(db, api); dashboardRoutes(db, api); translateRoutes(db, api); accountRoutes(db, api); noticeRoutes(db, api); addaRoutes(db, api); measureRoutes(db, api); portalRoutes(db, api); paymentRoutes(db, api);
   api.use((_req, res) => { res.status(404).json({ error: 'Not found' }); });
   app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     // Rule violations carry plain messages; anything unexpected is logged, not shown.

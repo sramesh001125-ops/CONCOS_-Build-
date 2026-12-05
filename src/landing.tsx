@@ -1,6 +1,6 @@
 // The public face: what BuildCOSE is, who it serves and what works today. Statuses come from the module list.
 import { useEffect, useState } from 'react';
-import { ArrowRight, Building2, HardHat, Users, House, Truck, DraftingCompass, Menu, X, Mic, UsersRound, FileSearch, UserCheck, ShieldCheck, History, PlayCircle, Download, FolderOpen, BookOpen } from 'lucide-react';
+import { ArrowRight, Building2, HardHat, Users, House, Truck, DraftingCompass, Menu, X, Mic, UsersRound, FileSearch, UserCheck, ShieldCheck, History, PlayCircle, Download, FolderOpen, BookOpen, Handshake } from 'lucide-react';
 import { useApp } from './ui.tsx';
 import { Logo } from './brand.tsx';
 import { MODULES, AGENTS, GROUPS, DIVISIONS } from '../shared/catalog.ts';
@@ -16,8 +16,9 @@ export const STAKEHOLDERS: { icon: typeof Building2; title: string; text: string
   { icon: HardHat, title: 'Workers and Mastris', text: 'Find work, manage bookings, attendance and earnings.', cta: 'Find work', to: 'signin/worker' },
   { icon: Users, title: 'Individual Employers and Hirers', text: 'Find and engage skilled construction workers.', cta: 'Hire workers', to: 'signin/hirer' },
   { icon: House, title: 'Individual Home Builders', text: 'Manage budget, materials, labour and construction progress.', cta: 'Start building', to: 'signin/house' },
-  { icon: Truck, title: 'Suppliers and Equipment Vendors', text: 'Enquiries, quotations, orders and deliveries. Companies record these today; a supplier sign-in is not built yet.', cta: 'See what is planned', to: 'info/suppliers', preview: 'Coming soon' },
-  { icon: DraftingCompass, title: 'Engineers, Architects and Consultants', text: 'Drawings, inspections and approvals, today as a company team member added by the owner.', cta: 'How to join', to: 'info/professionals', preview: 'Preview' },
+  { icon: Truck, title: 'Suppliers and Equipment Vendors', text: 'Catalogue, enquiries, quotations, orders and delivery notes. Suppliers are not verified by BuildCOSE.', cta: 'Open supplier desk', to: 'signin/supplier' },
+  { icon: DraftingCompass, title: 'Engineers, Architects and Consultants', text: 'Drawings, queries and remarks for the projects a company shares with you.', cta: 'Register as consultant', to: 'signin/consultant' },
+  { icon: Handshake, title: 'Clients', text: 'Progress, daily reports and certified bills for your project, once the company shares it.', cta: 'Client sign-up', to: 'signin/client' },
 ];
 
 const LIFE: [string, string, number[], string][] = [
