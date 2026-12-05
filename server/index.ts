@@ -3,7 +3,7 @@ import path from 'node:path';
 import { openDb } from './db.ts';
 import { createApp } from './app.ts';
 
-const db = await openDb(process.env.DB_FILE ?? 'data/buildcose.sqlite');
+const db = await openDb(process.env.DB_FILE || 'data/buildcose.sqlite');
 const app = createApp(db);
 if (process.env.NODE_ENV === 'production') {
   const dist = path.resolve('dist');

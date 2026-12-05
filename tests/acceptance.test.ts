@@ -2,6 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../server/db.ts';
 import { createApp } from '../server/app.ts';
+import { GROUPS, MODULES, AGENTS } from '../shared/catalog.ts';
 import { wageFor, orderQty, levelBids, raBill, checkMilestones, checkEntry } from '../shared/rules.ts';
 
 let base = '', server: any;
@@ -14,6 +15,11 @@ async function call(path: string, body?: unknown, token?: string) {
 const ok = async (p: string, b?: unknown, t?: string) => { const r = await call(p, b, t); assert.equal(r.status, 200, `${p}: ${JSON.stringify(r.data)}`); return r.data; };
 const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
+test('every module and agent is in exactly one group', () => {
+  const ids = (k: 'modules' | 'agents') => GROUPS.flatMap((g) => g[k]).sort((a, b) => a - b);
+  assert.deepEqual(ids('modules'), MODULES.map((m) => m.id));
+  assert.deepEqual(ids('agents'), AGENTS.map((a) => a.id));
+});
 test('wage rules', () => {
   assert.equal(wageFor(600, 'present', 0, 2), 900);
   assert.equal(wageFor(600, 'present', 1, 0), 525);

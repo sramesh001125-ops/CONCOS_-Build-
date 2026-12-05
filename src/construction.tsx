@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, useData, useAct, useApp, Form, Table, today, store, listen } from './ui.tsx';
+import { api, useData, useAct, useApp, Form, Table, Add, today, store, listen } from './ui.tsx';
 import { SKILLS, TEMPLATES } from '../shared/catalog.ts';
 
 export function ProjectPicker({ children }: { children: (pid: string, project: any) => React.ReactNode }) {
@@ -14,9 +14,8 @@ export function Projects() {
   const [list, reload] = useData<any[]>('/projects'); const act = useAct();
   return <>
     <Table head={['Name', 'Client', 'Site', 'Template', 'Value (Rs)']} rows={(list ?? []).map((p) => [p.name, p.client, p.site, p.template, p.value])} />
-    <h3>New project</h3>
-    <Form fields={[{ k: 'name', label: 'Project name' }, { k: 'client', label: 'Client' }, { k: 'site', label: 'Site' }, { k: 'start', label: 'Start date', type: 'date' }, { k: 'end', label: 'End date', type: 'date' }, { k: 'value', label: 'Contract value (Rs)', type: 'number' }, { k: 'template', label: 'Industry template', options: TEMPLATES.map((x) => x.name) }]}
-      onSubmit={(v) => act(async () => { await api('/projects', v); reload(); })} />
+    <Add title="New project"><Form fields={[{ k: 'name', label: 'Project name' }, { k: 'client', label: 'Client' }, { k: 'site', label: 'Site' }, { k: 'start', label: 'Start date', type: 'date' }, { k: 'end', label: 'End date', type: 'date' }, { k: 'value', label: 'Contract value (Rs)', type: 'number' }, { k: 'template', label: 'Industry template', options: TEMPLATES.map((x) => x.name) }]}
+      onSubmit={(v) => act(async () => { await api('/projects', v); reload(); })} /></Add>
   </>;
 }
 
@@ -26,9 +25,9 @@ function BoqFor({ pid, project }: { pid: string; project: any }) {
   return <>
     <p><b>Total Rs {boq?.total ?? 0}</b> against contract Rs {project.value}</p>
     <Table head={['Section', 'Item', 'Unit', 'Qty', 'Rate']} rows={(boq?.items ?? []).map((i: any) => [i.section, i.item, i.unit, i.qty, i.rate])} />
-    <Form fields={[{ k: 'section', label: 'Section', options: project.sections }, { k: 'item', label: 'Item' }, { k: 'unit', label: 'Unit' }, { k: 'qty', label: 'Quantity', type: 'number' }, { k: 'rate', label: 'Rate', type: 'number' }]} onSubmit={(v) => act(async () => { await api(`/boq/${pid}`, v); reload(); })} />
-    <h3>Import from Excel</h3><p>Copy the cells from Excel and paste them here, or paste CSV. Columns: section, item, unit, quantity, rate.</p>
-    <Form button="Import" fields={[{ k: 'csv', label: 'Rows', type: 'area' }]} onSubmit={async (v) => { try { const r = await api(`/boq/${pid}/import`, v); say(r.errors.length ? `Nothing imported. ${r.errors.join('; ')}` : `Imported ${r.imported} rows`); reload(); return !r.errors.length; } catch (e: any) { say(e.message); return false; } }} />
+    <Add title="Add BOQ item"><Form fields={[{ k: 'section', label: 'Section', options: project.sections }, { k: 'item', label: 'Item' }, { k: 'unit', label: 'Unit' }, { k: 'qty', label: 'Quantity', type: 'number' }, { k: 'rate', label: 'Rate', type: 'number' }]} onSubmit={(v) => act(async () => { await api(`/boq/${pid}`, v); reload(); })} /></Add>
+    <Add title="Import from Excel"><p>Copy the cells from Excel and paste them here, or paste CSV. Columns: section, item, unit, quantity, rate.</p>
+    <Form button="Import" fields={[{ k: 'csv', label: 'Rows', type: 'area' }]} onSubmit={async (v) => { try { const r = await api(`/boq/${pid}/import`, v); say(r.errors.length ? `Nothing imported. ${r.errors.join('; ')}` : `Imported ${r.imported} rows`); reload(); return !r.errors.length; } catch (e: any) { say(e.message); return false; } }} /></Add>
     <button className="alt" onClick={download}>Export CSV</button>
   </>;
 }
@@ -38,7 +37,7 @@ export function Workers() {
   const [list, reload] = useData<any[]>('/workers'); const act = useAct();
   return <>
     <Table head={['Name', 'Mobile', 'Skill', 'Daily rate (Rs)', 'Mastri']} rows={(list ?? []).map((w) => [w.name, w.phone, w.skill, w.rate, w.mastri])} />
-    <Form fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'skill', label: 'Skill', options: SKILLS }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'mastri', label: 'Mastri', optional: true }]} onSubmit={(v) => act(async () => { await api('/workers', v); reload(); })} />
+    <Add title="Add worker"><Form fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'skill', label: 'Skill', options: SKILLS }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'mastri', label: 'Mastri', optional: true }]} onSubmit={(v) => act(async () => { await api('/workers', v); reload(); })} /></Add>
   </>;
 }
 
@@ -98,8 +97,7 @@ export function Wages() {
     {!!pending?.length && ['owner', 'manager'].includes(user.role) && <button onClick={() => act(async () => { await api('/attendance/approve', { items: pending.map(({ id, version }) => ({ id, version })) }); rp(); rw(); }, 'Approved')}>{t('Approve all pending')}</button>}
     <h3>{t('Wages')}</h3>
     <Table head={['Worker', 'Pending', 'Approved', 'Paid', 'Due']} rows={(wages ?? []).map((w) => [w.name, w.pending, w.approved, w.paid, <b>{w.due}</b>])} />
-    {['owner', 'accountant'].includes(user.role) && !!wages?.length && <><h3>Record a payment already made</h3>
-      <Form fields={[{ k: 'workerId', label: 'Worker', options: wages.map((w) => [w.workerId, w.name]) }, { k: 'amount', label: 'Amount (Rs)', type: 'number' }]} onSubmit={(v) => act(async () => { await api('/payments', { ...v, requestId }); setRequestId(crypto.randomUUID()); rw(); })} /></>}
+    {['owner', 'accountant'].includes(user.role) && !!wages?.length && <><Add title="Record a payment already made"><Form fields={[{ k: 'workerId', label: 'Worker', options: wages.map((w) => [w.workerId, w.name]) }, { k: 'amount', label: 'Amount (Rs)', type: 'number' }]} onSubmit={(v) => act(async () => { await api('/payments', { ...v, requestId }); setRequestId(crypto.randomUUID()); rw(); })} /></Add></>}
   </>;
 }
 
@@ -116,7 +114,7 @@ export const Dpr = () => <ProjectPicker>{(pid) => <DprFor pid={pid} />}</Project
 export function Team() {
   const [list, reload] = useData<any[]>('/team'); const act = useAct();
   return <><Table head={['Name', 'Mobile', 'Role']} rows={(list ?? []).map((u) => [u.name, u.phone, u.role])} />
-    <Form fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'pin', label: 'PIN (6 digits or more)', type: 'password' }, { k: 'role', label: 'Role', options: ['supervisor', 'manager', 'engineer', 'storekeeper', 'accountant', 'auditor'] }]} onSubmit={(v) => act(async () => { await api('/team', v); reload(); })} /></>;
+    <Add title="Add team member"><Form fields={[{ k: 'name', label: 'Name' }, { k: 'phone', label: 'Mobile' }, { k: 'pin', label: 'PIN (6 digits or more)', type: 'password' }, { k: 'role', label: 'Role', options: ['supervisor', 'manager', 'engineer', 'storekeeper', 'accountant', 'auditor'] }]} onSubmit={(v) => act(async () => { await api('/team', v); reload(); })} /></Add></>;
 }
 export function Audit() {
   const [list] = useData<any[]>('/audit');

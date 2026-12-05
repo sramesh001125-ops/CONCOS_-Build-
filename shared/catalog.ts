@@ -37,3 +37,14 @@ export const TEMPLATES = [
 export const SKILLS = ['Helper','Mason','Bar bender','Carpenter','Painter','Plumber','Electrician','Tile layer','Welder','Waterproofing'];
 export const ROLES = ['owner','manager','engineer','supervisor','storekeeper','accountant','auditor','worker','mastri','hirer'] as const;
 export type Role = (typeof ROLES)[number];
+
+// Every module and agent belongs to exactly one group.
+export const GROUPS = [
+  { id: 'plan', icon: '📐', name: 'Tender and planning', about: 'Projects, quantities, drawings and schedule', modules: [2, 3, 4, 5, 6, 7, 8], agents: [2, 3, 4, 5, 6] },
+  { id: 'site', icon: '👷', name: 'Site and workers', about: 'Workers, attendance, daily report, quality and safety', modules: [9, 10, 17, 18, 19, 20], agents: [7, 10, 15, 16, 17, 18] },
+  { id: 'labour', icon: '🤝', name: 'Labour work', about: 'Find work or find workers', modules: [12], agents: [9] },
+  { id: 'buy', icon: '🧱', name: 'Buying and stores', about: 'Materials, vendors and subcontractors', modules: [13, 14, 15, 16], agents: [11, 12, 13, 14] },
+  { id: 'money', icon: '💰', name: 'Money and billing', about: 'Wages, bills and accounts', modules: [11, 21, 22, 24, 25, 26], agents: [8, 19, 20] },
+  { id: 'handover', icon: '🔑', name: 'Handover and compliance', about: 'Client, legal records, lender view and reports', modules: [23, 27, 28, 29], agents: [21] },
+  { id: 'admin', icon: '🛡️', name: 'Management and audit', about: 'Team, access and independent checks', modules: [1, 30], agents: [1, 22] },
+];

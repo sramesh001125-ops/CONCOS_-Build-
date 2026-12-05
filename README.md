@@ -1,6 +1,6 @@
 # RaMYOS BuildCOSE: Construction Operating System and Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 1.0
+**From Tender to Handover. From Site to Balance Sheet.** Version 1.1
 
 Team: S Ramesh, Shanti Kiran
 
@@ -15,6 +15,10 @@ Node 20 or later. No external database or API key is needed.
 ## Google AI Studio
 Build mode > Add files (+) > Import from GitHub > choose this repository. Connect the GitHub tab so changes sync both ways.
 If AI Studio proposes rewriting the server or the business rules, decline and keep `server/` and `shared/` as they are.
+
+## Finding your way
+Sidebar (menu button on phones), Back button on every page, modules and agents in seven groups.
+Walkthrough with screenshots: `public/BuildCOSE_Walkthrough_v1.1.pdf`, regenerate with `python tools/walkthrough.py`.
 
 ## First use
 1. Sign in > Construction company: create the company (you are the owner).

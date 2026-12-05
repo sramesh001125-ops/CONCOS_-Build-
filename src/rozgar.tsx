@@ -50,7 +50,8 @@ export function Bookings() {
   const { t } = useApp(); const act = useAct(); const [list, reload] = useData<any[]>('/rozgar/bookings');
   const go = (id: string, action: string, extra: object = {}) => act(async () => { await api('/rozgar/action', { bookingId: id, action, ...extra }); reload(); });
   const respond = (id: string, accept: boolean) => act(async () => { await api('/rozgar/respond', { bookingId: id, accept }); reload(); });
-  const ask = (q: string, fn: (v: string) => void) => { const v = window.prompt(q); if (v) fn(v); };
+  const [asking, setAsking] = useState<{ id: string; q: string; fn: (v: string) => void } | null>(null); const [answer, setAnswer] = useState('');
+  const ask = (id: string, q: string, fn: (v: string) => void) => { setAnswer(''); setAsking({ id, q, fn }); };
   return <>{!list?.length && <p>{t('No bookings yet.')}</p>}
     {list?.map((b) => {
       const other = b.side === 'worker' ? b.hirer : b.worker, w = b.side === 'worker';
@@ -61,15 +62,19 @@ export function Bookings() {
         {b.startCode && <p>{t('Start code')}: <b>{b.startCode}</b> (give to the worker on arrival)</p>}
         <div className="row">
           {myTurn && <><button onClick={() => respond(b.id, true)}>{t('Accept')}</button><button className="alt" onClick={() => respond(b.id, false)}>{t('Decline')}</button></>}
-          {w && b.state === 'confirmed' && <button onClick={() => ask(t('Start code'), (v) => go(b.id, 'start', { startCode: v }))}>{t('Start work')}</button>}
+          {w && b.state === 'confirmed' && <button onClick={() => ask(b.id, t('Start code'), (v) => go(b.id, 'start', { startCode: v }))}>{t('Start work')}</button>}
           {!w && b.state === 'confirmed' && <button className="alt" onClick={() => go(b.id, 'noshow')}>No-show</button>}
           {!w && b.state === 'started' && <button onClick={() => go(b.id, 'complete')}>Work completed</button>}
-          {!w && b.state === 'completed' && <button onClick={() => ask('Amount paid (Rs)', (v) => go(b.id, 'pay', { amount: v }))}>Record payment</button>}
+          {!w && b.state === 'completed' && <button onClick={() => ask(b.id, 'Amount paid (Rs)', (v) => go(b.id, 'pay', { amount: v }))}>Record payment</button>}
           {w && b.state === 'paid' && <button onClick={() => go(b.id, 'received')}>{t('Money received')} (Rs {b.payment.amount})</button>}
-          {['completed', 'paid', 'closed'].includes(b.state) && <button className="alt" onClick={() => ask('Rating 1 to 5', (v) => go(b.id, 'rate', { stars: v }))}>Rate</button>}
+          {['completed', 'paid', 'closed'].includes(b.state) && <button className="alt" onClick={() => ask(b.id, 'Rating 1 to 5', (v) => go(b.id, 'rate', { stars: v }))}>Rate</button>}
           {(pending || b.state === 'confirmed') && <button className="alt" onClick={() => go(b.id, 'cancel')}>{t('Cancel')}</button>}
-          <button className="alt" onClick={() => ask('What happened?', (v) => go(b.id, 'complain', { text: v }))}>{t('Complain')}</button>
-        </div></div>;
+          <button className="alt" onClick={() => ask(b.id, 'What happened?', (v) => go(b.id, 'complain', { text: v }))}>{t('Complain')}</button>
+        </div>
+        {asking?.id === b.id && <form className="row" onSubmit={(e) => { e.preventDefault(); if (answer.trim()) { asking!.fn(answer.trim()); setAsking(null); } }}>
+          <label>{asking!.q}<input autoFocus required value={answer} onChange={(e) => setAnswer(e.target.value)} /></label>
+          <button>OK</button><button type="button" className="alt" onClick={() => setAsking(null)}>✕</button></form>}
+      </div>;
     })}</>;
 }
 

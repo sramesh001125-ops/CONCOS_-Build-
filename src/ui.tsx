@@ -52,10 +52,15 @@ export function Form({ fields, button = 'Save', onSubmit }: { fields: Field[]; b
   );
 }
 
+export function Add({ title, children }: { title: string; children: React.ReactNode }) {
+  const { t } = useApp();
+  return <details className="add"><summary>➕ {t(title)}</summary>{children}</details>;
+}
+
 export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   const { t } = useApp();
   if (!rows.length) return <p className="Planned">Nothing here yet.</p>;
-  return <div className="card scroll"><table><thead><tr>{head.map((h) => <th key={h}>{t(h)}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>;
+  return <div className="card scroll"><table className="stack"><thead><tr>{head.map((h) => <th key={h}>{t(h)}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={t(head[j])}>{c}</td>)}</tr>)}</tbody></table></div>;
 }
 
 export const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
