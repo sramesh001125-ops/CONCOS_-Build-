@@ -57,7 +57,10 @@ export function Tour() {
   const [steps] = useState(tourSteps);
   const [mode, setMode] = useState<'idle' | 'play' | 'pdf'>('idle');
   const [i, setI] = useState(0); const [paused, setPaused] = useState(false); const [ready, setReady] = useState(false);
-  const [onlyNew, setOnlyNew] = useState(false); const [aloud, setAloud] = useState(false); const [pdf, setPdf] = useState<{ url: string; name: string } | null>(null);
+  const [onlyNew, setOnlyNew] = useState(false); const [aloud, setAloud] = useState(false); const [pdf, setPdf] = useState<{ url: string; name: string; file: File } | null>(null);
+  const done = useRef<HTMLDivElement>(null);
+  // A page shown inside another page (such as an editor preview) may not be allowed to save files.
+  const embedded = window.self !== window.top;
   const frame = useRef<HTMLIFrameElement>(null); const stop = useRef(false);
   const list = onlyNew ? steps.filter((s) => changed(s.route.split('/')[0])) : steps;
   const step = list[i];
@@ -83,12 +86,15 @@ export function Tour() {
     return () => { live = false; clearTimeout(timer); window.speechSynthesis?.cancel(); };
   }, [mode, ready, paused, i, aloud]);
 
-  const close = () => { stop.current = true; setMode('idle'); setPaused(false); };
+  const close = () => { if (mode === 'pdf') say('PDF cancelled. Tap Make PDF to start again.'); stop.current = true; setMode('idle'); setPaused(false); };
+  useEffect(() => { if (pdf) done.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [pdf]);
+  const canShare = !!pdf && !!navigator.canShare?.({ files: [pdf.file] });
+  const share = () => navigator.share({ files: [pdf!.file], title: pdf!.name }).catch((e) => { if (e.name !== 'AbortError') say('Sharing is not allowed here. Open the app in its own tab.'); });
   const play = () => { if (!list.length) return say('No changed screens in this version.'); setI(0); setPaused(false); setReady(false); setMode('play'); };
 
   const makePdf = async () => {
     if (!list.length) return say('No changed screens in this version.');
-    stop.current = false; setPdf(null); setMode('pdf');
+    stop.current = false; setPdf(null); setI(0); setPaused(false); setMode('pdf');
     try {
       const [{ jsPDF }, { domToJpeg }] = await Promise.all([import('jspdf'), import('modern-screenshot')]);
       await pause(100);
@@ -106,19 +112,25 @@ export function Tour() {
         if (stop.current) return;
         setI(n);
         const s = list[n];
-        await show(frame.current!, s, lang);
+        const el = frame.current;
+        if (!el) throw new Error('the walkthrough window was closed');
+        await show(el, s, lang);
+        // Closed while the screen was loading: stop quietly.
+        if (stop.current || !el.isConnected) return;
         // The capture copies attributes, not the live choice, so mark chosen dropdown options.
-        frame.current!.contentDocument!.querySelectorAll('select').forEach((el) => Array.from(el.options).forEach((o) => o.toggleAttribute('selected', o.selected)));
-        const img = await domToJpeg(frame.current!.contentDocument!.documentElement, { width: W, height: H, scale: 1.5, quality: 0.8, backgroundColor: '#f6f6fa' });
+        el.contentDocument!.querySelectorAll('select').forEach((el) => Array.from(el.options).forEach((o) => o.toggleAttribute('selected', o.selected)));
+        const img = await domToJpeg(el.contentDocument!.documentElement, { width: W, height: H, scale: 1.5, quality: 0.8, backgroundColor: '#f6f6fa' });
+        if (stop.current) return;
         doc.addPage(); y = 40;
         line(`${n + 1}. ${s.title}${changed(s.route.split('/')[0]) ? `   [Changed in v${VERSION}]` : ''}`, 14, true); line(s.text);
         const h = Math.min(800 - y, 660), w = h * W / H;
         doc.addImage(img, 'JPEG', (595 - w) / 2, y, w, h); doc.rect((595 - w) / 2, y, w, h);
       }
       const name = `BuildCOSE_Walkthrough_v${VERSION}.pdf`;
-      setPdf({ url: URL.createObjectURL(doc.output('blob')), name });
+      const file = new File([doc.output('blob')], name, { type: 'application/pdf' });
+      setPdf({ url: URL.createObjectURL(file), name, file });
       say('PDF is ready. Tap Download.');
-    } catch (e: any) { say(`Could not make the PDF: ${e.message}`); }
+    } catch (e: any) { if (!stop.current) say(`Could not make the PDF: ${e.message}`); }
     finally { setMode('idle'); }
   };
 
@@ -126,20 +138,22 @@ export function Tour() {
   return <>
     <div className="card">
       <p>The app shows every screen by itself, using invented sample data. Your own data is never shown.</p>
-      <label className="check"><input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Only screens changed in version {VERSION}</label>
+      <label className="check"><input type="checkbox" checked={onlyNew} onChange={(e) => { setOnlyNew(e.target.checked); setI(0); }} /> Only screens changed in version {VERSION}</label>
       <label className="check"><input type="checkbox" checked={aloud} onChange={(e) => setAloud(e.target.checked)} /> Read the captions aloud</label>
       <div className="row"><button onClick={play}>▶ Play tour</button><button className="alt" onClick={makePdf} disabled={mode !== 'idle'}>📄 Make PDF</button></div>
-      {pdf && <a className="button" href={pdf.url} download={pdf.name}>⬇ Download {pdf.name}</a>}
+      {embedded && <p className="hint">You are viewing the app inside another page, which may block downloads. <a href={`${location.pathname}#/tour`} target="_blank" rel="noopener">Open the app in its own tab</a>, then make the PDF there.</p>}
+      {pdf && <div ref={done} className="msg"><b>✅ {pdf.name} is ready</b>
+        <div className="row"><a className="button" href={pdf.url} download={pdf.name}>⬇ Download</a>{canShare && <button className="alt" onClick={share}>📤 Share or save</button>}</div></div>}
     </div>
     <div className="card"><h3>To make a video</h3><p>Start your phone or computer screen recorder, then tap Play tour. Stop recording when it ends. Choose the language at the top before you start.</p></div>
     {mode !== 'idle' && step && <div className="player" role="dialog" aria-label="Walkthrough">
-      <div className="caption"><b>{i + 1}/{list.length} · {step.title}</b>{changed(step.route.split('/')[0]) && <span className="new">Changed in v{VERSION}</span>}<br />{mode === 'pdf' ? 'Making the PDF. Keep this page open.' : step.text}</div>
+      <div className="caption"><b>{i + 1}/{list.length} · {step.title}</b>{changed(step.route.split('/')[0]) && <span className="new">Changed in v{VERSION}</span>}<br />{mode === 'pdf' ? <>Making the PDF: screen {i + 1} of {list.length}. Please wait, do not close.<br /><progress max={list.length} value={i + 1} /></> : step.text}</div>
       <div style={{ width: W * scale, height: H * scale }}><iframe ref={frame} title="Screen being shown" width={W} height={H} style={{ transform: `scale(${scale})` }} /></div>
       <div className="controls">
         {mode === 'play' && <><button className="alt" disabled={i === 0} onClick={() => { setReady(false); setI(i - 1); }}>⏮</button>
           <button className="alt" onClick={() => setPaused(!paused)}>{paused ? '▶' : '⏸'}</button>
           <button className="alt" disabled={i + 1 >= list.length} onClick={() => { setReady(false); setI(i + 1); }}>⏭</button></>}
-        <button className="alt" onClick={close}>✕ Close</button>
+        <button className="alt" onClick={close}>{mode === 'pdf' ? '✕ Cancel PDF' : '✕ Close'}</button>
       </div>
     </div>}
   </>;
