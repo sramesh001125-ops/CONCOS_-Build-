@@ -1,9 +1,9 @@
 # Employment and Workforce Exchange: functional test report
 
-Version 3.3. Run on 2026-12-06 (India time) with `EXCHANGE_REPORT=1 npm test`, against the real server and a database file, with invented people.
+Version 4.0. Run on 2026-12-06 (India time) with `EXCHANGE_REPORT=1 npm test`, against the real server and a database file, with invented people.
 The "observed" column is what the server answered in that run.
 
-**Result: 55 of 55 checks passed.**
+**Result: 64 of 64 checks passed.**
 
 | Spec test | Check | Expected | Observed | Result |
 |---|---|---|---|---|
@@ -44,9 +44,11 @@ The "observed" column is what the server answered in that run.
 | 9 | Bulk invitation reaches three workers for two places | 3 | 3 | Pass |
 | 9 | Only two can be confirmed | [200,200,409] | [200,200,409] | Pass |
 | 8 | A mastri cannot quote for someone outside the team | 403 | 403 | Pass |
-| 8 | An accepted quotation books the delegated members at the quoted rate | [2,880,880] | [2,880,880] | Pass |
+| 8 | An accepted quotation confirms only the member who delegated; the other must confirm | ["confirmed","requested",880,880] | ["confirmed","requested",880,880] | Pass |
+| 8 | The member without delegation confirms his own place | "confirmed" | "confirmed" | Pass |
+| 8 | A mastri cannot apply below the wage a worker set | 403 | 403 | Pass |
 | 10 | Recruitment dashboard counts the application and shortage | [1,1] | [1,1] | Pass |
-| 10 | The worker joins the project workforce register | [true,["5426bffc-09c2-4270-922e-654179dbca13"]] | [true,["5426bffc-09c2-4270-922e-654179dbca13"]] | Pass |
+| 10 | The worker joins the project workforce register | [true,["36525613-66ba-4630-ac50-2881da1ac1af"]] | [true,["36525613-66ba-4630-ac50-2881da1ac1af"]] | Pass |
 | 11 | Another company does not see this private register | 0 | 0 | Pass |
 | 10 | Attendance is calculated at the agreed wage | 800 | 800 | Pass |
 | 10 | Worker earnings as [outstanding, paid] before any payment record | [800,0] | [800,0] | Pass |
@@ -62,6 +64,13 @@ The "observed" column is what the server answered in that run.
 | 14 | The company backup holds its requirements, bookings and shortlist, without start codes | [true,true,true,false] | [true,true,true,false] | Pass |
 | 14 | Restore brings back the deleted booking and overwrites nothing | [1,true] | [1,true] | Pass |
 | 14 | A lost database file is recovered from the newest server copy | [true,true,{"bookings":5,"workers":6,"saved":1}] | [true,true,{"bookings":5,"workers":6,"saved":1}] | Pass |
+| 13 | A newly listed adda is user-reported, never verified | "user-reported" | "user-reported" | Pass |
+| 13 | A company that is not the platform administrator cannot verify it | 403 | 403 | Pass |
+| 14 | Before declaring, the worker is not in "available tomorrow" | false | false | Pass |
+| 14 | Declaring tomorrow records the date and an expiry | ["2026-12-07",true] | ["2026-12-07",true] | Pass |
+| 14 | The employer finds her for tomorrow at that adda | ["Asha Mason"] | ["Asha Mason"] | Pass |
+| 14 | An expired statement no longer counts | [] | [] | Pass |
+| 15 | Without separate consent the mastri sees no member earnings | ["Mahesh Mastri"] | ["Mahesh Mastri"] | Pass |
 
 ## Not covered by this automated run
 

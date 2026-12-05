@@ -1,6 +1,16 @@
 // Add an entry here for every release, newest first. The app's What's New page, the tour and the PDF read this.
 // `screens` are route names; those screens are marked "Changed" in the tour. A test keeps package.json in step.
 export const CHANGELOG: { version: string; date: string; changes: { text: string; screens?: string[] }[] }[] = [
+  { version: '4.0', date: '2026-12-06', changes: [
+    { text: 'Wage payments: UPI and bank preferences, payment instructions, batches with approval, records, worker acknowledgement and failure, with the accounting entries. No money is moved by the app.', screens: ['payments', 'mypay', 'accounts'] },
+    { text: 'Digital Labour Addas, daily availability that expires, mastri booking authority with limits, and separate consent for attendance and wages.', screens: ['addas', 'rozgar', 'search'] },
+    { text: 'Project position replaces the misleading budget variance: contract, budget, actual, committed, to complete and margin.', screens: ['accounts'] },
+    { text: 'Procurement plan and a digital Measurement Book. A running bill cannot exceed approved measurements.', screens: ['procureplan', 'measure', 'finance'] },
+    { text: 'Supplier desk, supplier directory, and client and consultant access to a shared project.', screens: ['suppliers', 'access'] },
+    { text: 'Site photos, warranties, maintenance and environment records.', screens: ['dpr', 'warranty', 'service', 'environment'] },
+    { text: 'PIN change, recovery code, owner reset and request limits. Optional PostgreSQL permanent storage.', screens: ['security', 'backup'] },
+    { text: 'More MCP tools, and a visible capabilities and limitations register.', screens: ['limits'] },
+  ] },
   { version: '3.3', date: '2026-12-06', changes: [
     { text: 'Banking, lender and credit readiness items are removed. Four divisions: construction, workforce exchange, supply chain and stores, accounts and cash flow.', screens: ['', 'p', 'reports'] },
     { text: 'New Accounts and cash flow screen: entries from existing records without retyping, categories, vouchers, receivables, payables, budget, forecast, profit, trial balance, balance sheet, tax records and checks.', screens: ['accounts'] },

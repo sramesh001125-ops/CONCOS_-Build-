@@ -1,4 +1,4 @@
-# Records and API (version 3.3)
+# Records and API (version 4.0)
 
 All routes are under `/api`, take and return JSON, and need `Authorization: Bearer <token>` except registration and sign-in.
 

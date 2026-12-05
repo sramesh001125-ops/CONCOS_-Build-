@@ -1,6 +1,7 @@
 // The walkthrough: the app shows its own screens (sample data, in a frame) and photographs them into a PDF.
 // Every photograph is checked, so a screen that did not load is reported, never printed as a blank page.
 // A slideshow of the same screens is offered for anyone who wants to record a video.
+import { DISCLOSURES } from '../shared/capabilities.ts';
 import { useEffect, useRef, useState } from 'react';
 import { FileText, Download, Share2, Play, Pause, SkipBack, SkipForward, X } from 'lucide-react';
 import { useApp } from './ui.tsx';
@@ -10,7 +11,7 @@ import { READY_PDF } from './landing.tsx';
 import { CHANGELOG, VERSION, changed } from '../shared/changelog.ts';
 import { MODULES, AGENTS } from '../shared/catalog.ts';
 
-type Who = 'public' | 'owner' | 'house' | 'hirer' | 'worker' | 'mastri';
+type Who = 'public' | 'owner' | 'house' | 'hirer' | 'worker' | 'mastri' | 'supplier' | 'client' | 'consultant';
 export interface Step { who: Who; route: string; title: string; text: string; part: string; wide?: boolean; tap?: string; sel?: string }
 const PHONE = { w: 390, h: 760 }, DESK = { w: 1280, h: 800 };
 const size = (s: Step) => (s.wide ? DESK : PHONE);
@@ -21,7 +22,7 @@ export function tourSteps(): Step[] {
   const land = (id: string, title: string, text: string) => s('Landing page (computer)', 'public', '', title, text, { wide: true, sel: '#s-' + id });
   const money = ['wages', 'accounts', 'finance', 'changes', 'cashplan', 'reports'], admin = ['backup', 'team', 'audit'], skip = ['command', 'approvals', 'agentmap', 'docs', 'labourai'];
   const screens = (part: string, ids: (id: string) => boolean) => VIEWS.filter((v) => ids(v.id)).map((v) => {
-    const who: Who = v.id === 'bookings' ? 'hirer' : v.roles.includes('owner') ? 'owner' : v.roles.includes('worker') ? 'worker' : v.roles.includes('mastri') && v.roles.length === 1 ? 'mastri' : 'hirer';
+    const who: Who = v.id === 'bookings' ? 'hirer' : v.roles.includes('owner') ? 'owner' : v.roles.includes('worker') ? 'worker' : v.roles.includes('mastri') && v.roles.length === 1 ? 'mastri' : v.roles.includes('supplier') ? 'supplier' : v.roles.includes('client') ? 'client' : 'hirer';
     return s(part, who, v.id, v.label, v.help);
   });
   return [
@@ -37,13 +38,16 @@ export function tourSteps(): Step[] {
     s('Entry points', 'public', 'signin/company', 'Company registration', 'Name, mobile and PIN.'),
     s('Entry points', 'public', 'signin/worker', 'Worker registration', 'Skill, area, rate, age and consent.'),
     s('Entry points', 'public', 'signin/login', 'Sign in', 'Mobile and PIN.'),
-    s('Entry points', 'public', 'info/suppliers', 'Suppliers: coming soon', 'Stated plainly.'),
+    s('Entry points', 'public', 'info/suppliers', 'About the supplier desk', 'What suppliers can and cannot do.'),
     s('Dashboards', 'owner', '', 'Company dashboard (computer)', 'Management command centre with figures from records.', { wide: true }),
     s('Dashboards', 'owner', '', 'Company dashboard (phone)', 'The same on a phone.'),
     s('Dashboards', 'house', '', 'Home builder dashboard', 'Budget, spending, progress, materials and workers.'),
     s('Dashboards', 'worker', '', 'Worker dashboard', 'Large buttons, voice, bookings and money.'),
     s('Dashboards', 'hirer', '', 'Hirer dashboard', 'Post work, find workers, follow bookings.'),
     s('Dashboards', 'mastri', '', 'Mastri dashboard', 'Team, contracts, recruitment and earnings.'),
+    s('Dashboards', 'supplier', '', 'Supplier desk', 'Catalogue, enquiries, quotations and delivery notes.'),
+    s('Dashboards', 'client', '', 'Client view', 'The shared project without costs.'),
+    s('Dashboards', 'consultant', '', 'Consultant view', 'Drawings, queries and remarks.'),
     s('Navigation', 'owner', '', 'Menu on a phone', 'Every screen, by work group.', { tap: '.bottomnav button:last-child' }),
     s('Agents', 'owner', 'command', 'Agent command centre', 'The job, its result and the actions waiting for approval.', { wide: true }),
     s('Agents', 'owner', 'command', 'Command centre on a phone', 'Managing agent result.'),
@@ -94,6 +98,22 @@ async function show(frame: HTMLIFrameElement, step: Step, lang: string) {
   let ok = await settle();
   if (ok && step.tap) { frame.contentDocument?.querySelector<HTMLElement>(step.tap)?.click(); await pause(350); ok = await settle(); }
   return ok;
+}
+
+const MAX_HEIGHT = 12000;
+/** Cuts a long screenshot into page-sized pieces with a small overlap. Pieces with nothing on them are dropped. */
+async function slices(url: string, height: number, each: number) {
+  const img = new Image(); img.src = url; await img.decode();
+  const k = img.height / height, out: { data: string; h: number }[] = [];
+  for (let top = 0; top < height - 30; top += each - 30) {
+    const part = Math.min(each, height - top), c = document.createElement('canvas');
+    c.width = img.width; c.height = Math.round(part * k);
+    c.getContext('2d')!.drawImage(img, 0, top * k, img.width, part * k, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', 0.72);
+    if (!out.length || !(await looksBlank(data))) out.push({ data, h: part });
+    if (top + part >= height) break;
+  }
+  return out;
 }
 
 /** A picture that is nearly one flat colour is a failed capture. */
@@ -202,7 +222,8 @@ export function Tour() {
       y += 8; await line("New in this version", 13, true); for (const c of CHANGELOG[0].changes) await line(`- ${c.text}`);
       y += 8; await line('Still in preview or not built', 13, true);
       await line(`Preview modules: ${MODULES.filter((m) => m.status !== 'Working').map((m) => m.name).join(', ')}. Preview agents: ${AGENTS.filter((a) => a.status !== 'Working').map((a) => a.name).join(', ')}.`);
-      await line('Not built: supplier sign-in, independent consultant sign-in, maintenance after handover, PIN self-reset, real SMS and payments, production-grade storage.');
+      await line('Please know', 11, true); for (const d of DISCLOSURES) await line(`- ${d}`);
+      await line('The full list is the last section, Capabilities and limitations.');
 
       const missed: string[] = []; let shots = 0, part = '';
       for (let n = 0; n < list.length; n++) {
@@ -223,7 +244,12 @@ export function Tour() {
           const node = s.sel ? page.querySelector<HTMLElement>(s.sel) : page.documentElement;
           if (!node || (node.textContent ?? '').trim().length < 20) continue;
           if (s.sel) { iw = node.offsetWidth; ih = node.offsetHeight; }
-          const shot = await domToJpeg(node, { width: iw, height: ih, scale: s.wide ? 1 : 1.4, quality: 0.78, backgroundColor: [node, page.body].map((x) => getComputedStyle(x).backgroundColor).find((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') ?? '#ffffff', timeout: 15_000 });
+          else if (!s.tap?.includes('bottomnav')) {
+            // Make the frame as tall as the screen's content, so nothing below the first view is left out.
+            ih = Math.min(MAX_HEIGHT, Math.max(h, page.documentElement.scrollHeight));
+            if (ih > h) { el.height = String(ih); await pause(250); }
+          }
+          const shot = await domToJpeg(node, { width: iw, height: ih, scale: s.wide || ih > 5000 ? 1 : 1.25, quality: 0.72, backgroundColor: [node, page.body].map((x) => getComputedStyle(x).backgroundColor).find((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') ?? '#ffffff', timeout: 15_000 });
           if (!(await looksBlank(shot))) img = shot;
         }
         if (stop.current) return;
@@ -233,8 +259,21 @@ export function Tour() {
         const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
         if (s.part !== part) { part = s.part; ink('#385f91'); await line(lang === 'en' ? part.toUpperCase() : part, 9, true); ink('#172a46'); }
         await line(`${s.title}${changed(s.route.split('/')[0]) ? `   [Changed in v${VERSION}]` : ''}`, 14, true); await line(s.text);
-        const room = pageH - 36 - y, scale = Math.min((pageW - 80) / iw, room / ih);
-        doc.addImage(img, 'JPEG', (pageW - iw * scale) / 2, y, iw * scale, ih * scale); doc.setDrawColor(200, 210, 225); doc.rect((pageW - iw * scale) / 2, y, iw * scale, ih * scale);
+        const room = pageH - 36 - y;
+        const frameImage = (data: string, x: number, wide: number, tall: number) => { doc.addImage(data, 'JPEG', x, y, wide, tall); doc.setDrawColor(200, 210, 225); doc.rect(x, y, wide, tall); };
+        if (ih <= h * 1.15) {
+          const scale = Math.min((pageW - 80) / iw, room / ih);
+          frameImage(img, (pageW - iw * scale) / 2, iw * scale, ih * scale);
+        } else {
+          // A long screen runs on in columns: two side by side for a phone, one for a computer or a landing page section.
+          const cols = s.wide || s.sel ? 1 : 2, colW = (pageW - 80 - 16 * (cols - 1)) / cols, scale = colW / iw;
+          const parts = await slices(img, ih, Math.floor(room / scale));
+          for (let k = 0; k < parts.length; k++) {
+            if (k && k % cols === 0) { doc.addPage('a4', s.wide ? 'landscape' : 'portrait'); y = 36; await line(`${s.title} (continued)`, 11, true); }
+            frameImage(parts[k].data, 40 + (k % cols) * (colW + 16), colW, parts[k].h * scale);
+          }
+        }
+        if (ih >= MAX_HEIGHT) await line('This list goes on; only the first part is shown.', 9);
       }
       if (!shots) throw new Error('no screen could be captured on this device. Use the ready copy.');
       doc.addPage('a4', 'portrait'); y = 60; await line('Capture check', 14, true); await line(`${shots} of ${list.length} screens captured and checked.`);

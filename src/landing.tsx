@@ -160,7 +160,7 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
     <footer className="sitefoot" id="s-about"><div className="wrap cols">
       <div><Logo inverse size={34} /><p>From Tender to Handover. From Site to Balance Sheet.</p><p>A RaMYOS Initiative.</p></div>
       <div><h4>Product</h4><button className="link" onClick={() => jump('product')}>Enterprise management</button><button className="link" onClick={() => jump('agents')}>AI agents</button><button className="link" onClick={() => go('whatsnew')}>Version {VERSION}</button></div>
-      <div><h4>Support</h4><button className="link" onClick={() => go('help')}>Help and tutorials</button><button className="link" onClick={() => go('info/contact')}>Contact</button><button className="link" onClick={() => go('info/about')}>About</button></div>
+      <div><h4>Support</h4><button className="link" onClick={() => go('help')}>Help and tutorials</button><button className="link" onClick={() => go('info/limits')}>Capabilities and limitations</button><button className="link" onClick={() => go('info/contact')}>Contact</button><button className="link" onClick={() => go('info/about')}>About</button></div>
       <div><h4>Legal</h4><button className="link" onClick={() => go('info/privacy')}>Privacy policy</button><button className="link" onClick={() => go('info/terms')}>Terms of service</button><button className="link" onClick={() => go('info/accessibility')}>Accessibility</button></div>
     </div></footer>
   </main>;

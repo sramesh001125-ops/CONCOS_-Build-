@@ -1,6 +1,6 @@
 # RaMYOS BuildCOSE: Construction Operating System with Agents and Labour Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 3.3
+**From Tender to Handover. From Site to Balance Sheet.** Version 4.0
 
 Team: S Ramesh, Shanti Kiran
 
@@ -23,12 +23,15 @@ Workers and mastris: Find work, My work profile, My bookings, Earnings. Employer
 - Only workers who consented to be searchable appear. Phone numbers show to the other side only after a booking is confirmed.
 - Practice data adds an invented mastri team, more workers and a second employer.
 
-Documents: [API and records](docs/API.md), [test report](docs/exchange-test-report.md), [unfinished and simulated](docs/UNFINISHED.md).
+Documents: [API and records](docs/API.md), [exchange test report](docs/exchange-test-report.md).
 
-## Preview or not built
-- Preview: client view and handover, tax export, voice and language helper, engineer/architect entry.
-- Not built: supplier sign-in, independent consultant sign-in, client sign-in, maintenance after handover, PIN self-reset, real SMS, payments, cloud storage.
-- Privacy policy and terms are drafts. Translations into 11 Indian languages are AI drafts, partial, and not professionally reviewed.
+## New in 4.0
+Wage payment records (UPI and bank), labour addas and daily availability, mastri authority with limits, project position, procurement plan, Measurement Book, supplier, client and consultant access, site photos, maintenance registers, PIN recovery.
+
+## What is partial or not built
+See [the requirement-by-requirement matrix](docs/requirements-matrix.md), also inside the app at Capabilities and limitations. In short: no real SMS, phone verification, payouts, offline entry, country packs or AI reading of photos. Records are permanent only when `DATABASE_URL` points to PostgreSQL.
+
+Documents: [matrix](docs/requirements-matrix.md), [test report](docs/acceptance-report.md), [security](docs/security.md), [registers of modules and agents](docs/registers.md), [API](docs/API.md), [MCP](docs/mcp.md), [payments](docs/payments.md), [deployment, backup and recovery](docs/deployment.md), [competition disclosure](docs/competition.md).
 
 ## Run
     npm install
@@ -36,7 +39,7 @@ Documents: [API and records](docs/API.md), [test report](docs/exchange-test-repo
     npm test         # acceptance tests
     npm run build && npm start
 
-Node 20 or later. No external database or API key is needed.
+Node 20 or later. No external database or API key is needed to try it. For real records set `DATABASE_URL`.
 
 ## Try it in five minutes
 1. Sign in > Construction company: create a company.
