@@ -19,7 +19,26 @@ One SQLite table, `docs(kind, id, org, json)`. `org` is the tenant. Every write 
 | complaint | complaint, answer, appeal | the two parties |
 | audit | who did what | that company's owner |
 
-Other kinds (stores, vendors, bills, accounts, registers, agent records) are as before.
+Newer kinds: adda; payment preferences, instructions and batches; enquiry, grant, remark (supplier and client portals); photo; measure. Others (stores, vendors, bills, accounts, registers, agent records) belong to one company.
+
+## Sign-in and recovery
+`POST /auth/register-org`, `/auth/register-public`, `/auth/login`, `/auth/logout`, `/auth/pin`, `/auth/recovery-code`, `/auth/recover`; `POST /team/reset-pin`. Limited per address.
+
+## Company routes
+| Area | Routes |
+|---|---|
+| Projects, BOQ, team | /projects, /boq/:pid (+ /import, /export), /milestones/:pid, /team, /practice |
+| Site | /attendance, /attendance/:pid/:date, /attendance/approve, /dpr/:pid, /photos/:pid, /photo-share |
+| Registers | /reg/:key/:pid, /reg-edit, /reg-step |
+| Measurement and billing | /measure/:pid, /measure-step, /bills/:pid, /bill-certify, /tax-export/:pid |
+| Stores and vendors | /stores/:pid and /setup, /item, /move, /indent, /register/:date; /stores/confirm, /reject, /indent-decide; /vendors; /bids/level |
+| Wages and payments | /workers, /wages, /payments, /pay/prefs, /instruct, /records, /mine, /ack, /failed, /batch, /batch/approve, /batch/record, /batch/:id/sheet, /batches |
+| Accounts | /accounts, /accounts/voucher, /category, /budget, /lock; /ledger, /ledger/reverse |
+| Agents and procurement | /agent/run, /job/:id, /decide, /resume, /message, /settings, /overview; /procure/start, /document, /decide, /jobs, /job/:id, /samples, /plan/:pid, /plan/order |
+| Portals | /supplier/profile, /item, /enquiry, /sent, /inbox, /quote, /dispatch; /suppliers; /portal/grant, /grants, /revoke, /mine, /remark, /rfi |
+| Other | /me, /dashboard, /pending, /report/:pid, /audit, /i18n/:lang, /backup/status, /backup/export, /backup/restore |
+
+MCP is at `/mcp` (see mcp.md).
 
 ## Exchange routes
 | Method and path | Use |
@@ -46,7 +65,8 @@ Other kinds (stores, vendors, bills, accounts, registers, agent records) are as 
 | GET /rozgar/complaints; POST /rozgar/complaints/update | answer, appeal, close |
 | GET /notices; POST /notices/read, /notices/settings `{on}` | notifications |
 | GET /rozgar/sms; POST /rozgar/sms-reply | SMS simulator |
-| GET /backup/export; POST /backup/restore | company backup (adds missing records only) |
+| GET /addas; POST /addas, /addas/verify | labour addas |
+| POST /rozgar/day | daily availability, with expiry |
 
 ## Booking states
 applied or requested (waitlisted if full) → confirmed → started → completed → paid → closed. Or declined, withdrawn, cancelled, no-show. A pending booking past its dates shows as expired.

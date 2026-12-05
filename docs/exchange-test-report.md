@@ -48,7 +48,7 @@ The "observed" column is what the server answered in that run.
 | 8 | The member without delegation confirms his own place | "confirmed" | "confirmed" | Pass |
 | 8 | A mastri cannot apply below the wage a worker set | 403 | 403 | Pass |
 | 10 | Recruitment dashboard counts the application and shortage | [1,1] | [1,1] | Pass |
-| 10 | The worker joins the project workforce register | [true,["36525613-66ba-4630-ac50-2881da1ac1af"]] | [true,["36525613-66ba-4630-ac50-2881da1ac1af"]] | Pass |
+| 10 | The worker joins the project workforce register | [true,["c27e49e0-274f-428a-876d-ed689bc1fd8d"]] | [true,["c27e49e0-274f-428a-876d-ed689bc1fd8d"]] | Pass |
 | 11 | Another company does not see this private register | 0 | 0 | Pass |
 | 10 | Attendance is calculated at the agreed wage | 800 | 800 | Pass |
 | 10 | Worker earnings as [outstanding, paid] before any payment record | [800,0] | [800,0] | Pass |
@@ -64,13 +64,13 @@ The "observed" column is what the server answered in that run.
 | 14 | The company backup holds its requirements, bookings and shortlist, without start codes | [true,true,true,false] | [true,true,true,false] | Pass |
 | 14 | Restore brings back the deleted booking and overwrites nothing | [1,true] | [1,true] | Pass |
 | 14 | A lost database file is recovered from the newest server copy | [true,true,{"bookings":5,"workers":6,"saved":1}] | [true,true,{"bookings":5,"workers":6,"saved":1}] | Pass |
-| 13 | A newly listed adda is user-reported, never verified | "user-reported" | "user-reported" | Pass |
-| 13 | A company that is not the platform administrator cannot verify it | 403 | 403 | Pass |
-| 14 | Before declaring, the worker is not in "available tomorrow" | false | false | Pass |
-| 14 | Declaring tomorrow records the date and an expiry | ["2026-12-07",true] | ["2026-12-07",true] | Pass |
-| 14 | The employer finds her for tomorrow at that adda | ["Asha Mason"] | ["Asha Mason"] | Pass |
-| 14 | An expired statement no longer counts | [] | [] | Pass |
-| 15 | Without separate consent the mastri sees no member earnings | ["Mahesh Mastri"] | ["Mahesh Mastri"] | Pass |
+| 16 | A newly listed adda is user-reported, never verified | "user-reported" | "user-reported" | Pass |
+| 16 | A company that is not the platform administrator cannot verify it | 403 | 403 | Pass |
+| 17 | Before declaring, the worker is not in "available tomorrow" | false | false | Pass |
+| 17 | Declaring tomorrow records the date and an expiry | ["2026-12-07",true] | ["2026-12-07",true] | Pass |
+| 17 | The employer finds her for tomorrow at that adda | ["Asha Mason"] | ["Asha Mason"] | Pass |
+| 17 | An expired statement no longer counts | [] | [] | Pass |
+| 18 | Without separate consent the mastri sees no member earnings | ["Mahesh Mastri"] | ["Mahesh Mastri"] | Pass |
 
 ## Not covered by this automated run
 
