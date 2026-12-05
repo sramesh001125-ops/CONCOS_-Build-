@@ -40,13 +40,3 @@ export function Finance() {
       onSubmit={(v) => act(async () => { await api('/ledger', { date: v.date, memo: v.memo, lines: [{ account: v.dr, debit: v.amt }, { account: v.cr, credit: v.amt }] }); reload(); })} /></Add>}
   </>;
 }
-
-export function Agents() {
-  return <ProjectPicker>{(pid) => <AgentsFor pid={pid} />}</ProjectPicker>;
-}
-function AgentsFor({ pid }: { pid: string }) {
-  const act = useAct(); const [list, setList] = useState<any[]>([]);
-  return <><p>Agents check records with fixed rules and suggest actions. They cannot approve, pay or change anything.</p>
-    <button onClick={() => act(async () => setList(await api('/agents/run', { projectId: pid })), 'Checks done')}>Run checks</button>
-    {list.map((f, i) => <div className="card" key={i}><b className={f.severity}>Agent {f.agent}: {f.finding}</b><div>{f.action}</div><small>Confidence {Math.round(f.confidence * 100)}% {f.sources.length > 0 && `· Sources: ${f.sources.join(', ')}`}</small></div>)}</>;
-}

@@ -24,7 +24,8 @@ export function tourSteps(): Step[] {
     s('owner', '', 'Company home', 'Large buttons for each job.'),
     ...order.flatMap((w) => [
       ...(w === 'worker' ? [s('worker', '', 'Worker home', 'A worker sees only what a worker needs.')] : []),
-      ...VIEWS.filter((v) => who(v.roles, v.group) === w).map((v) => s(w, v.id, v.label, v.help, v.id === 'agents' ? 'main button:not(.back)' : undefined)),
+      ...VIEWS.filter((v) => who(v.roles, v.group) === w).flatMap((v) => v.id !== 'command' ? [s(w, v.id, v.label, v.help)]
+        : [s(w, v.id, v.label, 'A job given in plain words: the summary and the actions waiting for approval.'), s(w, 'command/steps', 'What each agent did', 'Every agent, its findings, sources and how sure it is.')]),
     ]),
     s('public', 'whatsnew', "What's new", 'Changes in every version.'),
     s('public', 'help', 'Help', 'Play this tour or make the PDF from here.'),

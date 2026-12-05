@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import { api, useData, useAct, useApp, Form, Table, Add, today, store, listen } from './ui.tsx';
 import { SKILLS, TEMPLATES } from '../shared/catalog.ts';
 
+// The project last chosen, shared with the agent panel on the same screen.
+export let lastProject = '';
 export function ProjectPicker({ children }: { children: (pid: string, project: any) => React.ReactNode }) {
   const [projects] = useData<any[]>('/projects'); const [pid, setPid] = useState('');
   if (!projects) return <p>Loading...</p>;
   if (!projects.length) return <p>Create a project first.</p>;
-  const p = projects.find((x) => x.id === pid) ?? projects[0];
-  return <><div className="row"><label>Project<select value={p.id} onChange={(e) => setPid(e.target.value)}>{projects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label></div><div key={p.id}>{children(p.id, p)}</div></>;
+  const p = projects.find((x) => x.id === (pid || lastProject)) ?? projects[0];
+  lastProject = p.id;
+  return <><div className="row"><label>Project<select value={p.id} onChange={(e) => { lastProject = e.target.value; setPid(e.target.value); }}>{projects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label></div><div key={p.id}>{children(p.id, p)}</div></>;
 }
 
 export function Projects() {

@@ -56,14 +56,24 @@ export const own = (c: Ctx, kind: string, id: unknown): Doc => {
   return d!;
 };
 
+export function userOf(db: Db, req: Request): User {
+  const token = (req.headers.authorization ?? '').replace(/^Bearer /, '');
+  const s = token ? db.get('session', crypto.createHash('sha256').update(token).digest('hex')) : undefined;
+  const user = s && s.expires > Date.now() ? (db.get('user', s.userId) as User | undefined) : undefined;
+  if (!user) bad('Please sign in', 401);
+  return user!;
+}
+
+// For handlers that wait on something (a model call, or an approved action).
+export const later = (db: Db, fn: (c: Ctx, req: Request) => Promise<unknown>) => async (req: Request, res: Response, next: NextFunction) => {
+  try { res.json((await fn({ db, user: userOf(db, req) }, req)) ?? { ok: true }); db.flush(); }
+  catch (e) { next(e); }
+};
+
 export function route(db: Db, router: Router) {
   const wrap = (fn: (c: Ctx, req: Request) => unknown) => (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = (req.headers.authorization ?? '').replace(/^Bearer /, '');
-      const s = token ? db.get('session', crypto.createHash('sha256').update(token).digest('hex')) : undefined;
-      const user = s && s.expires > Date.now() ? (db.get('user', s.userId) as User | undefined) : undefined;
-      if (!user) bad('Please sign in', 401);
-      res.json(fn({ db, user: user! }, req) ?? { ok: true });
+      res.json(fn({ db, user: userOf(db, req) }, req) ?? { ok: true });
       db.flush();
     } catch (e) { next(e); }
   };

@@ -81,7 +81,7 @@ test('construction flow: roles, isolation, idempotency, conflicts, approval', as
   await ok('/payments', { workerId: w.id, amount: 500, requestId: 'r2' }, owner);
   assert.equal((await ok('/wages', undefined, owner))[0].due, 400);
   assert.equal((await call(`/milestones/${p.id}`, { list: [{ name: 'a', pct: 110 }] }, owner)).status, 400);
-  const findings = await ok('/agents/run', { projectId: p.id }, owner);
+  const findings = (await ok('/agent/run', { projectId: p.id, agents: [22] }, owner)).steps[0].findings;
   assert.ok(findings.some((x: any) => x.agent === 22 && x.severity === 'ok'));
 });
 
@@ -181,4 +181,152 @@ test('backup copies: made when changed, brought back when the database is missin
   assert.equal(recover(file), name);
   assert.equal(readFileSync(file, 'utf8'), 'one');
   rmSync(dir, { recursive: true });
+});
+
+async function org(phone: string) {
+  const owner = (await ok('/auth/register-org', { orgName: `Org ${phone}`, name: 'Owner', phone, pin: '123456' })).token;
+  const p = await ok('/projects', { name: 'Site', client: 'C', site: 'Miyapur', start: today, end: '2027-12-31', value: 1000000, template: 'Residential' }, owner);
+  return { owner, pid: p.id };
+}
+const day = (n: number) => new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10);
+const pass = { checks: Object.fromEntries(['licence', 'tax', 'safety', 'finance', 'legal'].map((k) => [k, { result: 'yes', evidence: 'doc' }])) };
+
+test('registers: role checks, maker cannot approve own record, wrong input refused', async () => {
+  const { owner, pid } = await org('9700000001');
+  await ok('/team', { name: 'Eng', phone: '9700000002', pin: '123456', role: 'engineer' }, owner);
+  const eng = (await ok('/auth/login', { phone: '9700000002', pin: '123456' })).token;
+  const body = { title: 'Extra room', reason: 'Client asked', amount: 50000, days: 10 };
+  const [x] = await ok(`/reg/change/${pid}`, body, eng);
+  assert.equal((await call('/reg-step', { key: 'change', id: x.id, to: 'approved' }, eng)).status, 403);
+  await ok('/reg-step', { key: 'change', id: x.id, to: 'approved' }, owner);
+  const [mine] = await ok(`/reg/change/${pid}`, body, owner);
+  assert.equal((await call('/reg-step', { key: 'change', id: mine.id, to: 'approved' }, owner)).status, 403);
+  assert.equal((await call(`/reg/change/${pid}`, { ...body, amount: 'lots' }, owner)).status, 400);
+  assert.equal((await call(`/reg/__proto__/${pid}`, body, owner)).status, 404);
+  const other = await org('9700000003');
+  assert.equal((await call(`/reg/change/${pid}`, undefined, other.owner)).status, 404);
+  for (const key of ['lead', 'tender', 'task', 'drawing', 'rfi', 'subcontract', 'quote', 'po', 'equipment', 'quality', 'safety', 'cash', 'handover', 'compliance']) await ok(`/reg/${key}/${pid}`, undefined, owner);
+  const report = await ok(`/report/${pid}`, undefined, owner);
+  assert.equal(report.money.revisedContract, 1050000);
+  assert.equal((await ok(`/report/${pid}`, undefined, eng)).money, null);
+});
+
+test('agents: propose only, approval runs once through the normal rules, never repeated', async () => {
+  const { owner, pid } = await org('9700000010');
+  for (const v of ['Alpha', 'Beta']) await ok('/vendors', { name: v, ...pass }, owner);
+  for (const [vendor, amount] of [['Alpha', 76000], ['Beta', 77000]] as const) await ok(`/reg/quote/${pid}`, { enquiry: 'Cement', vendor, amount, leadDays: 3, validTill: day(10) }, owner);
+  const job = await ok('/agent/run', { goal: 'Compare quotations and pick a vendor', projectId: pid }, owner);
+  assert.deepEqual(job.steps.map((s: any) => s.agent), [13, 12, 22]);
+  assert.equal(job.status, 'awaiting_approval');
+  assert.equal((await ok(`/reg/po/${pid}`, undefined, owner)).length, 0, 'nothing ordered before approval');
+  const p = job.proposals[0];
+  assert.ok(p.sources.length && p.confidence > 0);
+  const again = await ok('/agent/run', { goal: 'Compare quotations', projectId: pid }, owner);
+  assert.equal(again.proposals.length, 0, 'same action is not proposed twice');
+  const other = await org('9700000011');
+  assert.equal((await call('/agent/decide', { id: p.id, approve: true }, other.owner)).status, 404);
+  await ok('/agent/decide', { id: p.id, approve: true }, owner);
+  assert.equal((await call('/agent/decide', { id: p.id, approve: true }, owner)).status, 409);
+  const orders = await ok(`/reg/po/${pid}`, undefined, owner);
+  assert.equal(orders.length, 1); assert.equal(orders[0].vendor, 'Alpha'); assert.equal(orders[0].status, 'draft');
+  assert.equal((await ok(`/agent/job/${job.id}`, undefined, owner)).status, 'done');
+});
+
+test('agents: pause, resume, retry after a failure, late delivery follow-up', async () => {
+  const { owner, pid } = await org('9700000020');
+  const paused = await ok('/agent/run', { goal: 'Morning check of everything', projectId: pid, stopAfter: 2 }, owner);
+  assert.equal(paused.status, 'paused');
+  const firstTwo = paused.steps.slice(0, 2).map((s: any) => s.attempts);
+  const resumed = await ok('/agent/resume', { id: paused.id }, owner);
+  assert.notEqual(resumed.status, 'paused');
+  assert.deepEqual(resumed.steps.slice(0, 2).map((s: any) => s.attempts), firstTwo, 'finished steps are not run again');
+  assert.ok(resumed.steps.every((s: any) => s.status === 'done'), JSON.stringify(resumed.steps.filter((s: any) => s.status !== 'done')));
+  const retried = await ok('/agent/run', { agents: [14], projectId: pid, failOnce: 14 }, owner);
+  assert.equal(retried.steps[0].attempts, 2); assert.equal(retried.steps[0].status, 'done');
+  await ok(`/reg/po/${pid}`, { enquiry: 'Steel', vendor: 'Alpha', amount: 1000, due: day(-2) }, owner);
+  const [po] = await ok(`/reg/po/${pid}`, undefined, owner);
+  await ok('/reg-step', { key: 'po', id: po.id, to: 'issued' }, owner);
+  const late = await ok('/agent/resume', { id: retried.id, recheck: true }, owner);
+  assert.equal(late.proposals.length, 1);
+  await ok('/agent/decide', { id: late.proposals[0].id, approve: true }, owner);
+  assert.equal((await ok('/agent/overview', undefined, owner)).messages.length, 1);
+});
+
+test('labour agents: plain words to job post to worker request; workers see only labour agents', async () => {
+  const { owner } = await org('9700000030');
+  const worker = await ok('/auth/register-public', { role: 'worker', name: 'Anil', phone: '9700000031', pin: '123456', skills: ['Welder'], area: 'Uppal', rate: 900, adult: true, consent: true });
+  const first = await ok('/agent/run', { goal: `Need 1 welder in Uppal tomorrow at 950` }, owner);
+  const post = first.proposals.find((p: any) => p.title.startsWith('Post work'));
+  assert.ok(post, JSON.stringify(first.steps));
+  await ok('/agent/decide', { id: post.id, approve: true }, owner);
+  const match = await ok('/agent/run', { agents: [9] }, owner);
+  const send = match.proposals.find((p: any) => p.title.includes('Anil'));
+  assert.ok(send, JSON.stringify(match.steps));
+  await ok('/agent/decide', { id: send.id, approve: true }, owner);
+  const bookings = await ok('/rozgar/bookings', undefined, worker.token);
+  assert.equal(bookings.length, 1); assert.equal(bookings[0].state, 'requested');
+  const vague = await ok('/agent/run', { goal: 'need a painter' }, owner);
+  assert.equal(vague.proposals.length, 0, 'missing facts are asked for, not guessed');
+  const asWorker = await ok('/agent/run', { goal: 'Morning check of everything' }, worker.token);
+  assert.deepEqual(asWorker.steps.filter((s: any) => s.status === 'done').map((s: any) => s.agent), [9, 24]);
+});
+
+test('every agent runs on the sample data without failing', async () => {
+  const host = express(); mountSample(host);
+  const s = host.listen(0); const root = `http://127.0.0.1:${(s.address() as any).port}/sample`;
+  try {
+    const { owner } = (await (await fetch(`${root}/tour`)).json()) as any;
+    const get = async (p: string) => (await fetch(`${root}/api${p}`, { headers: { Authorization: `Bearer ${owner}` } })).json() as any;
+    const view = await get('/agent/overview');
+    const job = await get(`/agent/job/${view.jobs[0].id}`);
+    assert.equal(job.steps.length, 24);
+    assert.deepEqual(job.steps.filter((x: any) => x.status !== 'done').map((x: any) => `${x.name}: ${x.error}`), []);
+    assert.ok(job.proposals.length >= 5, `${job.proposals.length} proposals`);
+    assert.ok(job.steps.every((x: any) => x.findings.length));
+  } finally { s.close(); }
+});
+
+test('MCP: needs sign-in, lists tools, runs a job, has no approval tool', async () => {
+  const { owner, pid } = await org('9700000040');
+  const url = new URL(base.replace(/\/api$/, '/mcp'));
+  const { Client, StreamableHTTPClientTransport } = await import('@modelcontextprotocol/client');
+  assert.equal((await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 401);
+  const client = new Client({ name: 'test', version: '1' });
+  await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { Authorization: `Bearer ${owner}` } } }));
+  const names = (await client.listTools()).tools.map((t) => t.name);
+  assert.ok(names.includes('start_job') && !names.some((n) => /approve|decide/.test(n)));
+  const out: any = await client.callTool({ name: 'start_job', arguments: { goal: 'check stock and deliveries', projectId: pid } });
+  assert.ok(out.structuredContent.steps.length > 1);
+  const level: any = await client.callTool({ name: 'level_bids', arguments: { bids: [{ vendor: 'A', amount: 10, leadDays: 1, exclusions: [{ item: 'x', cost: null }] }, { vendor: 'B', amount: 12, leadDays: 1, exclusions: [] }] } });
+  assert.equal(level.structuredContent.needsHuman, true);
+  await client.close();
+});
+
+test('bid documents: cited result, people approve, other organisations cannot see it', async () => {
+  process.env.JOBS_DIR = mkdtempSync(path.join(os.tmpdir(), 'pj-'));
+  const { owner } = await org('9700000050');
+  const samples = await ok('/procure/samples', undefined, owner);
+  assert.equal(samples.length, 2);
+  const job = await ok('/procure/start', { sample: 'alpha-switchgear', goal: 'Pick a vendor for the switchgear package, order by 2026-12-15' }, owner);
+  assert.ok(job.decision.ranking.length >= 3);
+  assert.equal(job.verification.citationsFailed.length, 0);
+  assert.ok(job.actions.some((a: any) => a.status === 'awaiting_approval'));
+  const other = await org('9700000051');
+  assert.equal((await call(`/procure/job/${job.id}`, undefined, other.owner)).status, 404);
+  const act = job.actions.find((a: any) => a.status === 'awaiting_approval');
+  const done = await ok('/procure/decide', { id: job.id, actionId: act.id, approve: true }, owner);
+  assert.equal(done.actions.find((a: any) => a.id === act.id).status, 'approved');
+  rmSync(process.env.JOBS_DIR, { recursive: true });
+});
+
+test('practice data: only for an empty company, and gives the agents work to do', async () => {
+  const owner = (await ok('/auth/register-org', { orgName: 'Practice Co', name: 'Owner', phone: '9700000060', pin: '123456' })).token;
+  await ok('/practice', {}, owner);
+  assert.equal((await call('/practice', {}, owner)).status, 409);
+  const [p] = await ok('/projects', undefined, owner);
+  const job = await ok('/agent/run', { goal: 'Arrange cement and steel for the next slab', projectId: p.id }, owner);
+  const titles = job.proposals.map((x: any) => x.title).join(' | ');
+  assert.ok(/Raise indent.*cement/i.test(titles) && /purchase order/i.test(titles) && /Follow up/.test(titles), titles + JSON.stringify(job.steps));
+  for (const x of job.proposals) await ok('/agent/decide', { id: x.id, approve: true }, owner);
+  assert.deepEqual((await ok('/agent/overview', undefined, owner)).approvals, []);
 });

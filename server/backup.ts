@@ -5,8 +5,9 @@ import path from 'node:path';
 import type { Router } from 'express';
 import type { Db, Doc } from './db.ts';
 import { route, allow, audit, bad, type Ctx } from './core.ts';
+import { REGISTERS } from '../shared/registers.ts';
 
-export const KINDS = ['project', 'boq', 'worker', 'attendance', 'payment', 'vendor', 'milestones', 'bill', 'entry', 'dpr', 'storeSetup', 'indent', 'move', 'audit'];
+export const KINDS = ['project', 'boq', 'worker', 'attendance', 'payment', 'vendor', 'milestones', 'bill', 'entry', 'dpr', 'storeSetup', 'indent', 'move', ...REGISTERS.map((r) => `r_${r.key}`), 'agentSettings', 'agentMessage', 'audit'];
 const KEEP = 48;
 
 const copies = (dir: string) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => /^buildcose-.*\.sqlite$/.test(n)).sort() : []);

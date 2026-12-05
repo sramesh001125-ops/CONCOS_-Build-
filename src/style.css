@@ -40,3 +40,8 @@ label{display:flex;flex-direction:column;font-size:.92rem;gap:4px;flex:1 1 150px
 .controls{display:flex;gap:8px}.controls button{min-height:40px;padding:6px 16px}
 .caption progress{width:220px;height:14px}.msg .row{margin:8px 0 0}
 .pick{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}.pick .check{margin:0;flex:1}.pick input[type=number]{width:110px;flex:none}
+.card>b{display:inline-block;margin-right:6px}.approval{border-left:4px solid var(--brand);display:flex;flex-direction:column;gap:6px;align-items:flex-start}.approval .row{margin:0}.approval pre{white-space:pre-wrap;font:inherit;font-size:.85rem;margin:0}
+button.small{min-height:40px;padding:6px 12px;font-size:.9rem;text-align:left}summary{cursor:pointer;min-height:32px}.src{font-size:.8rem;color:var(--mute)}code{overflow-wrap:anywhere}
+.finding{border-top:1px solid var(--line);padding:8px 0}.step summary small{display:block;color:var(--mute)}.pair{display:flex;justify-content:space-between;gap:12px}.pair span:first-child{color:var(--mute)}.pair span:last-child{text-align:right;overflow-wrap:anywhere}
+.screenagents{margin-top:16px}.card.ai{background:var(--soft);border-color:var(--brand);margin-top:12px}.flow div{padding:2px 0}
+.job{scroll-margin-top:70px}

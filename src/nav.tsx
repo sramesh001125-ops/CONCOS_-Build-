@@ -1,5 +1,8 @@
 import { Projects, Boq, Workers, Attendance, Wages, Dpr, Team, Audit } from './construction.tsx';
-import { Procure, Finance, Agents } from './operations.tsx';
+import { Procure, Finance } from './operations.tsx';
+import { Command, AgentMap, ProcureDocs } from './agents.tsx';
+import { RegisterScreen, Reports } from './registers.tsx';
+import { REGISTERS, READERS } from '../shared/registers.ts';
 import { Stores } from './stores.tsx';
 import { Backup } from './backup.tsx';
 import { FindWork, PostWork, FindWorkers, Bookings, Messages, Assist } from './rozgar.tsx';
@@ -10,7 +13,14 @@ const hire = ['owner', 'manager', 'supervisor', 'hirer', 'mastri'];
 export interface View { id: string; group: string; icon: string; label: string; help: string; roles: string[]; el: React.ReactNode }
 const v = (id: string, group: string, icon: string, label: string, help: string, roles: string[], el: React.ReactNode): View => ({ id, group, icon, label, help, roles, el });
 
-export const VIEWS: View[] = [
+const registers = REGISTERS.map((r) => v(r.view, r.group, r.icon, r.title, r.help, READERS(r), <RegisterScreen keyName={r.key} />));
+const anyone = [...new Set([...staff, ...hire, 'worker'])];
+
+const BASE: View[] = [
+  v('command', 'ai', '🤖', 'Agent command centre', 'Say what you want. The agents plan, check and propose. You approve.', staff, <Command />),
+  v('agentmap', 'ai', '🕸️', 'Agent map', 'Every agent, what it does and how a job flows.', anyone, <AgentMap />),
+  v('docs', 'ai', '📑', 'Bid documents', 'Four specialists read bid files and cite file and line.', ['owner', 'manager', 'engineer'], <ProcureDocs />),
+  v('labourai', 'labour', '🤖', 'Labour assistant', 'Say what work or workers you need. Approve what the agents propose.', [...hire, 'worker'], <Command />),
   v('projects', 'plan', '🏗️', 'Projects', 'See your projects. Tap "New project" to add one.', staff, <Projects />),
   v('boq', 'plan', '📋', 'BOQ', 'List of work items with quantity and rate. Choose the project first.', staff, <Boq />),
   v('workers', 'site', '👷', 'Workers', 'People who work on your sites and their daily rate.', staff, <Workers />),
@@ -26,8 +36,16 @@ export const VIEWS: View[] = [
   v('stores', 'buy', '📦', 'Stores', 'Indent, receive, use and confirm material. Choose the project first.', staff, <Stores />),
   v('wages', 'money', '💵', 'Wages', 'Approve attendance, then see what is due to each worker.', ['owner', 'manager', 'accountant', 'auditor', 'supervisor'], <Wages />),
   v('finance', 'money', '🧾', 'Finance', 'Payment milestones, running bills and ledger.', ['owner', 'accountant', 'auditor'], <Finance />),
-  v('agents', 'admin', '🔍', 'Agents', 'Tap "Run checks" to find mistakes and open items.', staff, <Agents />),
+  v('reports', 'handover', '📈', 'Reports', 'Site, budget, cash flow, client view, lender view and tax export.', staff, <Reports />),
   v('backup', 'admin', '💾', 'Backup', 'Copies of your data, and restore.', ['owner'], <Backup />),
   v('team', 'admin', '👥', 'Team', 'Add your staff and choose their role.', ['owner'], <Team />),
   v('audit', 'admin', '📜', 'Audit log', 'Who did what, and when.', ['owner', 'auditor'], <Audit />),
 ];
+
+export const VIEWS: View[] = [...BASE, ...registers];
+
+// Which agents belong to which screen.
+export const SCREEN_AGENTS: Record<string, number[]> = {
+  projects: [4, 22], boq: [2], attendance: [7], wages: [8], dpr: [16], stores: [14, 11], procure: [13, 12], finance: [19, 22], post: [10, 25], search: [9], bookings: [24],
+  tender: [3], schedule: [4, 23], drawings: [5], rfis: [6], subcontracts: [13, 19], quotes: [12, 13], orders: [14], equipment: [15], quality: [17], safety: [18], cashplan: [20], handover: [21], compliance: [21], reports: [20, 22],
+};

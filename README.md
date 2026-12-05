@@ -1,6 +1,6 @@
-# RaMYOS BuildCOSE: Construction Operating System and Employment
+# RaMYOS BuildCOSE: Construction Operating System with Agents and Labour Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 2.0
+**From Tender to Handover. From Site to Balance Sheet.** Version 3.0
 
 Team: S Ramesh, Shanti Kiran
 
@@ -12,41 +12,60 @@ Team: S Ramesh, Shanti Kiran
 
 Node 20 or later. No external database or API key is needed.
 
+## Try it in five minutes
+1. Sign in > Construction company: create a company.
+2. Agent command centre > **Load practice data** (invented records, empty company only).
+3. Tap **Arrange cement and steel for the next slab**. Open each agent; approve or reject each action.
+4. Labour assistant > type **Need 2 masons in Miyapur tomorrow at 900** > Run agents.
+5. Tick "stop after 2 agents", run again, then **Resume**.
+6. Bid documents > **alpha-switchgear**: a recommendation that cites file and line.
+
+## How the agents work
+    words (typed or spoken) -> managing agent plans -> specialist agents read records
+    -> findings with sources, confidence, needs-a-person -> proposals
+    -> a named person approves -> the ordinary API does the action -> auditor rechecks
+
+- 25 agents (list and purpose on the Agent map screen; code in `server/agent/checks.ts`). Agent 10 is a Preview.
+- Most are **deterministic rules over your records**, not language models. This is deliberate: same input, same answer, and every figure can be traced.
+- Agents never write business records. Approval calls the normal API with the approver's own sign-in, so role and validation rules apply. Only a fixed list of actions is possible.
+- Jobs are saved after every step; they can be paused, resumed after a restart, and checked again. A failing step is tried three times, then handed to a person.
+- The same action is not proposed again while one is open, or within 7 days of a decision.
+- Follow-up messages are kept inside the app. Nothing is sent outside.
+- Every step and decision is logged.
+
+## MCP server
+`POST /mcp` (Streamable HTTP, stateless). Header `Authorization: Bearer <token>`; get a token from
+`POST /api/auth/login` with `{"phone":"...","pin":"..."}`.
+
+Tools: `list_agents`, `list_projects`, `start_job`, `run_agent`, `get_job`, `list_jobs`, `resume_job`, `level_bids`.
+Results are structured JSON. There is **no approval tool**: only a person in the app can approve.
+
+## AI model, cost and time
+- Without a key: no model is called. Cost USD 0. A job over the practice data takes well under a second.
+- With `GEMINI_API_KEY` (AI Studio Secrets or environment): model `gemini-3.5-flash` (`GEMINI_MODEL` to change) reads the goal, helps choose agents, reads labour requests in other languages, and reads facts the line parser misses in bid documents. A number or quote the source does not contain is rejected.
+- Each job records model calls, tokens, cost (at USD 1.50 in / 9.00 out per million tokens) and time.
+- **The model path has not yet been run with a real key.** No measured cost or time is claimed for it.
+
+## Data
+All practice, walkthrough and bid-package data is invented (`server/practice.ts`, `server/procure/samples/`). No real vendor or person is described.
+
 ## Google AI Studio
-Build mode > Add files (+) > Import from GitHub > choose this repository. Connect the GitHub tab so changes sync both ways.
+Build mode > Add files (+) > Import from GitHub > choose this repository.
 If AI Studio proposes rewriting the server or the business rules, decline and keep `server/` and `shared/` as they are.
 
-## Finding your way
-Sidebar (menu button on phones), Back button on every page, modules and agents in seven groups.
-Walkthrough: Help → Walkthrough plays every screen for video recording, or makes the PDF. It uses separate sample data.
-For each release add an entry to `shared/changelog.ts` and set the same version in `package.json`.
-
-## First use
-1. Sign in > Construction company: create the company (you are the owner).
-2. Team: add a supervisor. Projects: add a project. BOQ, Workers, Attendance, Wages.
-3. In another browser, register a Worker or Homeowner to try the labour exchange.
-
-## Stores
-1. Team: add a storekeeper. 2. Stores > People and settings: choose store in-charge and manager, area in sq ft.
-3. Return / correct > Opening stock. 4. Indent > approve. 5. Receive. 6. Issue / use.
-7. Each stock entry waits in Confirm until both persons enter their own code (see Messages; practice SMS only).
-
-Figures per square foot are starting estimates and must be replaced with the project's own.
+## Releases
+Add an entry to `shared/changelog.ts` and set the same version in `package.json`. Help > Walkthrough plays every screen or makes the PDF from separate sample data.
 
 ## Backup
-Server copies every 10 minutes (in `data/backups`), a copy on the owner's device, and a downloadable file. No cloud backup yet.
+Server copies every 10 minutes (`data/backups`), a copy on the owner's device, and a downloadable file. No cloud backup yet. Agent jobs and open proposals are not in the backup file (server copies include them). Bid-document jobs are files in `data/procure-jobs` and are in neither.
 
-## What works
-See the status on each module and agent on the home page (list in `shared/catalog.ts`).
-- Working: roles, projects, BOQ with paste/CSV import, workers, attendance (with offline queue), wages approval and payment records, labour exchange, audit log, rule-based checking agents.
-- Preview: material need, vendor checks, bid levelling, milestones, running bills, ledger, daily report.
-- Planned: everything else.
-
-## Not yet done. Read before real use
-- **Storage**: a SQLite file on the server. Cloud hosting such as Cloud Run does not keep it across restarts, and it supports one server instance only. Move to a managed database before real data.
-- **Sign-in**: mobile and PIN, no phone verification, no PIN reset. Anyone who can open the app can register. Hirer accounts can see available workers' names, skills, area and rate.
-- **SMS is simulated.** No payments are made; they are only recorded.
-- **Offline** covers queuing attendance on an already open page. The app does not load without a connection.
-- **Languages**: Telugu and Hindi cover navigation and main worker labels only, and need native-speaker checking.
-- Not built: grievance officer screen, rating appeals, emergency button, work-details sharing, minimum-wage rule packs, own-data deletion, welfare reminders, platform welfare-fee ledger, MCP server, Gemini features.
-- **Legal**: labour codes, Telangana gig and platform worker law, and data protection duties need professional review.
+## Limits. Read before real use
+- **Storage**: SQLite file on one server. Hosting such as Cloud Run does not keep it across restarts. Move to a managed database before real data.
+- **Sign-in**: mobile and PIN, no phone verification or PIN reset, no rate limit. Anyone who can open the app can register, and with a model key set can cause model calls.
+- **SMS is simulated.** No payments are made.
+- Stock "days left", labour rates, unbilled-work estimates and cash outlook are estimates from simple rules; confidence is shown.
+- Tax export uses percentages you type. Lender view is facts from records, not a credit rating. Client view is a screen for staff to show; clients have no sign-in.
+- Drawings and compliance are registers; files are not uploaded.
+- Hindi and Telugu cover menus and main labels only and need native-speaker checking.
+- Not built: grievance officer screen, rating appeals, emergency button, rule packs for minimum wage, welfare-fee ledger, photo upload.
+- **Legal**: labour codes, gig and platform worker law and data protection duties need professional review.

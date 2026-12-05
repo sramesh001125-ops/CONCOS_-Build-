@@ -3,7 +3,8 @@ import { App as Ctx, api, setToken, hasToken, listen, store, SAMPLE_LANG } from 
 import { Tour, WhatsNew } from './tour.tsx';
 import { VERSION } from '../shared/changelog.ts';
 import { tr, type Lang } from './i18n.ts';
-import { VIEWS } from './nav.tsx';
+import { VIEWS, SCREEN_AGENTS } from './nav.tsx';
+import { ScreenAgents } from './agents.tsx';
 import { useAutoBackup } from './backup.tsx';
 import { GROUPS } from '../shared/catalog.ts';
 import { go, Welcome, Home, Workflow, Modules, Group, Help, SignIn } from './pages.tsx';
@@ -44,7 +45,7 @@ export default function App() {
     if (view) {
       if (!user) return <SignIn start="login" onIn={onIn} />;
       if (!view.roles.includes(user.role)) return <p className="card">Your role does not have this page.</p>;
-      return <><h2>{view.icon} {t(view.label)}</h2><p className="hint">{view.help}</p>{view.el}</>;
+      return <><h2>{view.icon} {t(view.label)}</h2><p className="hint">{view.help}</p>{view.el}{SCREEN_AGENTS[view.id] && <ScreenAgents key={view.id} ids={SCREEN_AGENTS[view.id]} />}</>;
     }
     if (head === 'signin' && !user) return <SignIn key={arg} start={(arg as any) || 'login'} onIn={onIn} />;
     return user ? <Home /> : <Welcome voice={voice} />;

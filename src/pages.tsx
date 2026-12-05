@@ -22,6 +22,7 @@ export function Welcome({ voice }: { voice: () => void }) {
       <Tile icon="🧱" title={t('I am building my house')} sub="Stock, workers and spending for one house" onClick={() => go('signin/house')} />
       <Tile icon="🏗️" title={t('I run a construction company')} sub="Projects, wages, buying, accounts" onClick={() => go('signin/company')} />
     </div>
+    <div className="card ai"><b>🤖 Agentic by design</b><div>Say a job in plain words. {AGENTS.length} agents read your records, show their sources, and wait for your approval.</div></div>
     <div className="row"><button onClick={() => go('signin/login')}>{t('Enter workspaces')}</button><button className="alt" onClick={() => go('signin/login')}>{t('Sign in')}</button><button className="alt" onClick={voice}>🎤 {t('Voice')}</button></div>
     <div className="grid">
       <div className="card"><h3>What is it</h3>One system for construction work and labour hiring.</div>
@@ -29,7 +30,7 @@ export function Welcome({ voice }: { voice: () => void }) {
       <div className="card"><h3>Where next</h3>Choose a box above, or play the walkthrough.</div>
     </div>
     <div className="grid"><Tile icon="🧭" title="Work flow" sub="Step by step, from tender to handover" onClick={() => go('workflow')} />
-      <Tile icon="🗂️" title={t('All modules')} sub={`${MODULES.length} modules and ${AGENTS.length} agents in ${GROUPS.length} groups`} onClick={() => go('modules')} />
+      <Tile icon="🗂️" title={t('All modules')} sub={`${MODULES.length} modules and ${AGENTS.length} agents in ${GROUPS.length - 1} work groups`} onClick={() => go('modules')} />
       <Tile icon="📖" title={t('Help and walkthrough')} sub="Auto tour, PDF and how to use" onClick={() => go('help')} />
       <Tile icon="✨" title="What's new" sub={`Version ${VERSION} · ${CHANGELOG[0].date}`} onClick={() => go('whatsnew')} /></div>
   </>;
@@ -49,13 +50,13 @@ export function Home() {
 
 export function Workflow() {
   const { t } = useApp();
-  const steps: [string, string, string][] = [['1. Tender', 'Estimate the work', 'plan'], ['2. Plan', 'Create the project and BOQ', 'plan'], ['3. Hire', 'Find workers or mastris', 'labour'], ['4. Buy', 'Materials and vendors', 'buy'], ['5. Build', 'Attendance and daily report', 'site'], ['6. Pay and bill', 'Wages, bills and accounts', 'money'], ['7. Hand over', 'Client, records and reports', 'handover']];
+  const steps: [string, string, string][] = [['Any time: ask the agents', 'One instruction, many specialists, your approval', 'ai'], ['1. Tender', 'Estimate the work', 'plan'], ['2. Plan', 'Create the project and BOQ', 'plan'], ['3. Hire', 'Find workers or mastris', 'labour'], ['4. Buy', 'Materials and vendors', 'buy'], ['5. Build', 'Attendance and daily report', 'site'], ['6. Pay and bill', 'Wages, bills and accounts', 'money'], ['7. Hand over', 'Client, records and reports', 'handover']];
   return <><h2>Work flow</h2>{steps.map(([title, sub, g]) => <Tile key={title} icon={GROUPS.find((x) => x.id === g)!.icon} title={title} sub={`${sub} · ${t(GROUPS.find((x) => x.id === g)!.name)}`} onClick={() => go('group/' + g)} />)}</>;
 }
 
 export function Modules() {
   const { t } = useApp();
-  return <><h2>{t('All modules')}</h2><div className="grid">{GROUPS.map((g) => <Tile key={g.id} icon={g.icon} title={t(g.name)} sub={`${g.about}. ${g.modules.length} modules, ${g.agents.length} agents`} onClick={() => go('group/' + g.id)} />)}</div></>;
+  return <><h2>{t('All modules')}</h2><div className="grid">{GROUPS.map((g) => <Tile key={g.id} icon={g.icon} title={t(g.name)} sub={g.modules.length ? `${g.about}. ${g.modules.length} modules, ${g.agents.length} agents` : g.about} onClick={() => go('group/' + g.id)} />)}</div></>;
 }
 
 export function Group({ id }: { id: string }) {
@@ -63,15 +64,17 @@ export function Group({ id }: { id: string }) {
   const g = GROUPS.find((x) => x.id === id);
   if (!g) return <Modules />;
   return <><h2>{g.icon} {t(g.name)}</h2><p>{g.about}</p>
-    <h3>Modules</h3>
+    {!g.modules.length && <div className="grid">{VIEWS.filter((v) => v.group === g.id && (!user || v.roles.includes(user.role))).map((v) => <Tile key={v.id} icon={v.icon} title={t(v.label)} sub={v.help} onClick={() => go(v.id)} />)}</div>}
+    {g.modules.length > 0 && <h3>Modules</h3>}
     {g.modules.map((n) => MODULES[n - 1]).map((m) => {
       const view = VIEWS.find((v) => v.id === m.view);
       const allowed = view && (!user || view.roles.includes(user.role));
       return <div className="item" key={m.id}><span>{m.name} <span className={`tag ${m.status}`}>{m.status}</span></span>{allowed && <button className="alt" onClick={() => go(view.id)}>Open</button>}</div>;
     })}
     <h3>Agents in this group</h3>
-    {g.agents.map((n) => AGENTS[n - 1]).map((a) => <div className="item" key={a.id}><span>🤖 {a.name} <span className={`tag ${a.status}`}>{a.status}</span></span></div>)}
-    <p><small>Agents only check and suggest. A person approves.</small></p>
+    {g.agents.map((n) => AGENTS.find((a) => a.id === n)!).map((a) => <div className="item" key={a.id}><span>🤖 {a.name} <span className={`tag ${a.status}`}>{a.status}</span></span></div>)}
+    <p><small>Agents check and propose. A person approves.</small></p>
+    <button className="alt" onClick={() => go(user ? 'agentmap' : 'signin/login')}>🕸️ See what each agent does</button>
   </>;
 }
 
@@ -81,6 +84,7 @@ export function Help() {
     <div className="grid"><Tile icon="▶️" title="Walkthrough" sub="Auto-play for video, or make a PDF" onClick={() => go('tour')} />
       <Tile icon="✨" title="What's new" sub={`Version ${VERSION}`} onClick={() => go('whatsnew')} /></div>
     <div className="card"><h3>Moving around</h3><p>☰ opens the menu. ← Back goes to the last page. Tap the app name to go home. ➕ opens a form.</p></div>
+    <div className="card"><h3>Agents</h3><p>Agent command centre → say the job → open each agent → Approve or Reject. Labour: Labour assistant.</p></div>
     <div className="card"><h3>Company</h3><p>Register company → New project → Add worker → Attendance → Wages.</p></div>
     <div className="card"><h3>Stores</h3><p>Team: add a storekeeper → Stores: People and settings → Opening stock → Indent → Receive → Issue → both persons Confirm with their own code.</p></div>
     <div className="card"><h3>Worker</h3><p>Register → Find work → Apply → My bookings → enter start code → confirm money received.</p></div>

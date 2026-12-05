@@ -5,7 +5,11 @@ import { authRoutes } from './auth.ts';
 import { constructionRoutes } from './construction.ts';
 import { rozgarRoutes } from './rozgar.ts';
 import { operationsRoutes } from './operations.ts';
-import { agentRoutes } from './agents.ts';
+import { agentRoutes } from './agent/orchestrator.ts';
+import { mountMcp } from './agent/mcp.ts';
+import { registerRoutes } from './registers.ts';
+import { procureRoutes } from './procure/routes.ts';
+import { practiceRoutes } from './practice.ts';
 import { storesRoutes } from './stores.ts';
 import { backupRoutes } from './backup.ts';
 
@@ -13,10 +17,12 @@ export function createApp(db: Db, file: string | null = null) {
   const app = express();
   app.use((_req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer'); next(); });
   app.use('/api/backup/restore', express.json({ limit: '8mb' }));
+  app.use('/api/procure', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '1mb' }));
+  mountMcp(app, db);
   const api = express.Router();
   app.use('/api', (req, _res, next) => { req.body ??= {}; next(); }, api);
-  authRoutes(db, api); constructionRoutes(db, api); rozgarRoutes(db, api); operationsRoutes(db, api); agentRoutes(db, api); storesRoutes(db, api); backupRoutes(db, api, file);
+  authRoutes(db, api); constructionRoutes(db, api); rozgarRoutes(db, api); operationsRoutes(db, api); agentRoutes(db, api); storesRoutes(db, api); backupRoutes(db, api, file); registerRoutes(db, api); procureRoutes(db, api); practiceRoutes(db, api);
   api.use((_req, res) => { res.status(404).json({ error: 'Not found' }); });
   app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     // Rule violations carry plain messages; anything unexpected is logged, not shown.

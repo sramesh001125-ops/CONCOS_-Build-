@@ -1,5 +1,6 @@
 // [Hindi, Telugu]. Machine-drafted: have a native speaker check wording before real use.
 const D: Record<string, [string, string]> = {
+  'Agentic AI': ['एआई एजेंट', 'ఏఐ ఏజెంట్లు'], 'Agent command centre': ['एजेंट कमांड केंद्र', 'ఏజెంట్ కమాండ్ కేంద్రం'], 'Labour assistant': ['मज़दूर सहायक', 'కార్మిక సహాయకుడు'], 'Agent map': ['एजेंट नक्शा', 'ఏజెంట్ పటం'], 'Bid documents': ['बोली दस्तावेज़', 'బిడ్ పత్రాలు'], 'Reports': ['रिपोर्ट', 'నివేదికలు'],
   'Stores': ['भंडार', 'స్టోర్స్'], 'Backup': ['बैकअप', 'బ్యాకప్'], 'Stock now': ['अभी का स्टॉक', 'ప్రస్తుత నిల్వ'], 'Indent': ['सामान की माँग', 'సామగ్రి కోరిక'], 'Receive': ['सामान मिला', 'సామగ్రి స్వీకరణ'], 'Issue / use': ['निकासी / उपयोग', 'జారీ / వాడకం'],
   'Confirm': ['पुष्टि करें', 'నిర్ధారించు'], 'Daily register': ['दैनिक रजिस्टर', 'రోజువారీ రిజిస్టర్'], 'How long?': ['कितने दिन चलेगा?', 'ఎన్ని రోజులు వస్తుంది?'], 'Return / correct': ['वापसी / सुधार', 'తిరిగి / సవరణ'], 'People and settings': ['ज़िम्मेदार लोग', 'బాధ్యులు మరియు అమరికలు'],
   'Category': ['श्रेणी', 'వర్గం'], 'Search': ['खोजें', 'వెతుకు'], 'Send for confirmation': ['पुष्टि के लिए भेजें', 'నిర్ధారణకు పంపు'], 'Send indent': ['माँग भेजें', 'కోరిక పంపు'], 'I have checked these quantities': ['मैंने मात्रा जाँच ली है', 'నేను పరిమాణాలు సరిచూశాను'],
