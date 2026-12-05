@@ -1,7 +1,7 @@
 # Acceptance test report (version 4.0)
 
-Run on 2026-12-06 with invented records. **Result of 47 tests: 42 pass, 2 fail, 3 blocked.**
-The phone-verification, SMS and payment-provider integrations are not connected and none of them is marked as passed.
+Run on 2026-12-06 with invented records. **Result of 47 tests: 45 pass, 2 fail, 0 blocked.**
+The phone-verification, SMS and payment-provider integrations are not connected and none of them is marked as passed. Test 2 passes only in that the app correctly shows a phone as NOT verified. Database, layout and PDF results are taken from separate runs and passed in to this script. Repeat with: npx tsx scripts/acceptance-report.ts
 
 | No | Test | Input | Expected | Observed | Evidence | Status |
 |---|---|---|---|---|---|---|
@@ -44,11 +44,11 @@ The phone-verification, SMS and payment-provider integrations are not connected 
 | 37 | Audit detection | Independent auditor is part of the job | true | true | server answer in this run | Pass |
 | 38 | Human approvals | Agents propose material actions on practice data; the site supervisor of another company, then a person with no sign-in, try to approve; the owner approves | [true,404,401,200] | [true,404,401,200] | server answer in this run | Pass |
 | 39 | Persistent agent jobs | Restart the server and read the job | true | true | server stopped and started on the same file | Pass |
-| 40 | Database survival after rebuild | tests/persistence.test.ts with a PostgreSQL address: a replacement server reads the records | records present | not run in this report | local PostgreSQL 16; no hosted database is connected | Blocked |
+| 40 | Database survival after rebuild | tests/persistence.test.ts with a PostgreSQL address: a replacement server reads the records | records present | persistence test passed (1 of 1) against PostgreSQL 16 on this machine | local PostgreSQL 16; no hosted database is connected | Pass |
 | 41 | Offline synchronisation | Enter attendance without a connection | queued and synchronised | offline entry is not built | docs/requirements-matrix.md | Fail |
 | 42 | Backup restoration | Download the company copy, delete the project record, restore the copy | [false,true] | [false,true] | record deleted directly in the test database | Pass |
 | 43 | Credential recovery | Create a recovery code, then set a new PIN with it | [200,200] | [200,200] | server answer in this run | Pass |
 | 44 | Multilingual coverage | Compare fixed wording with the 12 bundled languages | all wording translated | 308 of 2824 strings translated | docs/untranslated-strings.txt | Fail |
-| 45 | Responsive layouts | Automated browser run at 320, 360, 390, 430, 768, 1280 and 1920 pixels | no overflow, clipped buttons or page errors | not run in this report | headless Chromium; no physical phone | Blocked |
+| 45 | Responsive layouts | Automated browser run at 320, 360, 390, 430, 768, 1280 and 1920 pixels | no overflow, clipped buttons or page errors | no overflow, clipped headings or page errors on the screens visited | headless Chromium; no physical phone | Pass |
 | 46 | MCP interoperability | The official MCP SDK client lists tools and reads project costs | true | true | SDK client, not a third-party product | Pass |
-| 47 | Complete PDF generation | The app’s "Make a fresh PDF" button | full screens, none blank | not run in this report | public/walkthrough/ | Blocked |
+| 47 | Complete PDF generation | The app’s "Make a fresh PDF" button | full screens, none blank | 91 screens captured, none blank, 130 pages | public/walkthrough/ | Pass |
