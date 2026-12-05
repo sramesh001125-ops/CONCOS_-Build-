@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Photos } from './photos.tsx';
 import { Mic } from 'lucide-react';
 import { api, useData, useAct, useApp, Form, Table, Add, today, store, listen } from './ui.tsx';
 import { SKILLS, TEMPLATES } from '../shared/catalog.ts';
@@ -111,6 +112,7 @@ function DprFor({ pid }: { pid: string }) {
     <div className="card"><textarea rows={4} style={{ width: '100%' }} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Today's work, problems, material needed" />
       <div className="row"><button className="alt" onClick={() => listen(lang, (s) => setNote((n) => `${n} ${s}`.trim()), say)}><Mic size={18} />{t('Voice')}</button><button onClick={() => act(async () => { await api(`/dpr/${pid}`, { date: today(), note }); setNote(''); reload(); })}>{t('Save')}</button></div></div>
     <Table head={['Date', 'Report', 'By']} rows={(list ?? []).map((d) => [d.date, d.note, d.by])} />
+    <Photos pid={pid} />
   </>;
 }
 export const Dpr = () => <ProjectPicker>{(pid) => <DprFor pid={pid} />}</ProjectPicker>;

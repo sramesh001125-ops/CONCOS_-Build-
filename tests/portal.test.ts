@@ -56,3 +56,16 @@ test('client and consultant: only the shared project, no costs, access can be wi
   await ok('/portal/revoke', { id: (await ok('/portal/grants', undefined, owner)).find((g: any) => g.kind === 'client').id }, owner);
   assert.deepEqual(await ok('/portal/mine', undefined, client), []);
 });
+
+test('site photos: only a shared photo reaches the client', async () => {
+  const owner = (await ok('/auth/register-org', { orgName: 'Photo Co', name: 'Owner', phone: '9400300001', pin })).token;
+  const p = (await ok('/projects', { name: 'Photo', client: 'C', site: 'Uppal', start: day(-1), end: day(90), value: 1000, template: 'Residential' }, owner)).id;
+  const client = await join('client', 'Client', '9400300002');
+  await ok('/portal/grant', { projectId: p, phone: '9400300002' }, owner);
+  assert.equal((await call(`/photos/${p}`, { data: 'data:text/html;base64,AAAA', caption: 'x', date: day(0) }, owner)).status, 400);
+  const [photo] = await ok(`/photos/${p}`, { data: 'data:image/jpeg;base64,AAAA', caption: 'Footing', date: day(0) }, owner);
+  assert.equal((await ok('/portal/mine', undefined, client))[0].photos.length, 0);
+  assert.equal((await call(`/photos/${p}`, undefined, client)).status, 403);
+  await ok('/photo-share', { id: photo.id }, owner);
+  assert.equal((await ok('/portal/mine', undefined, client))[0].photos.length, 1);
+});

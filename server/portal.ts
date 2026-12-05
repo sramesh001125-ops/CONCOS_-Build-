@@ -108,6 +108,7 @@ export function portalRoutes(db: Db, router: Router) {
     // A client sees progress and what was certified. A consultant sees drawings and queries. Neither sees costs, wages or vendors.
     if (g.kind === 'client') return { ...base,
       reports: of('dpr').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7).map((d) => ({ date: d.date, note: d.note })),
+      photos: of('photo').filter((x) => x.shared).slice(-12).map((x) => ({ date: x.date, caption: x.caption, data: x.data })),
       bills: of('bill').filter((x) => x.status === 'certified').map((x) => ({ number: x.number, workToDate: x.workToDate, net: x.net })),
       changes: of('r_change').filter((x) => x.status === 'approved').map((x) => ({ title: x.title, amount: x.amount, days: x.days })) };
     return { ...base,

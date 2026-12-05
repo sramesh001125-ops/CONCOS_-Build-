@@ -58,6 +58,7 @@ export function Portal() {
   return <>{list.map((p) => <div key={p.grantId}><h3>{p.project} · {p.company}</h3><p className="hint">{p.site} · {p.start} to {p.end}</p>
     <Table head={['Activity', 'Start', 'Finish', 'Progress %']} rows={p.tasks.map((x: any) => [x.name, x.start, x.end, x.progress])} />
     {p.reports && <><b>{t('Daily reports')}</b>{p.reports.map((d: any) => <p key={d.date + d.note}><small>{d.date}</small> {d.note}</p>)}
+      <div className="grid">{p.photos.map((x: any, i: number) => <figure className="photo" key={i}><img src={x.data} alt={x.caption} /><figcaption><small>{x.date} · {x.caption}</small></figcaption></figure>)}</div>
       <b>{t('Certified bills')}</b><Table head={['Bill', 'Work to date', 'Net']} rows={p.bills.map((b: any) => [b.number, n(b.workToDate), n(b.net)])} />
       <b>{t('Approved changes')}</b><Table head={['Change', 'Amount', 'Extra days']} rows={p.changes.map((x: any) => [x.title, n(x.amount), x.days])} /></>}
     {p.drawings && <><b>{t('Drawings')}</b><Table head={['Number', 'Title', 'Revision', 'Discipline']} rows={p.drawings.map((d: any) => [d.number, d.name, d.revision, d.discipline])} />
