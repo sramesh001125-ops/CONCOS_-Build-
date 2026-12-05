@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, useData, useAct, useApp, Form, Table, today, type Field } from './ui.tsx';
 import { SKILLS } from '../shared/catalog.ts';
+import { PayBox } from './payments.tsx';
 import { WORK_TYPES, WAGE_UNITS, EMPLOYERS, PLACE_NAMES } from '../shared/exchange.ts';
 
 export const profileFields: Field[] = [{ k: 'skill', label: 'Skill', options: SKILLS }, { k: 'area', label: 'Work area' }, { k: 'rate', label: 'Daily rate (Rs)', type: 'number' }, { k: 'experience', label: 'Years of experience', type: 'number', optional: true }, { k: 'adult', label: 'I am 18 or older', type: 'check' }, { k: 'consent', label: 'I agree that hirers may see my work profile', type: 'check' }];
@@ -43,14 +44,15 @@ export function Bookings() {
           {w && b.state === 'confirmed' && <button onClick={() => ask(b.id, t('Start code'), (v) => go(b.id, 'start', { startCode: v }))}>{t('Start work')}</button>}
           {!w && b.state === 'confirmed' && <button className="alt" onClick={() => go(b.id, 'noshow')}>No-show</button>}
           {!w && b.state === 'started' && <button onClick={() => go(b.id, 'complete')}>Work completed</button>}
-          {!w && b.state === 'completed' && <button onClick={() => ask(b.id, 'Amount paid (Rs)', (v) => go(b.id, 'pay', { amount: v }))}>Record payment</button>}
-          {w && b.state === 'paid' && <button onClick={() => go(b.id, 'received')}>{t('Money received')} (Rs {b.payment.amount})</button>}
+                    {w && b.state === 'paid' && <><button onClick={() => go(b.id, 'received')}>{t('Money received')} (Rs {b.payment.amount})</button><button className="alt" onClick={() => ask(b.id, 'What is wrong?', (v) => go(b.id, 'notreceived', { text: v }))}>{t('Not received or wrong')}</button></>}
           {['completed', 'paid', 'closed'].includes(b.state) && <button className="alt" onClick={() => ask(b.id, 'Rating 1 to 5', (v) => go(b.id, 'rate', { stars: v }))}>Rate</button>}
           {pending && (b.initiatedBy === 'worker') === w && <button className="alt" onClick={() => go(b.id, 'withdraw')}>{t('Withdraw')}</button>}
           {!w && pending && b.initiatedBy === 'worker' && <button className="alt" onClick={() => go(b.id, 'shortlist')}>{t(b.shortlisted ? 'Remove from shortlist' : 'Shortlist')}</button>}
           {b.state === 'confirmed' && <button className="alt" onClick={() => go(b.id, 'cancel')}>{t('Cancel')}</button>}
           <button className="alt" onClick={() => ask(b.id, 'What happened?', (v) => go(b.id, 'complain', { text: v }))}>{t('Complain')}</button>
         </div>
+        {b.payment && <p className="hint">Rs {b.payment.amount} · {b.payment.method} {b.payment.reference}{b.payment.disputed && ` · disputed: ${b.payment.disputed}`}</p>}
+        {!w && b.state === 'completed' && <PayBox target={{ bookingId: b.id }} onRecord={(v) => go(b.id, 'pay', v)} />}
         {asking?.id === b.id && <form className="row" onSubmit={(e) => { e.preventDefault(); if (answer.trim()) { asking!.fn(answer.trim()); setAsking(null); } }}>
           <label>{asking!.q}<input autoFocus required value={answer} onChange={(e) => setAnswer(e.target.value)} /></label>
           <button>OK</button><button type="button" className="alt" aria-label="Close" onClick={() => setAsking(null)}>Close</button></form>}

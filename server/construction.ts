@@ -3,6 +3,7 @@ import type { Db, Doc } from './db.ts';
 import { route, own, allow, audit, bad, str, num, date, phone, pinOf, hashPin, STAFF, type Ctx } from './core.ts';
 import { publicUser, findByPhone } from './auth.ts';
 import { notify } from './notices.ts';
+import { recordPayment } from './payments.ts';
 import { wageFor, boqTotal, r2 } from '../shared/rules.ts';
 import { SKILLS, TEMPLATES } from '../shared/catalog.ts';
 
@@ -34,7 +35,7 @@ export function wagesSummary(c: Ctx) {
     const mine = att.filter((a) => a.workerId === w.id);
     const approved = r2(mine.filter((a) => a.approved).reduce((s, a) => s + a.wage, 0));
     const pending = r2(mine.filter((a) => !a.approved).reduce((s, a) => s + a.wage, 0));
-    const paid = r2(pays.filter((p) => p.workerId === w.id).reduce((s, p) => s + p.amount, 0));
+    const paid = r2(pays.filter((p) => p.workerId === w.id && p.status !== 'failed').reduce((s, p) => s + p.amount, 0));
     return { workerId: w.id, name: w.name, approved, pending, paid, due: r2(approved - paid) };
   });
 }
@@ -151,16 +152,8 @@ export function constructionRoutes(db: Db, router: Router) {
   r.get('/wages', (c) => { allow(c.user, 'owner', 'manager', 'accountant', 'auditor', 'supervisor'); return wagesSummary(c); });
   r.post('/payments', (c, req) => {
     allow(c.user, 'owner', 'accountant');
-    const b = req.body, id = `${c.user.org}_${str(b.requestId, 'Request id', 60)}`;
-    const dup = db.get('payment', id);
-    if (dup) return dup;
-    const w = own(c, 'worker', b.workerId), amount = r2(num(b.amount, 'Amount', 0.01));
-    const due = wagesSummary(c).find((x) => x.workerId === w.id)!.due;
-    if (amount > due) bad(`Amount is more than wages due (Rs ${due})`);
-    const p = db.put('payment', { id, org: c.user.org, workerId: w.id, amount, at: new Date().toISOString() });
-    audit(db, c.user, 'wage.paid.recorded', p.id, null, p);
-    if (w.linkedUser) notify(db, w.linkedUser, `Wage payment of Rs ${amount} recorded by the employer.`, 'earnings');
-    return p;
+    const id = `${c.user.org}_${str(req.body.requestId, 'Request id', 60)}`;
+    return db.get('payment', id) ?? recordPayment(c, id, req.body);
   });
 
   r.get('/audit', (c) => { allow(c.user, 'owner', 'auditor'); return db.list('audit', c.user.org).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200); });

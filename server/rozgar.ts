@@ -6,6 +6,7 @@ import type { Db, Doc } from './db.ts';
 import { route, allow, audit, bad, str, num, date, phone, pinOf, hashPin, checkPin, type Ctx } from './core.ts';
 import { findByPhone, profileFrom, publicUser } from './auth.ts';
 import { notify } from './notices.ts';
+import { settlement } from './payments.ts';
 import { r2 } from '../shared/rules.ts';
 import { endOf, overlaps, dayRate, matchFor, filterJobs, filterWorkers, list, WORK_TYPES, WAGE_UNITS, EMPLOYERS } from '../shared/exchange.ts';
 import { SKILLS } from '../shared/catalog.ts';
@@ -366,8 +367,9 @@ export function rozgarRoutes(db: Db, router: Router) {
     let patch: Record<string, unknown> = {};
     if (action === 'start') { need(isW && booking.state === 'confirmed'); if (String(req.body.startCode) !== booking.startCode) bad('Wrong start code'); patch = { state: 'started' }; }
     else if (action === 'complete') { need(isH && booking.state === 'started'); patch = { state: 'completed' }; }
-    else if (action === 'pay') { need(isH && booking.state === 'completed'); patch = { state: 'paid', payment: { amount: r2(num(req.body.amount, 'Amount', 1)), at: new Date().toISOString(), manual: true } }; }
+    else if (action === 'pay') { need(isH && booking.state === 'completed'); patch = { state: 'paid', payment: { amount: r2(num(req.body.amount, 'Amount', 1)), at: new Date().toISOString(), manual: true, ...settlement(db, booking.org, req.body) } }; }
     else if (action === 'received') { need(isW && booking.state === 'paid'); patch = { state: 'closed' }; }
+    else if (action === 'notreceived') { need(isW && booking.state === 'paid'); patch = { payment: { ...(booking.payment as any), disputed: str(req.body.text, 'What is wrong', 300) } }; }
     else if (action === 'shortlist') { need(isH && booking.initiatedBy === 'worker' && PENDING.includes(booking.state)); patch = { shortlisted: !booking.shortlisted }; }
     else if (action === 'withdraw') { need(PENDING.includes(booking.state) && (booking.initiatedBy === 'worker' ? isW : isH)); patch = { state: 'withdrawn' }; }
     else if (action === 'cancel') { need([...PENDING, 'confirmed'].includes(booking.state)); patch = { state: 'cancelled', cancelledBy: isW ? 'worker' : 'hirer' }; }
@@ -380,7 +382,7 @@ export function rozgarRoutes(db: Db, router: Router) {
     } else bad('Unknown action');
     const next = db.put('booking', { ...booking, ...patch } as Doc);
     const other = isW ? job.postedBy : w.id;
-    const news: Record<string, string> = { pay: `${job.title}: payment of Rs ${(patch.payment as any)?.amount} recorded by the employer. Confirm when you receive it.`, received: `${job.title}: ${w.name} confirmed receiving the money.`,
+    const news: Record<string, string> = { pay: `${job.title}: payment of Rs ${(patch.payment as any)?.amount} recorded by the employer. Confirm when you receive it.`, received: `${job.title}: ${w.name} confirmed receiving the money.`, notreceived: `${job.title}: ${w.name} says the money was not received.`,
       cancel: `${job.title}: booking cancelled.`, withdraw: `${job.title}: request withdrawn.`, shortlist: patch.shortlisted ? `${job.title}: you are shortlisted.` : '', complete: `${job.title}: marked completed.`, complain: `${job.title}: a complaint was raised.`, noshow: `${job.title}: marked as not attended.` };
     if (news[action]) notify(db, other, news[action], 'bookings');
     audit(db, c.user, `booking.${action}`, booking.id);
@@ -439,7 +441,7 @@ export function rozgarRoutes(db: Db, router: Router) {
         .sort((a, b) => b.date.localeCompare(a.date));
       const mine = bookings().filter((b) => b.workerId === w.id);
       const approved = attendance.filter((a) => a.approved).reduce((s, a) => s + a.wage, 0);
-      const paidWages = rows.flatMap((x) => db.list('payment', x.org).filter((p) => p.workerId === x.id)).reduce((s, p) => s + p.amount, 0);
+      const paidWages = rows.flatMap((x) => db.list('payment', x.org).filter((p) => p.workerId === x.id && p.status !== 'failed')).reduce((s, p) => s + p.amount, 0);
       const paidBookings = mine.filter((b) => b.payment).reduce((s, b) => s + b.payment.amount, 0);
       const owedBookings = mine.filter((b) => b.state === 'completed' && !jobOf(b).projectId).reduce((s, b) => s + (b.terms ?? jobOf(b)).rate * b.days, 0);
       return { name: w.name, workerId: w.id, attendance: attendance.slice(0, 30), paid: r2(paidWages + paidBookings), outstanding: r2(Math.max(0, approved - paidWages) + owedBookings),

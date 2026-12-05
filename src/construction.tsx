@@ -94,7 +94,6 @@ export const Attendance = () => <ProjectPicker>{(pid) => <AttendanceFor pid={pid
 export function Wages() {
   const { t, user } = useApp(); const act = useAct();
   const [pending, rp] = useData<any[]>('/pending'); const [wages, rw] = useData<any[]>('/wages'); const [workers] = useData<any[]>('/workers');
-  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const name = (id: string) => workers?.find((w) => w.id === id)?.name ?? id;
   return <>
     <h3>Awaiting approval ({pending?.length ?? 0})</h3>
@@ -102,7 +101,7 @@ export function Wages() {
     {!!pending?.length && ['owner', 'manager'].includes(user.role) && <button onClick={() => act(async () => { await api('/attendance/approve', { items: pending.map(({ id, version }) => ({ id, version })) }); rp(); rw(); }, 'Approved')}>{t('Approve all pending')}</button>}
     <h3>{t('Wages')}</h3>
     <Table head={['Worker', 'Pending', 'Approved', 'Paid', 'Due']} rows={(wages ?? []).map((w) => [w.name, w.pending, w.approved, w.paid, <b>{w.due}</b>])} />
-    {['owner', 'accountant'].includes(user.role) && !!wages?.length && <><Add title="Record a payment already made"><Form fields={[{ k: 'workerId', label: 'Worker', options: wages.map((w) => [w.workerId, w.name]) }, { k: 'amount', label: 'Amount (Rs)', type: 'number' }]} onSubmit={(v) => act(async () => { await api('/payments', { ...v, requestId }); setRequestId(crypto.randomUUID()); rw(); })} /></Add></>}
+    {['owner', 'manager', 'accountant', 'auditor'].includes(user.role) && <p><a href="#/payments">{t('Pay wages and see payment records')}</a></p>}
   </>;
 }
 

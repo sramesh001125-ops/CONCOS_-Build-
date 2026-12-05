@@ -47,7 +47,8 @@ export function Enterprise() {
       {d.money && <Kpi label="Payables due" value={rs(k.payables)} note="Cash plan and wages" to="cashplan" />}
       <Kpi label="Stock alerts" value={k.stockAlerts} note="Run-out forecast" to="stores" tone={k.stockAlerts ? 'warn' : ''} />
       <Kpi label="Workers present today" value={k.present} note={`of ${k.workers} on register`} to="attendance" />
-      {d.money && <Kpi label="Contract less BOQ" value={rs(k.budgetVariance)} note="Budget variance" to="reports" tone={k.budgetVariance < 0 ? 'alert' : ''} />}
+      {d.money && <Kpi label="Contract value" value={rs(k.contractValue)} note="All projects" to="accounts" />}
+      {d.money && <Kpi label="Budget left" value={k.budgetVariance === null ? t('Not set') : rs(k.budgetVariance)} note={k.withoutBudget ? `${k.withoutBudget} project(s) have no budget` : 'Budget less spent and committed'} to="accounts" tone={k.budgetVariance < 0 ? 'alert' : ''} />}
       <Kpi label="Open safety alerts" value={k.safetyOpen} note="Incidents and near misses" to="safety" tone={k.safetyOpen ? 'alert' : ''} />
       <Kpi label="Pending approvals" value={k.approvals} note={`${d.approvals.agent} agent · ${d.approvals.attendance} attendance · ${d.approvals.indents} indent`} to="approvals" />
     </div>

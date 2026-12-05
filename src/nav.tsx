@@ -7,6 +7,7 @@ import { Stores } from './stores.tsx';
 import { ApprovalCentre } from './notify.tsx';
 import { Backup } from './backup.tsx';
 import { Accounts } from './accounts.tsx';
+import { WagePayments, MyPayments } from './payments.tsx';
 import { PostWork, Bookings, Messages, Assist } from './rozgar.tsx';
 import { FindWork, FindWorkers, MyProfile, Earnings, Mastri, Recruit } from './exchange.tsx';
 
@@ -43,6 +44,8 @@ const BASE: View[] = [
   v('procure', 'buy', '', 'Procurement', 'Vendor checks and bid comparison.', ['owner', 'manager', 'engineer', 'storekeeper', 'accountant'], <Procure />),
   v('stores', 'buy', '', 'Stores', 'Indent, receive, use and confirm material. Choose the project first.', staff, <Stores />),
   v('wages', 'money', '', 'Wages', 'Approve attendance, then see what is due to each worker.', ['owner', 'manager', 'accountant', 'auditor', 'supervisor'], <Wages />),
+  v('payments', 'money', '', 'Wage payments', 'UPI and bank records, batches and the worker’s acknowledgement.', ['owner', 'manager', 'accountant', 'auditor'], <WagePayments />),
+  v('mypay', 'labour', '', 'Payments to me', 'Say how you want to be paid and confirm what you received.', ['worker', 'mastri'], <MyPayments />),
   v('accounts', 'money', '', 'Accounts and cash flow', 'Books, receivables, payables, budget, profit and statements.', ['owner', 'manager', 'accountant', 'auditor'], <Accounts />),
   v('finance', 'money', '', 'Finance', 'Payment milestones, running bills and ledger.', ['owner', 'accountant', 'auditor'], <Finance />),
   v('reports', 'handover', '', 'Reports', 'Site, budget, cash flow, client view and tax export.', staff, <Reports />),

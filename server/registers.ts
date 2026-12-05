@@ -44,7 +44,7 @@ export const cashFlow = (c: Ctx, projectId: string) => {
   const t = todayIST();
   const items = rows(c, 'cash', projectId).filter((x) => x.status === 'expected');
   const wagesDue = r2(wagesSummary(c).reduce((s, w) => s + Math.max(0, w.due), 0));
-  const windows = [30, 60, 90].map((days) => {
+  const windows = [7, 30, 60, 90].map((days) => {
     const upto = addDays(t, days);
     const sum = (d: string) => r2(items.filter((x) => x.direction === d && x.due <= upto).reduce((s, x) => s + x.amount, 0));
     const inflow = sum('Receipt'), outflow = r2(sum('Payment') + wagesDue);

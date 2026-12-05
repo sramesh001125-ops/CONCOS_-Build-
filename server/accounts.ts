@@ -5,7 +5,8 @@ import type { Db, Doc } from './db.ts';
 import { route, own, allow, audit, bad, str, num, date, type Ctx } from './core.ts';
 import { rows, cashFlow } from './registers.ts';
 import { wagesSummary } from './construction.ts';
-import { ACCOUNTS, statements, balances, byParty, dr, cr, type Account, type AccountType, type Posting } from '../shared/accounts.ts';
+import { todayIST } from './stores.ts';
+import { ACCOUNTS, MONEY_ACCOUNTS, statements, balances, byParty, cashStatement, ageing, dr, cr, type Account, type AccountType, type Posting } from '../shared/accounts.ts';
 import { checkEntry, boqTotal, r2 } from '../shared/rules.ts';
 
 const READ = ['owner', 'manager', 'accountant', 'auditor'] as const;
@@ -24,8 +25,14 @@ export function journal(c: Ctx): Posting[] {
   const workers = new Map(c.db.list('worker', org).map((w) => [w.id, w.name as string]));
   for (const a of c.db.list('attendance', org).filter((a) => a.approved))
     post({ date: a.date, memo: `Wages: ${workers.get(a.workerId) ?? 'worker'}`, source: 'Attendance', ref: a.id, projectId: a.projectId, party: workers.get(a.workerId), lines: [dr('Labour wages', a.wage), cr('Wages payable', a.wage)] });
-  for (const p of c.db.list('payment', org))
-    post({ date: day(p.at), memo: `Wages paid: ${workers.get(p.workerId) ?? 'worker'}`, source: 'Wage payment', ref: p.id, projectId: null, party: workers.get(p.workerId), lines: [dr('Wages payable', p.amount), cr('Cash', p.amount)] });
+  // Settling a wage never records the expense again: it only clears what was owed.
+  const from = (m: unknown) => (m === 'upi' || m === 'bank' ? 'Bank' : 'Cash');
+  for (const p of c.db.list('payment', org)) {
+    const name = workers.get(p.workerId) ?? 'worker', base = { source: 'Wage payment', ref: p.id, projectId: null, party: workers.get(p.workerId) };
+    post({ ...base, date: day(p.at), memo: `Wages paid: ${name}${p.reference ? ` (ref ${p.reference})` : ''}`, lines: [dr('Wages payable', p.amount), cr(from(p.method), p.amount)] });
+    // A failed transfer is reversed, never deleted.
+    if (p.status === 'failed') post({ ...base, date: day(p.failedAt), memo: `Reversal, payment failed: ${name}`, lines: [dr(from(p.method), p.amount), cr('Wages payable', p.amount)] });
+  }
 
   // A running bill counts only after a person has certified it.
   for (const b of c.db.list('bill', org).filter((b) => b.status === 'certified'))
@@ -44,9 +51,33 @@ export function journal(c: Ctx): Posting[] {
   for (const b of c.db.list('booking', org).filter((b) => b.payment)) {
     const job = c.db.get('job', b.jobId);
     if (!job || job.projectId) continue;
-    post({ date: day(b.payment.at), memo: `Hired work: ${job.title}`, source: 'Labour booking', ref: b.id, projectId: null, party: c.db.get('user', b.workerId)?.name, lines: [dr('Labour wages', b.payment.amount), cr('Cash', b.payment.amount)] });
+    post({ date: day(b.payment.at), memo: `Hired work: ${job.title}`, source: 'Labour booking', ref: b.id, projectId: null, party: c.db.get('user', b.workerId)?.name, lines: [dr('Labour wages', b.payment.amount), cr(from(b.payment.method), b.payment.amount)] });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Contract, budget, actual and committed cost kept apart. Margin is shown only when there is enough to work it out. */
+export function positionOf(c: Ctx, p: Doc, all: Posting[]) {
+  const org = c.user.org, of = (key: string) => rows(c, key, p.id);
+  const changes = r2(of('change').filter((x) => x.status === 'approved').reduce((s, x) => s + x.amount, 0));
+  const budgets = c.db.list('budget', org).filter((b) => b.projectId === p.id);
+  const budget = budgets.length ? r2(budgets.reduce((s, b) => s + b.amount, 0)) : null;
+  const actual = statements(all.filter((e) => e.projectId === p.id), accountsOf(c)).profitLoss.totalExpense;
+  const committed = r2(of('po').filter((x) => x.status === 'issued').reduce((s, x) => s + x.amount, 0)
+    + of('subcontract').filter((x) => x.status === 'approved').reduce((s, x) => s + Math.max(0, x.value - Number(x.billed || 0)), 0));
+  const items = c.db.list('boq', org).filter((b) => b.projectId === p.id);
+  const missing: string[] = [];
+  if (!items.length) missing.push('No BOQ');
+  else if (items.some((b) => !b.rate || !b.qty)) missing.push('Some BOQ items have no quantity or rate');
+  const empty = (p.sections ?? []).filter((s: string) => !items.some((b) => b.section === s));
+  if (items.length && empty.length) missing.push(`BOQ sections not estimated: ${empty.join(', ')}`);
+  if (budget === null) missing.push('No approved cost budget');
+  // Estimate to complete is what is left of the budget after money spent and committed. Never below zero.
+  const toComplete = budget === null ? null : r2(Math.max(0, budget - actual - committed));
+  const forecast = budget === null ? null : r2(actual + committed + (toComplete ?? 0));
+  return { id: p.id, name: p.name, contract: r2(p.value + changes), boq: boqTotal(items as any), budget, actual, committed, toComplete,
+    budgetVariance: budget === null ? null : r2(budget - actual - committed),
+    expectedMargin: budget === null || missing.length ? null : r2(p.value + changes - forecast!), missing };
 }
 
 export function books(c: Ctx, projectId = '') {
@@ -65,18 +96,23 @@ export function books(c: Ctx, projectId = '') {
     const planned = r2(budgets.filter((b) => b.category === a.name).reduce((s, b) => s + b.amount, 0)), spent = actual[a.name] ?? 0;
     return { category: a.name, budget: planned, actual: spent, left: r2(planned - spent) };
   }).filter((x) => x.budget || x.actual);
-  const cashBook = scope.flatMap((p) => p.lines.filter((l) => l.account === 'Cash').map((l) => ({ date: p.date, memo: p.memo, received: l.debit, paid: l.credit })));
+  const cashBook = scope.flatMap((p) => p.lines.filter((l) => MONEY_ACCOUNTS.includes(l.account)).map((l) => ({ date: p.date, memo: p.memo, received: l.debit, paid: l.credit })));
   const unclassified = statements(all, accounts).trial.rows.filter((r) => r.type === 'unclassified').map((r) => r.account);
   const waiting = c.db.list('bill', c.user.org).filter((b) => b.status !== 'certified');
   const checks = [
     { check: 'Every entry has equal debits and credits', ok: all.every((p) => checkEntry(p.lines).ok) },
     { check: 'Every account is classified', ok: !unclassified.length, note: unclassified.join(', ') },
     { check: 'Cash balance is not negative', ok: (balances(all).Cash ?? 0) >= 0, note: 'Record opening cash as money received into Owner capital' },
+    { check: 'Bank balance is not negative', ok: (balances(all).Bank ?? 0) >= 0, note: 'Record the opening bank balance as money received into Owner capital' },
+    { check: 'No wage payment is disputed', ok: !c.db.list('payment', c.user.org).some((p) => p.status === 'disputed'), note: 'See Wage payments' },
     { check: 'No running bill is waiting to be certified', ok: !waiting.length, note: waiting.length ? `${waiting.length} bill(s) waiting` : '' },
   ].map((x) => ({ ...x, note: x.ok ? '' : x.note ?? '' }));
   const st = statements(scope, accounts);
   return {
-    ...st, accounts, projects: projects.map((p) => ({ id: p.id, name: p.name })), profitability, company: profit(all),
+    ...st, accounts, cashStatement: cashStatement(scope),
+    ageing: { receivables: ageing(scope, ['Receivables', 'Retention receivable'], 1, todayIST()), payables: ageing(scope, ['Payables', 'Retention payable', 'Wages payable'], -1, todayIST()) },
+    position: projects.filter((p) => !projectId || p.id === projectId).map((p) => positionOf(c, p, all)),
+    lockedUpto: c.db.get('period', c.user.org)?.upto ?? '', projects: projects.map((p) => ({ id: p.id, name: p.name })), profitability, company: profit(all),
     receivables: byParty(scope, ['Receivables', 'Retention receivable'], 1),
     payables: byParty(scope, ['Payables', 'Retention payable', 'Wages payable'], -1),
     wagesDue: r2(wagesSummary(c).reduce((s, w) => s + Math.max(0, w.due), 0)),
@@ -111,6 +147,15 @@ export function accountRoutes(db: Db, router: Router) {
   });
 
   // One simple form for the person; two or more balanced lines in the books.
+  // Entries dated on or before the lock date can no longer be added.
+  r.post('/accounts/lock', (c, req) => {
+    allow(c.user, 'owner');
+    const upto = req.body.upto ? date(req.body.upto, 'Lock date') : '';
+    db.put('period', { id: c.user.org, org: c.user.org, upto });
+    audit(db, c.user, 'accounts.period.locked', upto || 'unlocked');
+    return books(c);
+  });
+
   r.post('/accounts/voucher', (c, req) => {
     allow(c.user, ...WRITE);
     const b = req.body, id = `${c.user.org}_v_${str(b.requestId, 'Request id', 60)}`;
@@ -119,13 +164,16 @@ export function accountRoutes(db: Db, router: Router) {
     const account = accountsOf(c).find((a) => a.name === b.category && VOUCHERS[kind](a)) ?? bad('Choose a category that fits this entry');
     const name = (account as Account).name;
     const base = r2(num(b.amount, 'Amount', 0.01));
+    const lockedUpto = db.get('period', c.user.org)?.upto ?? '';
+    if (lockedUpto && date(b.date, 'Date') <= lockedUpto) bad(`Books are locked up to ${lockedUpto}`, 409);
+    const money = b.via === 'bank' ? 'Bank' : 'Cash';
     const taxed = kind === 'expense' || kind === 'income';
     const gst = taxed ? r2((base * num(b.gstPct || 0, 'GST %', 0, 100)) / 100) : 0;
     const tds = taxed ? r2((base * num(b.tdsPct || 0, 'TDS %', 0, 100)) / 100) : 0;
     const settled = r2(base + gst - tds), credit = b.paid === 'later';
-    const lines = kind === 'expense' ? [dr(name, base), dr('Input GST', gst), cr(credit ? 'Payables' : 'Cash', settled), cr('TDS payable', tds)]
-      : kind === 'income' ? [dr(credit ? 'Receivables' : 'Cash', settled), dr('TDS receivable', tds), cr(name, base), cr('Output GST', gst)]
-      : kind === 'receipt' ? [dr('Cash', base), cr(name, base)] : [dr(name, base), cr('Cash', base)];
+    const lines = kind === 'expense' ? [dr(name, base), dr('Input GST', gst), cr(credit ? 'Payables' : money, settled), cr('TDS payable', tds)]
+      : kind === 'income' ? [dr(credit ? 'Receivables' : money, settled), dr('TDS receivable', tds), cr(name, base), cr('Output GST', gst)]
+      : kind === 'receipt' ? [dr(money, base), cr(name, base)] : [dr(name, base), cr(money, base)];
     const projectId = b.projectId ? own(c, 'project', b.projectId).id : null;
     const party = String(b.party ?? '').trim().slice(0, 100);
     const entry = db.put('entry', { id, org: c.user.org, date: date(b.date, 'Date'), memo: String(b.memo ?? '').trim().slice(0, 200) || `${name}${party ? `: ${party}` : ''}`,

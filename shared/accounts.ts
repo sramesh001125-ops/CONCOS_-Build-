@@ -8,9 +8,9 @@ export interface Posting { date: string; memo: string; source: string; ref: stri
 
 const of = (type: AccountType, names: string[]): Account[] => names.map((name) => ({ name, type }));
 export const ACCOUNTS: Account[] = [
-  ...of('income', ['Contract income', 'Other income']),
-  ...of('expense', ['Materials', 'Labour wages', 'Subcontractor charges', 'Equipment hire and repair', 'Fuel', 'Transport', 'Administrative expenses', 'Site expenses', 'Miscellaneous expenses']),
-  ...of('asset', ['Cash', 'Receivables', 'Retention receivable', 'Materials in stock', 'Input GST', 'TDS receivable']),
+  ...of('income', ['Contract income', 'Services income', 'Equipment rental income', 'Sale of surplus material', 'Other income']),
+  ...of('expense', ['Materials', 'Labour wages', 'Subcontractor charges', 'Equipment hire and repair', 'Fuel', 'Transport', 'Administrative expenses', 'Site expenses', 'Salaries', 'Rent', 'Utilities', 'Professional fees', 'Insurance', 'Worker welfare', 'Statutory expenses', 'Depreciation', 'Miscellaneous expenses']),
+  ...of('asset', ['Cash', 'Bank', 'Fixed assets', 'Accumulated depreciation', 'Receivables', 'Retention receivable', 'Materials in stock', 'Input GST', 'TDS receivable']),
   ...of('liability', ['Payables', 'Wages payable', 'Retention payable', 'Output GST', 'TDS payable', 'Advances from clients']),
   ...of('equity', ['Owner capital']),
 ];
@@ -56,4 +56,42 @@ export function byParty(postings: Posting[], accounts: string[], sign: 1 | -1) {
     out[k] = r2((out[k] ?? 0) + sign * (l.debit - l.credit));
   }
   return Object.entries(out).filter(([, v]) => v !== 0).map(([party, amount]) => ({ party, amount })).sort((a, b) => b.amount - a.amount);
+}
+
+/** Money accounts: what the cash book and the cash flow statement follow. */
+export const MONEY_ACCOUNTS = ['Cash', 'Bank'];
+
+/** Cash movements split by what they were for. Transfers between cash and bank cancel out. */
+export function cashStatement(postings: Posting[]) {
+  const out = { operating: 0, investing: 0, financing: 0 };
+  for (const p of postings) {
+    const money = p.lines.filter((l) => MONEY_ACCOUNTS.includes(l.account)).reduce((s, l) => s + l.debit - l.credit, 0);
+    if (!money) continue;
+    const other = p.lines.filter((l) => !MONEY_ACCOUNTS.includes(l.account)).map((l) => l.account);
+    const kind = other.includes('Owner capital') ? 'financing' : other.includes('Fixed assets') ? 'investing' : 'operating';
+    out[kind] = r2(out[kind] + money);
+  }
+  return { ...out, net: r2(out.operating + out.investing + out.financing) };
+}
+
+/** What is still unsettled for each party, by how old it is. Settlements clear the oldest amounts first. */
+export function ageing(postings: Posting[], accounts: string[], sign: 1 | -1, today: string) {
+  const open: Record<string, { date: string; amount: number }[]> = {}, credit: Record<string, number> = {};
+  for (const p of [...postings].sort((a, b) => a.date.localeCompare(b.date))) {
+    const party = p.party || 'Not named';
+    let v = p.lines.filter((l) => accounts.includes(l.account)).reduce((s, l) => s + sign * (l.debit - l.credit), 0);
+    if (!v) continue;
+    const q = (open[party] ??= []);
+    if (v > 0) { const used = Math.min(credit[party] ?? 0, v); credit[party] = (credit[party] ?? 0) - used; v -= used; if (v > 0) q.push({ date: p.date, amount: v }); }
+    else { let pay = -v; while (pay > 0.004 && q.length) { const used = Math.min(q[0].amount, pay); q[0].amount -= used; pay -= used; if (q[0].amount <= 0.004) q.shift(); } credit[party] = (credit[party] ?? 0) + pay; }
+  }
+  return Object.entries(open).map(([party, items]) => {
+    const row = { party, upto30: 0, upto60: 0, upto90: 0, over90: 0, total: 0 };
+    for (const x of items) {
+      const days = Math.floor((Date.parse(today) - Date.parse(x.date)) / 864e5);
+      const k = days <= 30 ? 'upto30' : days <= 60 ? 'upto60' : days <= 90 ? 'upto90' : 'over90';
+      row[k] = r2(row[k] + x.amount); row.total = r2(row.total + x.amount);
+    }
+    return row;
+  }).filter((x) => x.total > 0).sort((a, b) => b.total - a.total);
 }

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api, useData, useAct, useApp, Form, Table, Add, today } from './ui.tsx';
 
 const n = (v: number) => v.toLocaleString('en-IN');
-const TABS = ['Summary', 'Money owed', 'Budget', 'Cash flow', 'Statements', 'Tax and audit', 'Add entry'] as const;
+const TABS = ['Summary', 'Project position', 'Money owed', 'Budget', 'Cash flow', 'Statements', 'Tax and audit', 'Add entry'] as const;
 const KINDS: [string, string][] = [['expense', 'Expense'], ['income', 'Income'], ['receipt', 'Money received'], ['payment', 'Money paid']];
 const FITS: Record<string, (a: any) => boolean> = {
   expense: (a) => a.type === 'expense' || a.name === 'Materials in stock', income: (a) => a.type === 'income',
@@ -39,9 +39,19 @@ export function Accounts() {
       <p className="hint">Entries come from approved attendance, wage payments, certified bills, delivered purchase orders, billed work orders, hired work paid and the vouchers typed here.</p>
     </>}
 
+    {tab === 'Project position' && <>
+      <p className="hint">{t('Contract value, cost budget, actual cost and committed cost are different figures. Margin is shown only when the estimate and budget are complete.')}</p>
+      {d.position.map((p: any) => <div className="card" key={p.id}><b>{p.name}</b>
+        {([['Contract value with approved changes', p.contract], ['BOQ estimate entered', p.boq], ['Approved cost budget', p.budget], ['Actual cost recorded', p.actual], ['Committed, not yet billed', p.committed], ['Estimate to complete', p.toComplete], ['Budget variance', p.budgetVariance], ['Expected margin', p.expectedMargin]] as [string, number | null][]).map(([k, v]) =>
+          <div className="pair" key={k}><span>{t(k)}</span><b className={v !== null && v < 0 ? 'alert' : ''}>{v === null ? t('Not enough data') : `₹${n(v)}`}</b></div>)}
+        {!!p.missing.length && <p className="hint"><span className="tag watch">{t('Incomplete estimate')}</span> {p.missing.join('. ')}</p>}</div>)}
+    </>}
+
     {tab === 'Money owed' && <>
       <h3>Receivables</h3><Table head={['Party', 'Amount']} rows={d.receivables.map((x: any) => [x.party, n(x.amount)])} />
       <h3>Payables</h3><Table head={['Party', 'Amount']} rows={d.payables.map((x: any) => [x.party, n(x.amount)])} />
+      {([['Receivables ageing (days)', d.ageing.receivables], ['Payables ageing (days)', d.ageing.payables]] as [string, any[]][]).map(([title, list]) => <div key={title}><h3>{t(title)}</h3>
+        <Table head={['Party', '0-30', '31-60', '61-90', 'Over 90', 'Total']} rows={list.map((x) => [x.party, n(x.upto30), n(x.upto60), n(x.upto90), n(x.over90), <b>{n(x.total)}</b>])} /></div>)}
     </>}
 
     {tab === 'Budget' && <>
@@ -55,8 +65,10 @@ export function Accounts() {
     {tab === 'Cash flow' && <>
       <div className="card"><div className="pair"><span>Cash received</span><span>{n(d.cash.received)}</span></div><div className="pair"><span>Cash paid</span><span>{n(d.cash.paid)}</span></div></div>
       <Table head={['Date', 'Narration', 'Received', 'Paid']} rows={d.cash.rows.map((x: any) => [x.date, x.memo, x.received ? n(x.received) : '', x.paid ? n(x.paid) : ''])} />
+      <h3>{t('Cash flow statement')}</h3>
+      <div className="card">{([['From operations', d.cashStatement.operating], ['From investing', d.cashStatement.investing], ['From owner funds', d.cashStatement.financing], ['Net change in cash and bank', d.cashStatement.net]] as [string, number][]).map(([k, v]) => <div className="pair" key={k}><span>{t(k)}</span><span>{n(v)}</span></div>)}</div>
       <h3>Forecast</h3>
-      {!d.forecast ? <p className="hint">Choose a project above to see its 30, 60 and 90 day forecast.</p> : <Table head={['Days', 'Receipts', 'Payments and wages', 'Net']} rows={d.forecast.map((w: any) => [w.days, n(w.inflow), n(w.outflow), <b className={w.net < 0 ? 'alert' : 'ok'}>{n(w.net)}</b>])} />}
+      {!d.forecast ? <p className="hint">Choose a project above to see its 7, 30, 60 and 90 day forecast.</p> : <Table head={['Days', 'Receipts', 'Payments and wages', 'Net']} rows={d.forecast.map((w: any) => [w.days, n(w.inflow), n(w.outflow), <b className={w.net < 0 ? 'alert' : 'ok'}>{n(w.net)}</b>])} />}
       <p><a href="#/cashplan">Add expected receipts and payments</a></p>
     </>}
 
@@ -81,8 +93,9 @@ export function Accounts() {
         <label>Type of entry<select value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map(([a, b]) => <option key={a} value={a}>{t(b)}</option>)}</select></label>
         <Form key={kind} fields={[{ k: 'date', label: 'Date', type: 'date', value: today() }, { k: 'category', label: 'Category', options: d.accounts.filter(FITS[kind]).map((a: any) => a.name) }, { k: 'amount', label: kind === 'expense' || kind === 'income' ? 'Amount before tax (Rs)' : 'Amount (Rs)', type: 'number' }, { k: 'party', label: 'Party', optional: true },
           ...(kind === 'expense' || kind === 'income' ? [{ k: 'paid', label: 'Paid or to be paid', options: [['now', 'Paid now'], ['later', 'On credit']] as [string, string][] }, { k: 'gstPct', label: 'GST %', type: 'number' as const, optional: true }, { k: 'tdsPct', label: 'TDS %', type: 'number' as const, optional: true }] : []),
-          { k: 'projectId', label: 'Project', options: [['', 'None'], ...d.projects.map((p: any) => [p.id, p.name])] as [string, string][] }, { k: 'memo', label: 'Narration', optional: true }]}
+          { k: 'via', label: 'Cash or bank', options: [['cash', 'Cash'], ['bank', 'Bank']] }, { k: 'projectId', label: 'Project', options: [['', 'None'], ...d.projects.map((p: any) => [p.id, p.name])] as [string, string][] }, { k: 'memo', label: 'Narration', optional: true }]}
           onSubmit={(v) => act(async () => { await api('/accounts/voucher', { ...v, kind, requestId }); setRequestId(crypto.randomUUID()); reload(); })} />
+        {user.role === 'owner' && <Add title="Lock a period"><p className="hint">{d.lockedUpto ? `Locked up to ${d.lockedUpto}` : 'No period is locked.'}</p><Form button="Lock up to date" fields={[{ k: 'upto', label: 'No new entries on or before', type: 'date' }]} onSubmit={(v) => post('/accounts/lock', v)} /></Add>}
         <Add title="Add an income or expense category"><Form fields={[{ k: 'name', label: 'Category name' }, { k: 'type', label: 'Type', options: ['expense', 'income', 'asset', 'liability', 'equity'] }]} onSubmit={(v) => post('/accounts/category', v)} /></Add>
       </>}
       {!canWrite && <p className="hint">Only the owner or accountant can add entries. Set budgets under Budget.</p>}

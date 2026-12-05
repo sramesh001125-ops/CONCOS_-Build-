@@ -4,6 +4,7 @@ import type { Db } from './db.ts';
 import { route, allow, STAFF, type Ctx } from './core.ts';
 import { rows } from './registers.ts';
 import { wagesSummary } from './construction.ts';
+import { journal, positionOf } from './accounts.ts';
 import { storeForecast, todayIST } from './stores.ts';
 import { proposals } from './agent/orchestrator.ts';
 import { READERS, REGISTER } from '../shared/registers.ts';
@@ -49,13 +50,15 @@ export function dashboard(c: Ctx) {
   const sum = (direction: string) => r2(cash.filter((x) => x.direction === direction).reduce((s, x) => s + x.amount, 0));
   const workers = c.db.list('worker', org);
   const present = c.db.list('attendance', org).filter((a) => a.date === t && a.status !== 'absent').length;
+  const posted = money ? journal(c) : [];
+  const positions = money ? projects.map((p) => positionOf(c, p, posted)) : [];
   const approvals = {
     agent: proposals(c).filter((p) => p.canDecide).length,
     attendance: ['owner', 'manager'].includes(c.user.role) ? c.db.list('attendance', org).filter((a) => !a.approved).length : 0,
     indents: ['owner', 'manager'].includes(c.user.role) ? c.db.list('indent', org).filter((i) => i.status === 'submitted' && i.raisedBy !== c.user.id).length : 0,
   };
   // Spending that has actually been recorded; nothing is estimated.
-  const spent = money ? r2(c.db.list('payment', org).reduce((s, p) => s + p.amount, 0) + rows(c, 'cash').filter((x) => x.status === 'settled' && x.direction === 'Payment').reduce((s, x) => s + x.amount, 0)) : null;
+  const spent = money ? r2(c.db.list('payment', org).filter((p) => p.status !== 'failed').reduce((s, p) => s + p.amount, 0) + rows(c, 'cash').filter((x) => x.status === 'settled' && x.direction === 'Payment').reduce((s, x) => s + x.amount, 0)) : null;
   const materials = projects[0] ? storeForecast(c, projects[0].id).filter((f) => f.onHand > 0 || f.level !== 'ok').slice(0, 4).map((f) => ({ label: f.label, onHand: f.onHand, unit: f.unit, level: f.level })) : [];
 
   return {
@@ -66,7 +69,10 @@ export function dashboard(c: Ctx) {
       receivables: money ? sum('Receipt') : null,
       payables: money ? r2(sum('Payment') + wagesDue) : null,
       stockAlerts, workers: workers.length, present,
-      budgetVariance: money ? r2(portfolio.reduce((s, p) => s + (p.boq ? p.value! - p.boq : 0), 0)) : null,
+      // Contract value and cost budget are different things, and a BOQ total is neither.
+      contractValue: money ? r2(projects.reduce((s, p) => s + p.value, 0)) : null,
+      budgetVariance: money && positions.some((p) => p.budgetVariance !== null) ? r2(positions.reduce((s, p) => s + (p.budgetVariance ?? 0), 0)) : null,
+      withoutBudget: money ? positions.filter((p) => p.budget === null).length : null,
       safetyOpen: safety.length,
       approvals: approvals.agent + approvals.attendance + approvals.indents,
     },
