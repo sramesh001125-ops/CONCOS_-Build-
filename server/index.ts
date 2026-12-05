@@ -2,9 +2,11 @@ import express from 'express';
 import path from 'node:path';
 import { openDb } from './db.ts';
 import { createApp } from './app.ts';
+import { mountSample } from './sample.ts';
 
 const db = await openDb(process.env.DB_FILE || 'data/buildcose.sqlite');
 const app = createApp(db);
+mountSample(app);
 if (process.env.NODE_ENV === 'production') {
   const dist = path.resolve('dist');
   app.use(express.static(dist));

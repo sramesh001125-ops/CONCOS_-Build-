@@ -1,6 +1,6 @@
 # RaMYOS BuildCOSE: Construction Operating System and Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 1.1
+**From Tender to Handover. From Site to Balance Sheet.** Version 1.2
 
 Team: S Ramesh, Shanti Kiran
 
@@ -18,7 +18,8 @@ If AI Studio proposes rewriting the server or the business rules, decline and ke
 
 ## Finding your way
 Sidebar (menu button on phones), Back button on every page, modules and agents in seven groups.
-Walkthrough with screenshots: `public/BuildCOSE_Walkthrough_v1.1.pdf`, regenerate with `python tools/walkthrough.py`.
+Walkthrough: Help → Walkthrough plays every screen for video recording, or makes the PDF. It uses separate sample data.
+For each release add an entry to `shared/changelog.ts` and set the same version in `package.json`.
 
 ## First use
 1. Sign in > Construction company: create the company (you are the owner).

@@ -2,8 +2,6 @@ import { Projects, Boq, Workers, Attendance, Wages, Dpr, Team, Audit } from './c
 import { Procure, Finance, Agents } from './operations.tsx';
 import { FindWork, PostWork, FindWorkers, Bookings, Messages, Assist } from './rozgar.tsx';
 
-export const VERSION = '1.1';
-export const GUIDE_FILE = `/BuildCOSE_Walkthrough_v${VERSION}.pdf`;
 const staff = ['owner', 'manager', 'engineer', 'supervisor', 'storekeeper', 'accountant', 'auditor'];
 const hire = ['owner', 'manager', 'supervisor', 'hirer', 'mastri'];
 

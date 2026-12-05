@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { App as Ctx, api, setToken, hasToken, listen, store } from './ui.tsx';
+import { App as Ctx, api, setToken, hasToken, listen, store, SAMPLE_LANG } from './ui.tsx';
+import { Tour, WhatsNew } from './tour.tsx';
+import { VERSION } from '../shared/changelog.ts';
 import { tr, type Lang } from './i18n.ts';
 import { VIEWS } from './nav.tsx';
 import { GROUPS } from '../shared/catalog.ts';
@@ -8,7 +10,7 @@ import { go, Welcome, Home, Workflow, Modules, Group, Help, SignIn } from './pag
 const path = () => location.hash.replace(/^#\/?/, '');
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>((store.get('lang') as Lang) || 'en'); const t = tr(lang);
+  const [lang, setLang] = useState<Lang>((SAMPLE_LANG as Lang) || (store.get('lang') as Lang) || 'en'); const t = tr(lang);
   const [user, setUser] = useState<any>(null); const [loading, setLoading] = useState(hasToken());
   const [route, setRoute] = useState(path()); const [menu, setMenu] = useState(false); const [msg, setMsg] = useState('');
   const depth = useRef(0);
@@ -35,6 +37,8 @@ export default function App() {
     if (head === 'modules') return <Modules />;
     if (head === 'group') return <Group id={arg} />;
     if (head === 'help') return <Help />;
+    if (head === 'tour') return <><h2>Walkthrough</h2><Tour /></>;
+    if (head === 'whatsnew') return <WhatsNew />;
     if (view) {
       if (!user) return <SignIn start="login" onIn={onIn} />;
       if (!view.roles.includes(user.role)) return <p className="card">Your role does not have this page.</p>;
@@ -63,6 +67,7 @@ export default function App() {
         <Link to="workflow" icon="🧭" label="Work flow" />
         <Link to="modules" icon="🗂️" label={t('All modules')} />
         <Link to="help" icon="📖" label={t('Help and walkthrough')} />
+        <Link to="whatsnew" icon="✨" label={`What's new · v${VERSION}`} />
         {user ? <button className="navlink" onClick={signOut}>🚪 {t('Sign out')}</button> : <Link to="signin/login" icon="🔑" label={t('Sign in')} />}
       </nav>
       <main>

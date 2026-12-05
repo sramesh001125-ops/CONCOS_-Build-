@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp, useAct, api, Form } from './ui.tsx';
-import { VIEWS, VERSION, GUIDE_FILE } from './nav.tsx';
+import { VIEWS } from './nav.tsx';
+import { VERSION, CHANGELOG } from '../shared/changelog.ts';
 import { MODULES, AGENTS, GROUPS } from '../shared/catalog.ts';
 import { profileFields, withSkills } from './rozgar.tsx';
 
@@ -24,11 +25,12 @@ export function Welcome({ voice }: { voice: () => void }) {
     <div className="grid">
       <div className="card"><h3>What is it</h3>One system for construction work and labour hiring.</div>
       <div className="card"><h3>What can I do</h3>Mark attendance, check wages, buy materials, post work or find work.</div>
-      <div className="card"><h3>Where next</h3>Choose a box above, or open the walkthrough with pictures.</div>
+      <div className="card"><h3>Where next</h3>Choose a box above, or play the walkthrough.</div>
     </div>
     <div className="grid"><Tile icon="🧭" title="Work flow" sub="Step by step, from tender to handover" onClick={() => go('workflow')} />
       <Tile icon="🗂️" title={t('All modules')} sub={`${MODULES.length} modules and ${AGENTS.length} agents in ${GROUPS.length} groups`} onClick={() => go('modules')} />
-      <Tile icon="📖" title={t('Help and walkthrough')} sub={`Pictures of every screen, v${VERSION}`} onClick={() => go('help')} /></div>
+      <Tile icon="📖" title={t('Help and walkthrough')} sub="Auto tour, PDF and how to use" onClick={() => go('help')} />
+      <Tile icon="✨" title="What's new" sub={`Version ${VERSION} · ${CHANGELOG[0].date}`} onClick={() => go('whatsnew')} /></div>
   </>;
 }
 
@@ -75,7 +77,8 @@ export function Group({ id }: { id: string }) {
 export function Help() {
   const { t } = useApp();
   return <><h2>{t('Help and walkthrough')}</h2>
-    <a className="button" href={GUIDE_FILE} target="_blank" rel="noopener" download>📖 Download walkthrough PDF v{VERSION}</a>
+    <div className="grid"><Tile icon="▶️" title="Walkthrough" sub="Auto-play for video, or make a PDF" onClick={() => go('tour')} />
+      <Tile icon="✨" title="What's new" sub={`Version ${VERSION}`} onClick={() => go('whatsnew')} /></div>
     <div className="card"><h3>Moving around</h3><p>☰ opens the menu. ← Back goes to the last page. Tap the app name to go home. ➕ opens a form.</p></div>
     <div className="card"><h3>Company</h3><p>Register company → New project → Add worker → Attendance → Wages.</p></div>
     <div className="card"><h3>Worker</h3><p>Register → Find work → Apply → My bookings → enter start code → confirm money received.</p></div>

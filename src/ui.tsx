@@ -4,17 +4,25 @@ import type { Lang } from './i18n.ts';
 export const App = createContext<{ lang: Lang; t: (s: string) => string; user: any; say: (m: string) => void }>(null!);
 export const useApp = () => useContext(App);
 
-const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* storage blocked */ } } };
+// Inside the walkthrough frame the app reads sample data and never touches this device's saved sign-in or queue.
+const query = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+export const SAMPLE = query.get('tour');
+export const SAMPLE_LANG = query.get('lang');
+const device = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* storage blocked */ } } };
+const store: typeof device = SAMPLE ? { get: () => null, set: () => {} } : device;
 export { store };
 let token = store.get('token') ?? '';
 export const setToken = (v: string) => { token = v; store.set('token', v || null); };
 export const hasToken = () => !!token;
 
 export async function api<T = any>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const w = window as any; w.__pending = (w.__pending ?? 0) + 1;
+  try {
+  const res = await fetch((SAMPLE ? '/sample/api' : '/api') + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json();
   if (!res.ok) { const e: any = new Error(data.error ?? 'Request failed'); e.status = res.status; throw e; }
   return data;
+  } finally { w.__pending -= 1; }
 }
 
 export function useData<T = any>(path: string | null): [T | undefined, () => void] {

@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { openDb } from '../server/db.ts';
 import { createApp } from '../server/app.ts';
 import { GROUPS, MODULES, AGENTS } from '../shared/catalog.ts';
+import fs from 'node:fs';
+import express from 'express';
+import { VERSION } from '../shared/changelog.ts';
+import { mountSample } from '../server/sample.ts';
 import { wageFor, orderQty, levelBids, raBill, checkMilestones, checkEntry } from '../shared/rules.ts';
 
 let base = '', server: any;
@@ -19,6 +23,19 @@ test('every module and agent is in exactly one group', () => {
   const ids = (k: 'modules' | 'agents') => GROUPS.flatMap((g) => g[k]).sort((a, b) => a - b);
   assert.deepEqual(ids('modules'), MODULES.map((m) => m.id));
   assert.deepEqual(ids('agents'), AGENTS.map((a) => a.id));
+});
+test('version has a What is New entry', () => {
+  assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, `${VERSION}.0`);
+});
+test('walkthrough sample data is separate and read-only', async () => {
+  const host = express(); mountSample(host);
+  const server = host.listen(0, '127.0.0.1'); await new Promise((r) => server.once('listening', r));
+  const base = `http://127.0.0.1:${(server.address() as any).port}/sample`;
+  const tokens = await (await fetch(base + '/tour')).json() as any;
+  const headers = { Authorization: `Bearer ${tokens.owner}`, 'Content-Type': 'application/json' };
+  assert.equal(((await (await fetch(base + '/api/projects', { headers })).json()) as any)[0].name, 'Sample House');
+  assert.equal((await fetch(base + '/api/projects', { method: 'POST', headers, body: '{}' })).status, 403);
+  server.close();
 });
 test('wage rules', () => {
   assert.equal(wageFor(600, 'present', 0, 2), 900);
