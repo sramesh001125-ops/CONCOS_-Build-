@@ -107,6 +107,8 @@ export function Tour() {
         setI(n);
         const s = list[n];
         await show(frame.current!, s, lang);
+        // The capture copies attributes, not the live choice, so mark chosen dropdown options.
+        frame.current!.contentDocument!.querySelectorAll('select').forEach((el) => Array.from(el.options).forEach((o) => o.toggleAttribute('selected', o.selected)));
         const img = await domToJpeg(frame.current!.contentDocument!.documentElement, { width: W, height: H, scale: 1.5, quality: 0.8, backgroundColor: '#f6f6fa' });
         doc.addPage(); y = 40;
         line(`${n + 1}. ${s.title}${changed(s.route.split('/')[0]) ? `   [Changed in v${VERSION}]` : ''}`, 14, true); line(s.text);
