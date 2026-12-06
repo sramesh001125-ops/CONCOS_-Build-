@@ -132,7 +132,7 @@ export function registerProcurementTools(tool: (name: string, description: strin
       return envelope('independent_verification', 'verify_procurement_findings', c, {
         packageId: ctx.goal.package, inputs: ctx.docs.map((d) => ({ name: d.name, sha: sha(d.text) })), currency: ctx.goal.currency,
         calculated: { suppliedCitations: supplied, verification, recommendedByRecheck: decision.recommended },
-        findings: [...bad_.map((s: any) => ({ vendor: '-', code: 'citation_not_found', severity: 'block', text: `Quoted text not found at ${s.doc} line ${s.line}`, evidence: [] })), ...verification.conflicts.map((x) => ({ vendor: x.vendor, code: 'conflict', severity: 'warn', text: x.text, evidence: [] }))],
+        findings: [...bad_.map((s: any) => ({ vendor: '-', code: 'citation_not_found', severity: 'block', text: `Quoted text not found at ${s.doc} line ${s.line}`, evidence: [] })), ...verification.conflicts.map((x) => ({ vendor: x.vendor, code: 'conflict', severity: 'warn', text: x.text, evidence: x.evidence }))],
         missing: [], warnings: [...verification.arithmeticFailed, ...(modelNote ? [modelNote] : [])], actions: verification.conflicts.length || bad_.length ? ['A person resolves the disagreements'] : [],
         confidence: Math.max(0, 0.95 - 0.3 * Math.min(1, bad_.length + verification.citationsFailed.length) - 0.05 * verification.conflicts.length - 0.3 * Math.min(1, verification.arithmeticFailed.length)),
         method: 'Starts at 0.95; failed citations, arithmetic mismatches and unresolved conflicts reduce it. Recomputation is independent of the specialists that produced the figures.',

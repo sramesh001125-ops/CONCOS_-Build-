@@ -3,6 +3,7 @@ import type { Express } from 'express';
 import { McpServer } from '@modelcontextprotocol/server';
 import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node';
 import { z } from 'zod';
+import { readFileSync } from 'node:fs';
 import type { Db } from '../db.ts';
 import { userOf, allow, own, STAFF, type Ctx } from '../core.ts';
 import { books } from '../accounts.ts';
@@ -15,7 +16,7 @@ import { startJob, getJob, listJobs, resumeJob, levelOnly } from './orchestrator
 const reply = (data: object) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }], structuredContent: data as Record<string, unknown> });
 
 export function buildMcp(c: Ctx) {
-  const server = new McpServer({ name: 'ramyos-buildcose', version: '4.1.0' });
+  const server = new McpServer({ name: 'ramyos-buildcose', version: '4.2.0' });
   const tool = (name: string, description: string, shape: z.ZodRawShape, fn: (a: any) => Promise<object> | object) =>
     server.registerTool(name, { description, inputSchema: z.object(shape) }, async (a: any) => {
       try { const out = await fn(a); c.db.flush(); return reply(out); }
@@ -53,6 +54,10 @@ export function buildMcp(c: Ctx) {
     { projectId: z.string() }, (a) => projectPlan(c, a.projectId));
   tool('generate_procurement_plan', 'Material need, stock, levelled quotations, vendor checks, delivery risk, workforce and verification checks for one project (same as procurement_plan). Read only.', { projectId: z.string() }, (a) => projectPlan(c, a.projectId));
   registerProcurementTools(tool, c);
+  // The output schema is published through MCP itself, so a client can read it without the repository.
+  server.registerResource('specialist-result-schema', 'buildcose://schemas/specialist-result/1.0',
+    { title: 'Specialist result schema (JSON Schema draft-07)', description: 'Shape of every procurement specialist result.', mimeType: 'application/schema+json' },
+    async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'application/schema+json', text: readFileSync(new URL('../../schemas/specialist-result.schema.json', import.meta.url), 'utf8') }] }));
   return server;
 }
 
@@ -66,6 +71,14 @@ export function mountMcp(app: Express, db: Db) {
     res.on('close', () => { void transport.close(); void server.close(); });
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
+  });
+  // Connection facts for a technical team. Contains no secret and no data.
+  app.get('/api/mcp-info', (req, res) => {
+    const base = `${req.protocol}://${req.get('host')}`;
+    res.json({ server: 'ramyos-buildcose', version: '4.2.0', endpoint: `${base}/mcp`, transport: 'MCP Streamable HTTP, stateless, JSON-RPC over POST',
+      authentication: 'Authorization: Bearer <sign-in token>, from POST /api/auth/login (phone + PIN). Tokens last 12 hours. Roles: owner, manager, engineer for procurement tools.',
+      outputSchema: 'buildcose://schemas/specialist-result/1.0 (MCP resource) and schemas/specialist-result.schema.json',
+      approvalTool: false, amberTested: false, note: 'Direct Amber integration has not yet been performed.' });
   });
   app.all('/mcp', (_req, res) => { res.status(405).json({ error: 'Use POST' }); });
 }

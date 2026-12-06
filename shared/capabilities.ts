@@ -1,4 +1,4 @@
-// The capability and limitations register for version 4.1, section by section against the master prompt.
+// The capability and limitations register for version 4.2, section by section against the master prompt.
 // The Limitations screen and docs/requirements-matrix.md are both made from this list.
 export const STATES = {
   T: 'Implemented and tested', U: 'Implemented but untested', P: 'Partially implemented', S: 'Simulated',

@@ -3,7 +3,7 @@
 import { squash, type Doc, type Evidence } from './docs.ts';
 import { policy, type Context, type SpecialistOutput } from './specialists.ts';
 
-export interface Conflict { vendor: string; between: string[]; text: string }
+export interface Conflict { vendor: string; between: string[]; text: string; evidence: Evidence[] }
 export interface Ranked {
   vendor: string; eligible: boolean; reasonsAgainst: string[]; openPoints: string[];
   quoted: number | null; levelled: number | null; latestArrival?: string; floatWeeks?: number;
@@ -79,12 +79,14 @@ export function verifyAndDecide(ctx: Context, outputs: Record<string, Specialist
   const priced = ranking.filter((r) => r.levelled != null);
   const cheapestQuoted = [...priced].sort((x, y) => x.quoted! - y.quoted!)[0];
   const cheapestLevelled = [...priced].sort((x, y) => x.levelled! - y.levelled!)[0];
+  // Every conflict carries the document lines behind it, taken from the specialists' own findings for that vendor.
+  const cite = (vendor: string, ...from: (typeof lev)[]) => from.flatMap((o) => o?.findings.filter((f) => f.vendor === vendor).flatMap((f) => f.evidence) ?? []).slice(0, 4);
   if (cheapestQuoted && cheapestLevelled && cheapestQuoted.vendor !== cheapestLevelled.vendor)
-    v.conflicts.push({ vendor: cheapestQuoted.vendor, between: ['quoted price', 'bid_leveling'], text: `${cheapestQuoted.vendor} has the lowest quoted price but ${cheapestLevelled.vendor} is lowest on the same scope.` });
+    v.conflicts.push({ vendor: cheapestQuoted.vendor, between: ['quoted price', 'bid_leveling'], evidence: [...cite(cheapestQuoted.vendor, lev), ...cite(cheapestLevelled.vendor, lev)].slice(0, 4), text: `${cheapestQuoted.vendor} has the lowest quoted price but ${cheapestLevelled.vendor} is lowest on the same scope.` });
   if (cheapestLevelled && !cheapestLevelled.eligible)
-    v.conflicts.push({ vendor: cheapestLevelled.vendor, between: ['bid_leveling', 'technical_compliance / delivery_risk / pre-qualification'], text: `${cheapestLevelled.vendor} is cheapest but is not eligible: ${cheapestLevelled.reasonsAgainst.join('; ')}.` });
+    v.conflicts.push({ vendor: cheapestLevelled.vendor, between: ['bid_leveling', 'technical_compliance / delivery_risk / pre-qualification'], evidence: cite(cheapestLevelled.vendor, com, del, pre), text: `${cheapestLevelled.vendor} is cheapest but is not eligible: ${cheapestLevelled.reasonsAgainst.join('; ')}.` });
   for (const f of del?.findings.filter((x) => x.code === 'lead_time_conflict') ?? [])
-    v.conflicts.push({ vendor: f.vendor, between: ['bid', 'datasheet'], text: f.text });
+    v.conflicts.push({ vendor: f.vendor, between: ['bid', 'datasheet'], evidence: f.evidence, text: f.text });
 
   const top = ranking.find((r) => r.eligible);
   const why: string[] = [];

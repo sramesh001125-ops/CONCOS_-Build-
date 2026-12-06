@@ -1,6 +1,11 @@
 // Add an entry here for every release, newest first. The app's What's New page, the tour and the PDF read this.
 // `screens` are route names; those screens are marked "Changed" in the tour. A test keeps package.json in step.
 export const CHANGELOG: { version: string; date: string; changes: { text: string; screens?: string[] }[] }[] = [
+  { version: '4.2', date: '2026-12-06', changes: [
+    { text: 'MCP interoperability verified with the official MCP SDK client and the official MCP Inspector: 32 checks, including discovery of all eight specialist tools, schema validation of every result, refusal without a token and refusal of a worker account. Amber has not connected.', screens: ['agents'] },
+    { text: 'Output schema is also served through MCP itself, and GET /api/mcp-info states the endpoint, transport and sign-in needs. A downloadable MCP integration guide for Kaya\'s technical team is on the Agentic AI screen.', screens: ['agents'] },
+    { text: 'Verification conflicts now carry the document lines behind them, so every finding has a source.' },
+  ] },
   { version: '4.1', date: '2026-12-06', changes: [
     { text: 'Eight procurement specialists can each be called on their own over MCP (bid package analysis, bid levelling, specification compliance, vendor pre-qualification, delivery risk, material requirements, independent verification, procurement plan). Every result has one published JSON schema and is checked against it.' },
     { text: 'Material requirements for a 7, 14 or 30 day horizon, with safety stock, approved indents not yet received, order-by date and what is missing.', screens: ['procureplan'] },

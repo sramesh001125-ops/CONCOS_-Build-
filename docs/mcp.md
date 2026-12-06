@@ -1,4 +1,6 @@
-# MCP (version 4.1)
+# MCP (version 4.2)
+
+Verification and Amber guide: [integration guide](mcp-integration-guide.md), [verification report](mcp-verification/verification-report.md). Run `node --import tsx scripts/mcp-verify.ts --inspector` to repeat. `GET /api/mcp-info` returns the endpoint and sign-in needs; the result schema is also the MCP resource `buildcose://schemas/specialist-result/1.0`.
 
 Endpoint: `POST /mcp` (Streamable HTTP, stateless). Header: `Authorization: Bearer <sign-in token>` from `POST /api/auth/login`. Tokens last 12 hours.
 
@@ -42,6 +44,4 @@ Material requirements: per material it returns total estimated need, planned use
 
 Model measurement: `POST /api/procure/measure` (owner; button on Bid documents) runs the sample package 3 times rule-based and, if `GEMINI_API_KEY` is set, 3 times model-assisted, reporting end-to-end time, model response time, tokens and estimated cost. Without a key the model part reports `blocked`. The per-million-token prices are configurable defaults (`GEMINI_PRICE_IN`, `GEMINI_PRICE_OUT`), not a verified price list.
 
-Tested with the official client library (tests/mcp.test.ts): discovery of all eight, each call, a fake citation caught, bad inputs and a worker account refused, no token refused, changed documents give a different ranking. **Amber was not connected.**
-
-Earlier tests with the official `@modelcontextprotocol/client` library (tests/mcp.test.ts). **Not tested with Amber or any other third-party agent product.**
+Tested with the official client library (tests/mcp.test.ts) and the official MCP Inspector (scripts/mcp-verify.ts): discovery of all eight, each call validated against the schema, a fake citation caught, bad inputs and a worker account refused, no token refused, changed documents give a different ranking. BuildCOSE is designed for Amber interoperability through MCP. External MCP client testing is documented separately. Direct Amber integration has not yet been performed.

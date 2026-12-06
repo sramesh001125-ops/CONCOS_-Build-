@@ -1,0 +1,853 @@
+{
+  "ranAt": "2026-12-06T14:24:25.527Z",
+  "client": "@modelcontextprotocol/client 2.4.0 (official MCP TypeScript SDK)",
+  "inspector": "@modelcontextprotocol/inspector, CLI mode",
+  "amberTested": false,
+  "statement": "BuildCOSE is designed for Amber interoperability through MCP. External MCP client testing is documented separately. Direct Amber integration has not yet been performed.",
+  "server": {
+    "name": "ramyos-buildcose",
+    "version": "4.2.0"
+  },
+  "capabilities": {
+    "resources": {
+      "listChanged": true
+    },
+    "tools": {
+      "listChanged": true
+    }
+  },
+  "connectionInfo": {
+    "server": "ramyos-buildcose",
+    "version": "4.2.0",
+    "endpoint": "http://127.0.0.1:34317/mcp",
+    "transport": "MCP Streamable HTTP, stateless, JSON-RPC over POST",
+    "authentication": "Authorization: Bearer <sign-in token>, from POST /api/auth/login (phone + PIN). Tokens last 12 hours. Roles: owner, manager, engineer for procurement tools.",
+    "outputSchema": "buildcose://schemas/specialist-result/1.0 (MCP resource) and schemas/specialist-result.schema.json",
+    "approvalTool": false,
+    "amberTested": false,
+    "note": "Direct Amber integration has not yet been performed."
+  },
+  "passed": 32,
+  "failed": 0,
+  "checks": [
+    {
+      "n": "Initialize handshake over Streamable HTTP",
+      "ok": true,
+      "detail": "{\"name\":\"ramyos-buildcose\",\"version\":\"4.2.0\"}"
+    },
+    {
+      "n": "No token is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": "A worker account cannot call a procurement tool",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": "All eight specialist tools are listed",
+      "ok": true,
+      "detail": "20 tools in total"
+    },
+    {
+      "n": "Every tool publishes an input schema",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": "No tool approves, pays or orders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": "Output schema is served as an MCP resource and matches the file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": "analyse_bid_package {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "18 ms, confidence 0, humanReviewRequired true"
+    },
+    {
+      "n": "analyse_bid_package {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
+      "ok": true,
+      "detail": "111 citations checked"
+    },
+    {
+      "n": "level_bids {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "19 ms, confidence 0.7, humanReviewRequired true"
+    },
+    {
+      "n": "level_bids {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
+      "ok": true,
+      "detail": "26 citations checked"
+    },
+    {
+      "n": "check_specification_compliance {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "7 ms, confidence 0.87, humanReviewRequired true"
+    },
+    {
+      "n": "check_specification_compliance {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
+      "ok": true,
+      "detail": "52 citations checked"
+    },
+    {
+      "n": "prequalify_vendor {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "6 ms, confidence 0.95, humanReviewRequired false"
+    },
+    {
+      "n": "prequalify_vendor {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
+      "ok": true,
+      "detail": "6 citations checked"
+    },
+    {
+      "n": "assess_delivery_risk {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "6 ms, confidence 0.85, humanReviewRequired true"
+    },
+    {
+      "n": "assess_delivery_risk {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
+      "ok": true,
+      "detail": "27 citations checked"
+    },
+    {
+      "n": "verify_procurement_findings {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "10 ms, confidence 0.85, humanReviewRequired false"
+    },
+    {
+      "n": "verify_procurement_findings {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
+      "ok": true,
+      "detail": "111 citations checked"
+    },
+    {
+      "n": "analyse_bid_package {\"sample\":\"beta-chiller\",\"goal\":\"Chiller package\"}: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "7 ms, confidence 0.95, humanReviewRequired true"
+    },
+    {
+      "n": "analyse_bid_package {\"sample\":\"beta-chiller\",\"goal\":\"Chiller package\"}: sources opened and none failed",
+      "ok": true,
+      "detail": "37 citations checked"
+    },
+    {
+      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "6 ms, confidence 0, humanReviewRequired true"
+    },
+    {
+      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: sources opened and none failed",
+      "ok": true,
+      "detail": "0 citations checked"
+    },
+    {
+      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "5 ms, confidence 0, humanReviewRequired true"
+    },
+    {
+      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: sources opened and none failed",
+      "ok": true,
+      "detail": "0 citations checked"
+    },
+    {
+      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "4 ms, confidence 0, humanReviewRequired true"
+    },
+    {
+      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: sources opened and none failed",
+      "ok": true,
+      "detail": "0 citations checked"
+    },
+    {
+      "n": "generate_procurement_plan returns a plan",
+      "ok": true,
+      "detail": "project, asOf, boqLines, materials, enquiries, lateOrders, workforce, cost, missing, method"
+    },
+    {
+      "n": "Invalid input (horizonDays 5) is rejected, not guessed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": "A fabricated citation is caught by verification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": "MCP Inspector (CLI) lists all eight tools",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "n": "MCP Inspector (CLI) calls assess_delivery_risk and the result validates",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_agents",
+      "description": "The specialist agents and what each one does.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "list_projects",
+      "description": "Projects of the signed-in organisation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "project_summary",
+      "description": "Dates, schedule progress and open items of one project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "boq_lines",
+      "description": "Bill of quantities of one project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "project_costs",
+      "description": "Contract value, budget, costs and what is missing, for one project. Owner, manager, accountant or auditor only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "workforce_search",
+      "description": "Workers who consented to be listed. Same rules as the search screen; no phone numbers or addresses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "maxWage": {
+            "type": "number"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "start_job",
+      "description": "Give a construction job in plain English. Returns findings with sources and confidence, and actions waiting for a person to approve.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "run_agent",
+      "description": "Run one specialist agent.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "agentId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "get_job",
+      "description": "State, log and proposed actions of a job.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "list_jobs",
+      "description": "Recent jobs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "resume_job",
+      "description": "Continue a paused or failed job, or check the records again. Actions are never repeated.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "recheck": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "procurement_plan",
+      "description": "Material need, stock, levelled quotations, vendor checks, delivery risk, workforce and verification checks for one project. Read only; ordering needs a person in the web screen.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "generate_procurement_plan",
+      "description": "Material need, stock, levelled quotations, vendor checks, delivery risk, workforce and verification checks for one project (same as procurement_plan). Read only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "analyse_bid_package",
+      "description": "Run all four document specialists on a bid package, then independently verify and rank the vendors. Returns the structured decision. Nothing is ordered.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "description": "Name of a built-in fictional sample: alpha-switchgear or beta-chiller",
+            "type": "string",
+            "maxLength": 60
+          },
+          "docs": {
+            "description": "Your own documents. Name them bid-*.md, spec.md, datasheet-*.md, vendors.csv, scope.csv, project.md, policy.md",
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 90
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              },
+              "required": [
+                "name",
+                "text"
+              ]
+            }
+          },
+          "goal": {
+            "description": "Plain words, e.g. \"Get the switchgear package, order by 2026-12-20, on site by 2027-03-01\"",
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "orderBy": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "requiredOnSite": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "useModel": {
+            "description": "Let the configured Gemini model read fields the rules could not. Default false (rule-based, no cost).",
+            "type": "boolean"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "level_bids",
+      "description": "Compare bids like for like. Give either bids[] (amount, lead days, priced or unpriced exclusions) or bid documents / a sample. An exclusion without a price makes the comparison incomplete; it is never guessed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "description": "Name of a built-in fictional sample: alpha-switchgear or beta-chiller",
+            "type": "string",
+            "maxLength": 60
+          },
+          "docs": {
+            "description": "Your own documents. Name them bid-*.md, spec.md, datasheet-*.md, vendors.csv, scope.csv, project.md, policy.md",
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 90
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              },
+              "required": [
+                "name",
+                "text"
+              ]
+            }
+          },
+          "goal": {
+            "description": "Plain words, e.g. \"Get the switchgear package, order by 2026-12-20, on site by 2027-03-01\"",
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "orderBy": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "requiredOnSite": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "useModel": {
+            "description": "Let the configured Gemini model read fields the rules could not. Default false (rule-based, no cost).",
+            "type": "boolean"
+          },
+          "bids": {
+            "minItems": 2,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "vendor": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "amount": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "leadDays": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3650
+                },
+                "exclusions": {
+                  "default": [],
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "item": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "cost": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "item",
+                      "cost"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "vendor",
+                "amount",
+                "leadDays"
+              ]
+            }
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "check_specification_compliance",
+      "description": "Compare each bid and datasheet with the specification line by line (numbers and units converted). A low price never overrides a mandatory deviation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "description": "Name of a built-in fictional sample: alpha-switchgear or beta-chiller",
+            "type": "string",
+            "maxLength": 60
+          },
+          "docs": {
+            "description": "Your own documents. Name them bid-*.md, spec.md, datasheet-*.md, vendors.csv, scope.csv, project.md, policy.md",
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 90
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              },
+              "required": [
+                "name",
+                "text"
+              ]
+            }
+          },
+          "goal": {
+            "description": "Plain words, e.g. \"Get the switchgear package, order by 2026-12-20, on site by 2027-03-01\"",
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "orderBy": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "requiredOnSite": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "useModel": {
+            "description": "Let the configured Gemini model read fields the rules could not. Default false (rule-based, no cost).",
+            "type": "boolean"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "prequalify_vendor",
+      "description": "Check each bidder against the vendor register and policy: licence, safety, litigation, past lateness. Returns pass, flag or fail with the row used.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "description": "Name of a built-in fictional sample: alpha-switchgear or beta-chiller",
+            "type": "string",
+            "maxLength": 60
+          },
+          "docs": {
+            "description": "Your own documents. Name them bid-*.md, spec.md, datasheet-*.md, vendors.csv, scope.csv, project.md, policy.md",
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 90
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              },
+              "required": [
+                "name",
+                "text"
+              ]
+            }
+          },
+          "goal": {
+            "description": "Plain words, e.g. \"Get the switchgear package, order by 2026-12-20, on site by 2027-03-01\"",
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "orderBy": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "requiredOnSite": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "useModel": {
+            "description": "Let the configured Gemini model read fields the rules could not. Default false (rule-based, no cost).",
+            "type": "boolean"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "assess_delivery_risk",
+      "description": "Compare lead times (bid, datasheet, review and shipping weeks) with the order and required-on-site dates. Float below zero is high risk. No probabilities are claimed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "description": "Name of a built-in fictional sample: alpha-switchgear or beta-chiller",
+            "type": "string",
+            "maxLength": 60
+          },
+          "docs": {
+            "description": "Your own documents. Name them bid-*.md, spec.md, datasheet-*.md, vendors.csv, scope.csv, project.md, policy.md",
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 90
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              },
+              "required": [
+                "name",
+                "text"
+              ]
+            }
+          },
+          "goal": {
+            "description": "Plain words, e.g. \"Get the switchgear package, order by 2026-12-20, on site by 2027-03-01\"",
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "orderBy": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "requiredOnSite": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "useModel": {
+            "description": "Let the configured Gemini model read fields the rules could not. Default false (rule-based, no cost).",
+            "type": "boolean"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "verify_procurement_findings",
+      "description": "Independent check. Re-opens every citation you supply (or all that the specialists produce for the documents), recomputes prices and looks for contradictions between specialists.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "description": "Name of a built-in fictional sample: alpha-switchgear or beta-chiller",
+            "type": "string",
+            "maxLength": 60
+          },
+          "docs": {
+            "description": "Your own documents. Name them bid-*.md, spec.md, datasheet-*.md, vendors.csv, scope.csv, project.md, policy.md",
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 90
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              },
+              "required": [
+                "name",
+                "text"
+              ]
+            }
+          },
+          "goal": {
+            "description": "Plain words, e.g. \"Get the switchgear package, order by 2026-12-20, on site by 2027-03-01\"",
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "orderBy": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "requiredOnSite": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "useModel": {
+            "description": "Let the configured Gemini model read fields the rules could not. Default false (rule-based, no cost).",
+            "type": "boolean"
+          },
+          "citations": {
+            "description": "Citations made by another agent, to be checked against the documents",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "doc": {
+                  "type": "string",
+                  "maxLength": 90
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "quote": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "doc",
+                "line",
+                "quote"
+              ]
+            }
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "calculate_material_requirements",
+      "description": "Material need for one project over a 7, 14 or 30 day horizon, from your stores and planning norms. Building-area norms, not a drawing take-off. Missing inputs are listed, not assumed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "horizonDays": {
+            "default": 14,
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 7
+              },
+              {
+                "type": "number",
+                "const": 14
+              },
+              {
+                "type": "number",
+                "const": 30
+              }
+            ]
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    }
+  ],
+  "inspectorSummary": {
+    "listToolsOutputChars": 20535,
+    "callOutputChars": 13670,
+    "list": true,
+    "call": true
+  }
+}

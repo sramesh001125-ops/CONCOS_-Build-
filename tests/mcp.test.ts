@@ -78,7 +78,7 @@ test('Changed documents change the answer; material tool states what is missing'
   const { readdirSync, readFileSync } = await import('node:fs');
   const dir = 'server/procure/samples/alpha-switchgear';
   const docs = readdirSync(dir).map((name) => ({ name, text: readFileSync(`${dir}/${name}`, 'utf8') }));
-  const owner = (await ok('/auth/register-org', { orgName: 'R', name: 'O', phone: '9600100021', pin: '123456' })).token;
+  const owner = (await ok('/auth/register-org', { orgName: 'R', name: 'O', phone: '9600100077', pin: '123456' })).token;
   const client = await connect(owner);
   const goal = 'Get the switchgear package, order by 2026-12-20, on site by 2027-03-01';
   const all: any = (await client.callTool({ name: 'analyse_bid_package', arguments: { docs, goal } })).structuredContent;
@@ -120,4 +120,20 @@ test('Results match the published JSON schema; measurement reports blocked witho
   const r: any = (await client.callTool({ name: 'calculate_material_requirements', arguments: { projectId: p.id, horizonDays: 30 } })).structuredContent;
   assert.ok(validate(r), JSON.stringify(validate.errors));
   assert.ok((r as any).calculated.lines.every((l: any) => 'safetyStock' in l && 'recommendedOrderBy' in l && 'approvedIndentNotYetReceived' in l));
+});
+
+test('Amber readiness: connection info, schema served over MCP, no secrets, every finding has a source', async () => {
+  const info: any = await (await fetch(`${base}/api/mcp-info`)).json();
+  assert.match(info.endpoint, /\/mcp$/); assert.match(info.transport, /Streamable HTTP/); assert.equal(info.approvalTool, false); assert.equal(info.amberTested, false);
+  assert.ok(!JSON.stringify(info).match(/token":|secret|password/i));
+  const owner = (await ok('/auth/register-org', { orgName: 'R', name: 'O', phone: '9600100088', pin: '123456' })).token;
+  const client = await connect(owner);
+  const res = await client.readResource({ uri: 'buildcose://schemas/specialist-result/1.0' });
+  const schema = JSON.parse((res.contents[0] as any).text);
+  assert.equal(schema.properties.schema.const, 'buildcose.specialist-result/1.0');
+  const out: any = await client.callTool({ name: 'verify_procurement_findings', arguments: { sample: 'alpha-switchgear', goal: 'Get the switchgear package, order by 2026-12-20, on site by 2027-03-01' } });
+  const conflicts = out.structuredContent.findings.filter((f: any) => f.code === 'conflict');
+  assert.ok(conflicts.length > 0);
+  for (const f of conflicts) assert.ok(f.evidence.length > 0, `conflict without a source: ${f.text}`);
+  assert.equal(client.getServerVersion()?.version, '4.2.0');
 });

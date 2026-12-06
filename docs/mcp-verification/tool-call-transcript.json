@@ -1,0 +1,2833 @@
+[
+  {
+    "call": {
+      "tool": "analyse_bid_package",
+      "arguments": {
+        "sample": "alpha-switchgear",
+        "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
+      }
+    },
+    "roundTripMs": 18,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "analyse_bid_package",
+      "agentId": "bid_package_conductor",
+      "jobId": "call_e8c53aa131",
+      "projectId": null,
+      "packageId": "switchgear",
+      "inputs": [
+        {
+          "name": "bid-a.md",
+          "sha": "30799299e61692a4"
+        },
+        {
+          "name": "bid-b.md",
+          "sha": "b713826e6911e4b6"
+        },
+        {
+          "name": "bid-c.md",
+          "sha": "f0b6f550610556cb"
+        },
+        {
+          "name": "bid-d.md",
+          "sha": "51f8bad0464c7be1"
+        },
+        {
+          "name": "datasheet-a.md",
+          "sha": "305444fee5203ef7"
+        },
+        {
+          "name": "datasheet-b.md",
+          "sha": "4ffd04fd09f6d88b"
+        },
+        {
+          "name": "datasheet-c.md",
+          "sha": "3f976c246a766973"
+        },
+        {
+          "name": "datasheet-d.md",
+          "sha": "8696abe1706a0da3"
+        },
+        {
+          "name": "policy.md",
+          "sha": "9d9e0cba37eefc02"
+        },
+        {
+          "name": "project.md",
+          "sha": "25b494f080202541"
+        },
+        {
+          "name": "scope.csv",
+          "sha": "f468f979fe0cc9a7"
+        },
+        {
+          "name": "spec.md",
+          "sha": "a3c6987380c24fa8"
+        },
+        {
+          "name": "vendors.csv",
+          "sha": "09078c73809bb2c0"
+        }
+      ],
+      "findings": [
+        {
+          "vendor": "Demo Electric C",
+          "code": "open_litigation",
+          "severity": "warn",
+          "text": "1 open legal case(s).",
+          "evidence": [
+            {
+              "doc": "vendors.csv",
+              "line": 4,
+              "quote": "Demo Electric C,2027-01-31,1.1,1,5,1"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Industries E",
+          "code": "registered_not_bidding",
+          "severity": "info",
+          "text": "In the register but has not bid.",
+          "evidence": [
+            {
+              "doc": "vendors.csv",
+              "line": 6,
+              "quote": "Demo Industries E,2028-09-30,0.7,0,3,0"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Power Systems A",
+          "code": "excluded_scope",
+          "severity": "warn",
+          "text": "commissioning is excluded; allowance 48000 added.",
+          "evidence": [
+            {
+              "doc": "bid-a.md",
+              "line": 10,
+              "quote": "Excluded: commissioning"
+            },
+            {
+              "doc": "scope.csv",
+              "line": 4,
+              "quote": "commissioning,48000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "delivery to site is not mentioned (possible hidden exclusion); allowance 22000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 3,
+              "quote": "delivery to site,22000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "excluded_scope",
+          "severity": "warn",
+          "text": "commissioning is excluded; allowance 48000 added.",
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 10,
+              "quote": "Excluded: commissioning"
+            },
+            {
+              "doc": "scope.csv",
+              "line": 4,
+              "quote": "commissioning,48000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "spare parts is not mentioned (possible hidden exclusion); allowance 12000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 5,
+              "quote": "spare parts,12000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "arithmetic_mismatch",
+          "severity": "block",
+          "text": "Price lines add up to 873000 but the stated total is 868000.",
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 3,
+              "quote": "Total price: USD 868,000"
+            },
+            {
+              "doc": "bid-b.md",
+              "line": 4,
+              "quote": "Line: Switchgear lineup | 845,000"
+            },
+            {
+              "doc": "bid-b.md",
+              "line": 5,
+              "quote": "Line: Testing | 28,000"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "condition",
+          "severity": "warn",
+          "text": "Condition: price subject to copper price change after 30 days",
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 11,
+              "quote": "Condition: price subject to copper price change after 30 days"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "commissioning is not mentioned (possible hidden exclusion); allowance 48000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 4,
+              "quote": "commissioning,48000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "spare parts is not mentioned (possible hidden exclusion); allowance 12000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 5,
+              "quote": "spare parts,12000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "spare parts is not mentioned (possible hidden exclusion); allowance 12000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 5,
+              "quote": "spare parts,12000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "deviates",
+          "severity": "block",
+          "text": "R2 Short circuit rating: offered \"50 kA\", required \"at least 65 kA\".",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 3,
+              "quote": "R2. Short circuit rating: at least 65 kA"
+            },
+            {
+              "doc": "datasheet-b.md",
+              "line": 4,
+              "quote": "Short circuit rating: 50 kA"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "deviates",
+          "severity": "block",
+          "text": "R5 Certification: offered \"UL 891\", required \"UL 1558\".",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 6,
+              "quote": "R5. Certification: UL 1558"
+            },
+            {
+              "doc": "datasheet-c.md",
+              "line": 7,
+              "quote": "Certification: UL 891"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "missing",
+          "severity": "warn",
+          "text": "R6 Site noise level: no value in the datasheet.",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 7,
+              "quote": "R6. Site noise level: at most 70 dB"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "missing",
+          "severity": "warn",
+          "text": "R6 Site noise level: no value in the datasheet.",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 7,
+              "quote": "R6. Site noise level: at most 70 dB"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Power Systems A",
+          "code": "late",
+          "severity": "block",
+          "text": "Latest arrival 2027-06-27 is 16.9 weeks after the required date 2027-03-01.",
+          "evidence": [
+            {
+              "doc": "bid-a.md",
+              "line": 6,
+              "quote": "Delivery: 18-22 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "late",
+          "severity": "block",
+          "text": "Latest arrival 2027-06-13 is 14.9 weeks after the required date 2027-03-01.",
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 6,
+              "quote": "Delivery: 20 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "late_history",
+          "severity": "warn",
+          "text": "Late on 50% of past orders.",
+          "evidence": [
+            {
+              "doc": "vendors.csv",
+              "line": 3,
+              "quote": "Demo Switchgear B,2028-06-30,1.4,0,8,4"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "late",
+          "severity": "block",
+          "text": "Latest arrival 2027-08-22 is 24.9 weeks after the required date 2027-03-01.",
+          "evidence": [
+            {
+              "doc": "bid-c.md",
+              "line": 4,
+              "quote": "Delivery: 24-30 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "lead_time_conflict",
+          "severity": "warn",
+          "text": "Bid says 20-24 weeks but the datasheet says 26 weeks. The longer figure is used.",
+          "evidence": [
+            {
+              "doc": "bid-d.md",
+              "line": 4,
+              "quote": "Delivery: 20-24 weeks"
+            },
+            {
+              "doc": "datasheet-d.md",
+              "line": 8,
+              "quote": "Lead time: 26 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "late",
+          "severity": "block",
+          "text": "Latest arrival 2027-07-25 is 20.9 weeks after the required date 2027-03-01.",
+          "evidence": [
+            {
+              "doc": "bid-d.md",
+              "line": 4,
+              "quote": "Delivery: 20-24 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        }
+      ],
+      "calculated": {
+        "recommended": null,
+        "ranking": [
+          {
+            "vendor": "Demo Electric C",
+            "eligible": false,
+            "reasonsAgainst": [
+              "1 specification deviation(s)",
+              "arrives 24.9 week(s) late"
+            ],
+            "openPoints": [
+              "pre-qualification flag",
+              "1 requirement(s) not evidenced",
+              "scope item not mentioned"
+            ],
+            "quoted": 799000,
+            "levelled": 859000,
+            "latestArrival": "2027-08-22",
+            "floatWeeks": -24.9,
+            "prequalification": "flag",
+            "deviations": 1,
+            "missing": 1
+          },
+          {
+            "vendor": "Demo Switchgear B",
+            "eligible": false,
+            "reasonsAgainst": [
+              "1 specification deviation(s)",
+              "arrives 14.9 week(s) late"
+            ],
+            "openPoints": [
+              "scope item not mentioned",
+              "price lines do not match the total",
+              "conditional price"
+            ],
+            "quoted": 868000,
+            "levelled": 950000,
+            "latestArrival": "2027-06-13",
+            "floatWeeks": -14.9,
+            "prequalification": "pass",
+            "deviations": 1,
+            "missing": 0
+          },
+          {
+            "vendor": "Demo Controls D",
+            "eligible": false,
+            "reasonsAgainst": [
+              "arrives 20.9 week(s) late"
+            ],
+            "openPoints": [
+              "1 requirement(s) not evidenced",
+              "scope item not mentioned"
+            ],
+            "quoted": 945000,
+            "levelled": 957000,
+            "latestArrival": "2027-07-25",
+            "floatWeeks": -20.9,
+            "prequalification": "pass",
+            "deviations": 0,
+            "missing": 1
+          },
+          {
+            "vendor": "Demo Power Systems A",
+            "eligible": false,
+            "reasonsAgainst": [
+              "arrives 16.9 week(s) late"
+            ],
+            "openPoints": [],
+            "quoted": 912000,
+            "levelled": 960000,
+            "latestArrival": "2027-06-27",
+            "floatWeeks": -16.9,
+            "prequalification": "pass",
+            "deviations": 0,
+            "missing": 0
+          }
+        ],
+        "verification": {
+          "citationsChecked": 111,
+          "citationsFailed": [],
+          "recomputed": 4,
+          "arithmeticFailed": [],
+          "conflicts": [
+            {
+              "vendor": "Demo Electric C",
+              "between": [
+                "bid_leveling",
+                "technical_compliance / delivery_risk / pre-qualification"
+              ],
+              "evidence": [
+                {
+                  "doc": "spec.md",
+                  "line": 6,
+                  "quote": "R5. Certification: UL 1558"
+                },
+                {
+                  "doc": "datasheet-c.md",
+                  "line": 7,
+                  "quote": "Certification: UL 891"
+                },
+                {
+                  "doc": "spec.md",
+                  "line": 7,
+                  "quote": "R6. Site noise level: at most 70 dB"
+                },
+                {
+                  "doc": "bid-c.md",
+                  "line": 4,
+                  "quote": "Delivery: 24-30 weeks"
+                }
+              ],
+              "text": "Demo Electric C is cheapest but is not eligible: 1 specification deviation(s); arrives 24.9 week(s) late."
+            },
+            {
+              "vendor": "Demo Controls D",
+              "between": [
+                "bid",
+                "datasheet"
+              ],
+              "evidence": [
+                {
+                  "doc": "bid-d.md",
+                  "line": 4,
+                  "quote": "Delivery: 20-24 weeks"
+                },
+                {
+                  "doc": "datasheet-d.md",
+                  "line": 8,
+                  "quote": "Lead time: 26 weeks"
+                }
+              ],
+              "text": "Bid says 20-24 weeks but the datasheet says 26 weeks. The longer figure is used."
+            }
+          ]
+        }
+      },
+      "units": {
+        "currency": "USD",
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 111,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0,
+      "confidenceMethod": "Starts at 0.95; each open point on the recommended vendor, each unresolved conflict, any failed citation or arithmetic check, and a budget overrun reduce it.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [
+        "Demo Switchgear B: ask which price is right (873000 or 868000)"
+      ],
+      "warnings": [
+        "No vendor passes every check, so no award is recommended."
+      ],
+      "recommendedActions": [
+        "No award recommended: resolve the missing points"
+      ],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 10,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.",
+      "why": [
+        "No vendor passes every check, so no award is recommended."
+      ],
+      "needsHumanReview": true
+    }
+  },
+  {
+    "call": {
+      "tool": "level_bids",
+      "arguments": {
+        "sample": "alpha-switchgear",
+        "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
+      }
+    },
+    "roundTripMs": 19,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "level_bids",
+      "agentId": "bid_leveling",
+      "jobId": "call_bc81150626",
+      "projectId": null,
+      "packageId": "switchgear",
+      "inputs": [
+        {
+          "name": "bid-a.md",
+          "sha": "30799299e61692a4"
+        },
+        {
+          "name": "bid-b.md",
+          "sha": "b713826e6911e4b6"
+        },
+        {
+          "name": "bid-c.md",
+          "sha": "f0b6f550610556cb"
+        },
+        {
+          "name": "bid-d.md",
+          "sha": "51f8bad0464c7be1"
+        },
+        {
+          "name": "datasheet-a.md",
+          "sha": "305444fee5203ef7"
+        },
+        {
+          "name": "datasheet-b.md",
+          "sha": "4ffd04fd09f6d88b"
+        },
+        {
+          "name": "datasheet-c.md",
+          "sha": "3f976c246a766973"
+        },
+        {
+          "name": "datasheet-d.md",
+          "sha": "8696abe1706a0da3"
+        },
+        {
+          "name": "policy.md",
+          "sha": "9d9e0cba37eefc02"
+        },
+        {
+          "name": "project.md",
+          "sha": "25b494f080202541"
+        },
+        {
+          "name": "scope.csv",
+          "sha": "f468f979fe0cc9a7"
+        },
+        {
+          "name": "spec.md",
+          "sha": "a3c6987380c24fa8"
+        },
+        {
+          "name": "vendors.csv",
+          "sha": "09078c73809bb2c0"
+        }
+      ],
+      "findings": [
+        {
+          "vendor": "Demo Power Systems A",
+          "code": "excluded_scope",
+          "severity": "warn",
+          "text": "commissioning is excluded; allowance 48000 added.",
+          "evidence": [
+            {
+              "doc": "bid-a.md",
+              "line": 10,
+              "quote": "Excluded: commissioning"
+            },
+            {
+              "doc": "scope.csv",
+              "line": 4,
+              "quote": "commissioning,48000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "delivery to site is not mentioned (possible hidden exclusion); allowance 22000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 3,
+              "quote": "delivery to site,22000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "excluded_scope",
+          "severity": "warn",
+          "text": "commissioning is excluded; allowance 48000 added.",
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 10,
+              "quote": "Excluded: commissioning"
+            },
+            {
+              "doc": "scope.csv",
+              "line": 4,
+              "quote": "commissioning,48000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "spare parts is not mentioned (possible hidden exclusion); allowance 12000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 5,
+              "quote": "spare parts,12000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "arithmetic_mismatch",
+          "severity": "block",
+          "text": "Price lines add up to 873000 but the stated total is 868000.",
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 3,
+              "quote": "Total price: USD 868,000"
+            },
+            {
+              "doc": "bid-b.md",
+              "line": 4,
+              "quote": "Line: Switchgear lineup | 845,000"
+            },
+            {
+              "doc": "bid-b.md",
+              "line": 5,
+              "quote": "Line: Testing | 28,000"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "condition",
+          "severity": "warn",
+          "text": "Condition: price subject to copper price change after 30 days",
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 11,
+              "quote": "Condition: price subject to copper price change after 30 days"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "commissioning is not mentioned (possible hidden exclusion); allowance 48000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 4,
+              "quote": "commissioning,48000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "spare parts is not mentioned (possible hidden exclusion); allowance 12000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 5,
+              "quote": "spare parts,12000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "spare parts is not mentioned (possible hidden exclusion); allowance 12000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 5,
+              "quote": "spare parts,12000,synthetic estimator allowance"
+            }
+          ]
+        }
+      ],
+      "calculated": {
+        "vendors": {
+          "Demo Power Systems A": {
+            "quoted": 912000,
+            "levelled": 960000,
+            "allowances": [
+              {
+                "item": "commissioning",
+                "amount": 48000,
+                "reason": "excluded",
+                "evidence": [
+                  {
+                    "doc": "bid-a.md",
+                    "line": 10,
+                    "quote": "Excluded: commissioning"
+                  },
+                  {
+                    "doc": "scope.csv",
+                    "line": 4,
+                    "quote": "commissioning,48000,synthetic estimator allowance"
+                  }
+                ]
+              }
+            ],
+            "validUntil": "2027-04-30",
+            "warranty": "24 months",
+            "priceEvidence": {
+              "doc": "bid-a.md",
+              "line": 3,
+              "quote": "Total price: USD 912,000"
+            },
+            "readBy": "parser"
+          },
+          "Demo Switchgear B": {
+            "quoted": 868000,
+            "levelled": 950000,
+            "allowances": [
+              {
+                "item": "delivery to site",
+                "amount": 22000,
+                "reason": "not mentioned",
+                "evidence": [
+                  {
+                    "doc": "scope.csv",
+                    "line": 3,
+                    "quote": "delivery to site,22000,synthetic estimator allowance"
+                  }
+                ]
+              },
+              {
+                "item": "commissioning",
+                "amount": 48000,
+                "reason": "excluded",
+                "evidence": [
+                  {
+                    "doc": "bid-b.md",
+                    "line": 10,
+                    "quote": "Excluded: commissioning"
+                  },
+                  {
+                    "doc": "scope.csv",
+                    "line": 4,
+                    "quote": "commissioning,48000,synthetic estimator allowance"
+                  }
+                ]
+              },
+              {
+                "item": "spare parts",
+                "amount": 12000,
+                "reason": "not mentioned",
+                "evidence": [
+                  {
+                    "doc": "scope.csv",
+                    "line": 5,
+                    "quote": "spare parts,12000,synthetic estimator allowance"
+                  }
+                ]
+              }
+            ],
+            "validUntil": "2027-02-28",
+            "warranty": "12 months",
+            "priceEvidence": {
+              "doc": "bid-b.md",
+              "line": 3,
+              "quote": "Total price: USD 868,000"
+            },
+            "readBy": "parser"
+          },
+          "Demo Electric C": {
+            "quoted": 799000,
+            "levelled": 859000,
+            "allowances": [
+              {
+                "item": "commissioning",
+                "amount": 48000,
+                "reason": "not mentioned",
+                "evidence": [
+                  {
+                    "doc": "scope.csv",
+                    "line": 4,
+                    "quote": "commissioning,48000,synthetic estimator allowance"
+                  }
+                ]
+              },
+              {
+                "item": "spare parts",
+                "amount": 12000,
+                "reason": "not mentioned",
+                "evidence": [
+                  {
+                    "doc": "scope.csv",
+                    "line": 5,
+                    "quote": "spare parts,12000,synthetic estimator allowance"
+                  }
+                ]
+              }
+            ],
+            "validUntil": "2027-05-31",
+            "warranty": "18 months",
+            "priceEvidence": {
+              "doc": "bid-c.md",
+              "line": 3,
+              "quote": "Total price: USD 799,000"
+            },
+            "readBy": "parser"
+          },
+          "Demo Controls D": {
+            "quoted": 945000,
+            "levelled": 957000,
+            "allowances": [
+              {
+                "item": "spare parts",
+                "amount": 12000,
+                "reason": "not mentioned",
+                "evidence": [
+                  {
+                    "doc": "scope.csv",
+                    "line": 5,
+                    "quote": "spare parts,12000,synthetic estimator allowance"
+                  }
+                ]
+              }
+            ],
+            "validUntil": "2027-04-15",
+            "warranty": "24 months",
+            "priceEvidence": {
+              "doc": "bid-d.md",
+              "line": 3,
+              "quote": "Total price: USD 945,000"
+            },
+            "readBy": "parser"
+          }
+        },
+        "specialistStatus": "needs_human"
+      },
+      "units": {
+        "currency": "USD",
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 26,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0.7,
+      "confidenceMethod": "Starts at 0.90 and loses points for each unreadable price, missing date, conflicting source or failed citation; see findings and missingInformation. Arithmetic is recomputed by verify_procurement_findings.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [
+        "Demo Switchgear B: ask which price is right (873000 or 868000)"
+      ],
+      "warnings": [],
+      "recommendedActions": [
+        "Ask: Demo Switchgear B: ask which price is right (873000 or 868000)"
+      ],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 1,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.",
+      "specialistVersion": "1.0"
+    }
+  },
+  {
+    "call": {
+      "tool": "check_specification_compliance",
+      "arguments": {
+        "sample": "alpha-switchgear",
+        "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
+      }
+    },
+    "roundTripMs": 7,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "check_specification_compliance",
+      "agentId": "technical_compliance",
+      "jobId": "call_29ca2029bb",
+      "projectId": null,
+      "packageId": "switchgear",
+      "inputs": [
+        {
+          "name": "bid-a.md",
+          "sha": "30799299e61692a4"
+        },
+        {
+          "name": "bid-b.md",
+          "sha": "b713826e6911e4b6"
+        },
+        {
+          "name": "bid-c.md",
+          "sha": "f0b6f550610556cb"
+        },
+        {
+          "name": "bid-d.md",
+          "sha": "51f8bad0464c7be1"
+        },
+        {
+          "name": "datasheet-a.md",
+          "sha": "305444fee5203ef7"
+        },
+        {
+          "name": "datasheet-b.md",
+          "sha": "4ffd04fd09f6d88b"
+        },
+        {
+          "name": "datasheet-c.md",
+          "sha": "3f976c246a766973"
+        },
+        {
+          "name": "datasheet-d.md",
+          "sha": "8696abe1706a0da3"
+        },
+        {
+          "name": "policy.md",
+          "sha": "9d9e0cba37eefc02"
+        },
+        {
+          "name": "project.md",
+          "sha": "25b494f080202541"
+        },
+        {
+          "name": "scope.csv",
+          "sha": "f468f979fe0cc9a7"
+        },
+        {
+          "name": "spec.md",
+          "sha": "a3c6987380c24fa8"
+        },
+        {
+          "name": "vendors.csv",
+          "sha": "09078c73809bb2c0"
+        }
+      ],
+      "findings": [
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "deviates",
+          "severity": "block",
+          "text": "R2 Short circuit rating: offered \"50 kA\", required \"at least 65 kA\".",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 3,
+              "quote": "R2. Short circuit rating: at least 65 kA"
+            },
+            {
+              "doc": "datasheet-b.md",
+              "line": 4,
+              "quote": "Short circuit rating: 50 kA"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "deviates",
+          "severity": "block",
+          "text": "R5 Certification: offered \"UL 891\", required \"UL 1558\".",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 6,
+              "quote": "R5. Certification: UL 1558"
+            },
+            {
+              "doc": "datasheet-c.md",
+              "line": 7,
+              "quote": "Certification: UL 891"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "missing",
+          "severity": "warn",
+          "text": "R6 Site noise level: no value in the datasheet.",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 7,
+              "quote": "R6. Site noise level: at most 70 dB"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "missing",
+          "severity": "warn",
+          "text": "R6 Site noise level: no value in the datasheet.",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 7,
+              "quote": "R6. Site noise level: at most 70 dB"
+            }
+          ]
+        }
+      ],
+      "calculated": {
+        "vendors": {
+          "Demo Power Systems A": {
+            "rows": [
+              {
+                "id": "R1",
+                "requirement": "Rated voltage",
+                "required": "480 V",
+                "offered": "480 V",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 2,
+                    "quote": "R1. Rated voltage: 480 V"
+                  },
+                  {
+                    "doc": "datasheet-a.md",
+                    "line": 3,
+                    "quote": "Rated voltage: 480 V"
+                  }
+                ]
+              },
+              {
+                "id": "R2",
+                "requirement": "Short circuit rating",
+                "required": "at least 65 kA",
+                "offered": "65 kA",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 3,
+                    "quote": "R2. Short circuit rating: at least 65 kA"
+                  },
+                  {
+                    "doc": "datasheet-a.md",
+                    "line": 4,
+                    "quote": "Short circuit rating: 65 kA"
+                  }
+                ]
+              },
+              {
+                "id": "R3",
+                "requirement": "Main bus rating",
+                "required": "at least 4000 A",
+                "offered": "4000 A",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 4,
+                    "quote": "R3. Main bus rating: at least 4000 A"
+                  },
+                  {
+                    "doc": "datasheet-a.md",
+                    "line": 5,
+                    "quote": "Main bus rating: 4000 A"
+                  }
+                ]
+              },
+              {
+                "id": "R4",
+                "requirement": "Enclosure",
+                "required": "NEMA 1",
+                "offered": "NEMA 1",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 5,
+                    "quote": "R4. Enclosure: NEMA 1"
+                  },
+                  {
+                    "doc": "datasheet-a.md",
+                    "line": 6,
+                    "quote": "Enclosure: NEMA 1"
+                  }
+                ]
+              },
+              {
+                "id": "R5",
+                "requirement": "Certification",
+                "required": "UL 1558",
+                "offered": "UL 1558",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 6,
+                    "quote": "R5. Certification: UL 1558"
+                  },
+                  {
+                    "doc": "datasheet-a.md",
+                    "line": 7,
+                    "quote": "Certification: UL 1558"
+                  }
+                ]
+              },
+              {
+                "id": "R6",
+                "requirement": "Site noise level",
+                "required": "at most 70 dB",
+                "offered": "66 dB",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 7,
+                    "quote": "R6. Site noise level: at most 70 dB"
+                  },
+                  {
+                    "doc": "datasheet-a.md",
+                    "line": 8,
+                    "quote": "Site noise level: 66 dB"
+                  }
+                ]
+              }
+            ],
+            "complies": 6,
+            "deviates": 0,
+            "open": 0
+          },
+          "Demo Switchgear B": {
+            "rows": [
+              {
+                "id": "R1",
+                "requirement": "Rated voltage",
+                "required": "480 V",
+                "offered": "480 V",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 2,
+                    "quote": "R1. Rated voltage: 480 V"
+                  },
+                  {
+                    "doc": "datasheet-b.md",
+                    "line": 3,
+                    "quote": "Rated voltage: 480 V"
+                  }
+                ]
+              },
+              {
+                "id": "R2",
+                "requirement": "Short circuit rating",
+                "required": "at least 65 kA",
+                "offered": "50 kA",
+                "status": "deviates",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 3,
+                    "quote": "R2. Short circuit rating: at least 65 kA"
+                  },
+                  {
+                    "doc": "datasheet-b.md",
+                    "line": 4,
+                    "quote": "Short circuit rating: 50 kA"
+                  }
+                ]
+              },
+              {
+                "id": "R3",
+                "requirement": "Main bus rating",
+                "required": "at least 4000 A",
+                "offered": "4000 A",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 4,
+                    "quote": "R3. Main bus rating: at least 4000 A"
+                  },
+                  {
+                    "doc": "datasheet-b.md",
+                    "line": 5,
+                    "quote": "Main bus rating: 4000 A"
+                  }
+                ]
+              },
+              {
+                "id": "R4",
+                "requirement": "Enclosure",
+                "required": "NEMA 1",
+                "offered": "NEMA 1",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 5,
+                    "quote": "R4. Enclosure: NEMA 1"
+                  },
+                  {
+                    "doc": "datasheet-b.md",
+                    "line": 6,
+                    "quote": "Enclosure: NEMA 1"
+                  }
+                ]
+              },
+              {
+                "id": "R5",
+                "requirement": "Certification",
+                "required": "UL 1558",
+                "offered": "UL 1558",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 6,
+                    "quote": "R5. Certification: UL 1558"
+                  },
+                  {
+                    "doc": "datasheet-b.md",
+                    "line": 7,
+                    "quote": "Certification: UL 1558"
+                  }
+                ]
+              },
+              {
+                "id": "R6",
+                "requirement": "Site noise level",
+                "required": "at most 70 dB",
+                "offered": "68 dB",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 7,
+                    "quote": "R6. Site noise level: at most 70 dB"
+                  },
+                  {
+                    "doc": "datasheet-b.md",
+                    "line": 8,
+                    "quote": "Site noise level: 68 dB"
+                  }
+                ]
+              }
+            ],
+            "complies": 5,
+            "deviates": 1,
+            "open": 0
+          },
+          "Demo Electric C": {
+            "rows": [
+              {
+                "id": "R1",
+                "requirement": "Rated voltage",
+                "required": "480 V",
+                "offered": "480 V",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 2,
+                    "quote": "R1. Rated voltage: 480 V"
+                  },
+                  {
+                    "doc": "datasheet-c.md",
+                    "line": 3,
+                    "quote": "Rated voltage: 480 V"
+                  }
+                ]
+              },
+              {
+                "id": "R2",
+                "requirement": "Short circuit rating",
+                "required": "at least 65 kA",
+                "offered": "65 kA",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 3,
+                    "quote": "R2. Short circuit rating: at least 65 kA"
+                  },
+                  {
+                    "doc": "datasheet-c.md",
+                    "line": 4,
+                    "quote": "Short circuit rating: 65 kA"
+                  }
+                ]
+              },
+              {
+                "id": "R3",
+                "requirement": "Main bus rating",
+                "required": "at least 4000 A",
+                "offered": "4000 A",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 4,
+                    "quote": "R3. Main bus rating: at least 4000 A"
+                  },
+                  {
+                    "doc": "datasheet-c.md",
+                    "line": 5,
+                    "quote": "Main bus rating: 4000 A"
+                  }
+                ]
+              },
+              {
+                "id": "R4",
+                "requirement": "Enclosure",
+                "required": "NEMA 1",
+                "offered": "NEMA 1",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 5,
+                    "quote": "R4. Enclosure: NEMA 1"
+                  },
+                  {
+                    "doc": "datasheet-c.md",
+                    "line": 6,
+                    "quote": "Enclosure: NEMA 1"
+                  }
+                ]
+              },
+              {
+                "id": "R5",
+                "requirement": "Certification",
+                "required": "UL 1558",
+                "offered": "UL 891",
+                "status": "deviates",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 6,
+                    "quote": "R5. Certification: UL 1558"
+                  },
+                  {
+                    "doc": "datasheet-c.md",
+                    "line": 7,
+                    "quote": "Certification: UL 891"
+                  }
+                ]
+              },
+              {
+                "id": "R6",
+                "requirement": "Site noise level",
+                "required": "at most 70 dB",
+                "offered": null,
+                "status": "missing",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 7,
+                    "quote": "R6. Site noise level: at most 70 dB"
+                  }
+                ]
+              }
+            ],
+            "complies": 4,
+            "deviates": 1,
+            "open": 1
+          },
+          "Demo Controls D": {
+            "rows": [
+              {
+                "id": "R1",
+                "requirement": "Rated voltage",
+                "required": "480 V",
+                "offered": "480 V",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 2,
+                    "quote": "R1. Rated voltage: 480 V"
+                  },
+                  {
+                    "doc": "datasheet-d.md",
+                    "line": 3,
+                    "quote": "Rated voltage: 480 V"
+                  }
+                ]
+              },
+              {
+                "id": "R2",
+                "requirement": "Short circuit rating",
+                "required": "at least 65 kA",
+                "offered": "100 kA",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 3,
+                    "quote": "R2. Short circuit rating: at least 65 kA"
+                  },
+                  {
+                    "doc": "datasheet-d.md",
+                    "line": 4,
+                    "quote": "Short circuit rating: 100 kA"
+                  }
+                ]
+              },
+              {
+                "id": "R3",
+                "requirement": "Main bus rating",
+                "required": "at least 4000 A",
+                "offered": "5000 A",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 4,
+                    "quote": "R3. Main bus rating: at least 4000 A"
+                  },
+                  {
+                    "doc": "datasheet-d.md",
+                    "line": 5,
+                    "quote": "Main bus rating: 5000 A"
+                  }
+                ]
+              },
+              {
+                "id": "R4",
+                "requirement": "Enclosure",
+                "required": "NEMA 1",
+                "offered": "NEMA 1",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 5,
+                    "quote": "R4. Enclosure: NEMA 1"
+                  },
+                  {
+                    "doc": "datasheet-d.md",
+                    "line": 6,
+                    "quote": "Enclosure: NEMA 1"
+                  }
+                ]
+              },
+              {
+                "id": "R5",
+                "requirement": "Certification",
+                "required": "UL 1558",
+                "offered": "UL 1558",
+                "status": "complies",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 6,
+                    "quote": "R5. Certification: UL 1558"
+                  },
+                  {
+                    "doc": "datasheet-d.md",
+                    "line": 7,
+                    "quote": "Certification: UL 1558"
+                  }
+                ]
+              },
+              {
+                "id": "R6",
+                "requirement": "Site noise level",
+                "required": "at most 70 dB",
+                "offered": null,
+                "status": "missing",
+                "evidence": [
+                  {
+                    "doc": "spec.md",
+                    "line": 7,
+                    "quote": "R6. Site noise level: at most 70 dB"
+                  }
+                ]
+              }
+            ],
+            "complies": 5,
+            "deviates": 0,
+            "open": 1
+          }
+        },
+        "specialistStatus": "ok"
+      },
+      "units": {
+        "currency": "USD",
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 52,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0.87,
+      "confidenceMethod": "Starts at 0.90 and loses points for each unreadable price, missing date, conflicting source or failed citation; see findings and missingInformation.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [],
+      "warnings": [],
+      "recommendedActions": [],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 2,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.",
+      "specialistVersion": "1.0"
+    }
+  },
+  {
+    "call": {
+      "tool": "prequalify_vendor",
+      "arguments": {
+        "sample": "alpha-switchgear",
+        "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
+      }
+    },
+    "roundTripMs": 6,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "prequalify_vendor",
+      "agentId": "vendor_prequalification",
+      "jobId": "call_de2ffe77d3",
+      "projectId": null,
+      "packageId": "switchgear",
+      "inputs": [
+        {
+          "name": "bid-a.md",
+          "sha": "30799299e61692a4"
+        },
+        {
+          "name": "bid-b.md",
+          "sha": "b713826e6911e4b6"
+        },
+        {
+          "name": "bid-c.md",
+          "sha": "f0b6f550610556cb"
+        },
+        {
+          "name": "bid-d.md",
+          "sha": "51f8bad0464c7be1"
+        },
+        {
+          "name": "datasheet-a.md",
+          "sha": "305444fee5203ef7"
+        },
+        {
+          "name": "datasheet-b.md",
+          "sha": "4ffd04fd09f6d88b"
+        },
+        {
+          "name": "datasheet-c.md",
+          "sha": "3f976c246a766973"
+        },
+        {
+          "name": "datasheet-d.md",
+          "sha": "8696abe1706a0da3"
+        },
+        {
+          "name": "policy.md",
+          "sha": "9d9e0cba37eefc02"
+        },
+        {
+          "name": "project.md",
+          "sha": "25b494f080202541"
+        },
+        {
+          "name": "scope.csv",
+          "sha": "f468f979fe0cc9a7"
+        },
+        {
+          "name": "spec.md",
+          "sha": "a3c6987380c24fa8"
+        },
+        {
+          "name": "vendors.csv",
+          "sha": "09078c73809bb2c0"
+        }
+      ],
+      "findings": [
+        {
+          "vendor": "Demo Electric C",
+          "code": "open_litigation",
+          "severity": "warn",
+          "text": "1 open legal case(s).",
+          "evidence": [
+            {
+              "doc": "vendors.csv",
+              "line": 4,
+              "quote": "Demo Electric C,2027-01-31,1.1,1,5,1"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Industries E",
+          "code": "registered_not_bidding",
+          "severity": "info",
+          "text": "In the register but has not bid.",
+          "evidence": [
+            {
+              "doc": "vendors.csv",
+              "line": 6,
+              "quote": "Demo Industries E,2028-09-30,0.7,0,3,0"
+            }
+          ]
+        }
+      ],
+      "calculated": {
+        "vendors": {
+          "Demo Power Systems A": {
+            "verdict": "pass",
+            "known": true,
+            "lateRate": 0.08,
+            "pastOrders": 12,
+            "registerRow": {
+              "doc": "vendors.csv",
+              "line": 2,
+              "quote": "Demo Power Systems A,2028-12-31,0.9,0,12,1"
+            }
+          },
+          "Demo Switchgear B": {
+            "verdict": "pass",
+            "known": true,
+            "lateRate": 0.5,
+            "pastOrders": 8,
+            "registerRow": {
+              "doc": "vendors.csv",
+              "line": 3,
+              "quote": "Demo Switchgear B,2028-06-30,1.4,0,8,4"
+            }
+          },
+          "Demo Electric C": {
+            "verdict": "flag",
+            "known": true,
+            "lateRate": 0.2,
+            "pastOrders": 5,
+            "registerRow": {
+              "doc": "vendors.csv",
+              "line": 4,
+              "quote": "Demo Electric C,2027-01-31,1.1,1,5,1"
+            }
+          },
+          "Demo Controls D": {
+            "verdict": "pass",
+            "known": true,
+            "lateRate": 0,
+            "pastOrders": 6,
+            "registerRow": {
+              "doc": "vendors.csv",
+              "line": 5,
+              "quote": "Demo Controls D,2029-03-31,1.0,0,6,0"
+            }
+          }
+        },
+        "specialistStatus": "ok"
+      },
+      "units": {
+        "currency": "USD",
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 6,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0.95,
+      "confidenceMethod": "Starts at 0.90 and loses points for each unreadable price, missing date, conflicting source or failed citation; see findings and missingInformation.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [],
+      "warnings": [],
+      "recommendedActions": [],
+      "humanReviewRequired": false,
+      "execution": {
+        "status": "completed",
+        "serverMs": 1,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.",
+      "specialistVersion": "1.0"
+    }
+  },
+  {
+    "call": {
+      "tool": "assess_delivery_risk",
+      "arguments": {
+        "sample": "alpha-switchgear",
+        "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
+      }
+    },
+    "roundTripMs": 6,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "assess_delivery_risk",
+      "agentId": "delivery_risk",
+      "jobId": "call_f46ef75f8b",
+      "projectId": null,
+      "packageId": "switchgear",
+      "inputs": [
+        {
+          "name": "bid-a.md",
+          "sha": "30799299e61692a4"
+        },
+        {
+          "name": "bid-b.md",
+          "sha": "b713826e6911e4b6"
+        },
+        {
+          "name": "bid-c.md",
+          "sha": "f0b6f550610556cb"
+        },
+        {
+          "name": "bid-d.md",
+          "sha": "51f8bad0464c7be1"
+        },
+        {
+          "name": "datasheet-a.md",
+          "sha": "305444fee5203ef7"
+        },
+        {
+          "name": "datasheet-b.md",
+          "sha": "4ffd04fd09f6d88b"
+        },
+        {
+          "name": "datasheet-c.md",
+          "sha": "3f976c246a766973"
+        },
+        {
+          "name": "datasheet-d.md",
+          "sha": "8696abe1706a0da3"
+        },
+        {
+          "name": "policy.md",
+          "sha": "9d9e0cba37eefc02"
+        },
+        {
+          "name": "project.md",
+          "sha": "25b494f080202541"
+        },
+        {
+          "name": "scope.csv",
+          "sha": "f468f979fe0cc9a7"
+        },
+        {
+          "name": "spec.md",
+          "sha": "a3c6987380c24fa8"
+        },
+        {
+          "name": "vendors.csv",
+          "sha": "09078c73809bb2c0"
+        }
+      ],
+      "findings": [
+        {
+          "vendor": "Demo Power Systems A",
+          "code": "late",
+          "severity": "block",
+          "text": "Latest arrival 2027-06-27 is 16.9 weeks after the required date 2027-03-01.",
+          "evidence": [
+            {
+              "doc": "bid-a.md",
+              "line": 6,
+              "quote": "Delivery: 18-22 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "late",
+          "severity": "block",
+          "text": "Latest arrival 2027-06-13 is 14.9 weeks after the required date 2027-03-01.",
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 6,
+              "quote": "Delivery: 20 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Switchgear B",
+          "code": "late_history",
+          "severity": "warn",
+          "text": "Late on 50% of past orders.",
+          "evidence": [
+            {
+              "doc": "vendors.csv",
+              "line": 3,
+              "quote": "Demo Switchgear B,2028-06-30,1.4,0,8,4"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Electric C",
+          "code": "late",
+          "severity": "block",
+          "text": "Latest arrival 2027-08-22 is 24.9 weeks after the required date 2027-03-01.",
+          "evidence": [
+            {
+              "doc": "bid-c.md",
+              "line": 4,
+              "quote": "Delivery: 24-30 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "lead_time_conflict",
+          "severity": "warn",
+          "text": "Bid says 20-24 weeks but the datasheet says 26 weeks. The longer figure is used.",
+          "evidence": [
+            {
+              "doc": "bid-d.md",
+              "line": 4,
+              "quote": "Delivery: 20-24 weeks"
+            },
+            {
+              "doc": "datasheet-d.md",
+              "line": 8,
+              "quote": "Lead time: 26 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "late",
+          "severity": "block",
+          "text": "Latest arrival 2027-07-25 is 20.9 weeks after the required date 2027-03-01.",
+          "evidence": [
+            {
+              "doc": "bid-d.md",
+              "line": 4,
+              "quote": "Delivery: 20-24 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        }
+      ],
+      "calculated": {
+        "vendors": {
+          "Demo Power Systems A": {
+            "risk": "high",
+            "leadWeeks": [
+              18,
+              22
+            ],
+            "earliestArrival": "2027-05-30",
+            "latestArrival": "2027-06-27",
+            "floatWeeks": -16.9,
+            "reviewWeeks": 3,
+            "shippingWeeks": 2,
+            "evidence": [
+              {
+                "doc": "bid-a.md",
+                "line": 6,
+                "quote": "Delivery: 18-22 weeks"
+              },
+              {
+                "doc": "project.md",
+                "line": 6,
+                "quote": "Submittal review: 3 weeks"
+              },
+              {
+                "doc": "project.md",
+                "line": 7,
+                "quote": "Shipping: 2 weeks"
+              }
+            ]
+          },
+          "Demo Switchgear B": {
+            "risk": "high",
+            "leadWeeks": [
+              20,
+              20
+            ],
+            "earliestArrival": "2027-06-13",
+            "latestArrival": "2027-06-13",
+            "floatWeeks": -14.9,
+            "reviewWeeks": 3,
+            "shippingWeeks": 2,
+            "evidence": [
+              {
+                "doc": "bid-b.md",
+                "line": 6,
+                "quote": "Delivery: 20 weeks"
+              },
+              {
+                "doc": "project.md",
+                "line": 6,
+                "quote": "Submittal review: 3 weeks"
+              },
+              {
+                "doc": "project.md",
+                "line": 7,
+                "quote": "Shipping: 2 weeks"
+              }
+            ]
+          },
+          "Demo Electric C": {
+            "risk": "high",
+            "leadWeeks": [
+              24,
+              30
+            ],
+            "earliestArrival": "2027-07-11",
+            "latestArrival": "2027-08-22",
+            "floatWeeks": -24.9,
+            "reviewWeeks": 3,
+            "shippingWeeks": 2,
+            "evidence": [
+              {
+                "doc": "bid-c.md",
+                "line": 4,
+                "quote": "Delivery: 24-30 weeks"
+              },
+              {
+                "doc": "project.md",
+                "line": 6,
+                "quote": "Submittal review: 3 weeks"
+              },
+              {
+                "doc": "project.md",
+                "line": 7,
+                "quote": "Shipping: 2 weeks"
+              }
+            ]
+          },
+          "Demo Controls D": {
+            "risk": "high",
+            "leadWeeks": [
+              20,
+              26
+            ],
+            "earliestArrival": "2027-06-13",
+            "latestArrival": "2027-07-25",
+            "floatWeeks": -20.9,
+            "reviewWeeks": 3,
+            "shippingWeeks": 2,
+            "evidence": [
+              {
+                "doc": "bid-d.md",
+                "line": 4,
+                "quote": "Delivery: 20-24 weeks"
+              },
+              {
+                "doc": "project.md",
+                "line": 6,
+                "quote": "Submittal review: 3 weeks"
+              },
+              {
+                "doc": "project.md",
+                "line": 7,
+                "quote": "Shipping: 2 weeks"
+              }
+            ]
+          }
+        },
+        "specialistStatus": "ok"
+      },
+      "units": {
+        "currency": "USD",
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 27,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0.85,
+      "confidenceMethod": "Starts at 0.90 and loses points for each unreadable price, missing date, conflicting source or failed citation; see findings and missingInformation.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [],
+      "warnings": [],
+      "recommendedActions": [],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 2,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.",
+      "specialistVersion": "1.0"
+    }
+  },
+  {
+    "call": {
+      "tool": "verify_procurement_findings",
+      "arguments": {
+        "sample": "alpha-switchgear",
+        "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
+      }
+    },
+    "roundTripMs": 10,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "verify_procurement_findings",
+      "agentId": "independent_verification",
+      "jobId": "call_57aeb32809",
+      "projectId": null,
+      "packageId": "switchgear",
+      "inputs": [
+        {
+          "name": "bid-a.md",
+          "sha": "30799299e61692a4"
+        },
+        {
+          "name": "bid-b.md",
+          "sha": "b713826e6911e4b6"
+        },
+        {
+          "name": "bid-c.md",
+          "sha": "f0b6f550610556cb"
+        },
+        {
+          "name": "bid-d.md",
+          "sha": "51f8bad0464c7be1"
+        },
+        {
+          "name": "datasheet-a.md",
+          "sha": "305444fee5203ef7"
+        },
+        {
+          "name": "datasheet-b.md",
+          "sha": "4ffd04fd09f6d88b"
+        },
+        {
+          "name": "datasheet-c.md",
+          "sha": "3f976c246a766973"
+        },
+        {
+          "name": "datasheet-d.md",
+          "sha": "8696abe1706a0da3"
+        },
+        {
+          "name": "policy.md",
+          "sha": "9d9e0cba37eefc02"
+        },
+        {
+          "name": "project.md",
+          "sha": "25b494f080202541"
+        },
+        {
+          "name": "scope.csv",
+          "sha": "f468f979fe0cc9a7"
+        },
+        {
+          "name": "spec.md",
+          "sha": "a3c6987380c24fa8"
+        },
+        {
+          "name": "vendors.csv",
+          "sha": "09078c73809bb2c0"
+        }
+      ],
+      "findings": [
+        {
+          "vendor": "Demo Electric C",
+          "code": "conflict",
+          "severity": "warn",
+          "text": "Demo Electric C is cheapest but is not eligible: 1 specification deviation(s); arrives 24.9 week(s) late.",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 6,
+              "quote": "R5. Certification: UL 1558"
+            },
+            {
+              "doc": "datasheet-c.md",
+              "line": 7,
+              "quote": "Certification: UL 891"
+            },
+            {
+              "doc": "spec.md",
+              "line": 7,
+              "quote": "R6. Site noise level: at most 70 dB"
+            },
+            {
+              "doc": "bid-c.md",
+              "line": 4,
+              "quote": "Delivery: 24-30 weeks"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Controls D",
+          "code": "conflict",
+          "severity": "warn",
+          "text": "Bid says 20-24 weeks but the datasheet says 26 weeks. The longer figure is used.",
+          "evidence": [
+            {
+              "doc": "bid-d.md",
+              "line": 4,
+              "quote": "Delivery: 20-24 weeks"
+            },
+            {
+              "doc": "datasheet-d.md",
+              "line": 8,
+              "quote": "Lead time: 26 weeks"
+            }
+          ]
+        }
+      ],
+      "calculated": {
+        "suppliedCitations": [],
+        "verification": {
+          "citationsChecked": 111,
+          "citationsFailed": [],
+          "recomputed": 4,
+          "arithmeticFailed": [],
+          "conflicts": [
+            {
+              "vendor": "Demo Electric C",
+              "between": [
+                "bid_leveling",
+                "technical_compliance / delivery_risk / pre-qualification"
+              ],
+              "evidence": [
+                {
+                  "doc": "spec.md",
+                  "line": 6,
+                  "quote": "R5. Certification: UL 1558"
+                },
+                {
+                  "doc": "datasheet-c.md",
+                  "line": 7,
+                  "quote": "Certification: UL 891"
+                },
+                {
+                  "doc": "spec.md",
+                  "line": 7,
+                  "quote": "R6. Site noise level: at most 70 dB"
+                },
+                {
+                  "doc": "bid-c.md",
+                  "line": 4,
+                  "quote": "Delivery: 24-30 weeks"
+                }
+              ],
+              "text": "Demo Electric C is cheapest but is not eligible: 1 specification deviation(s); arrives 24.9 week(s) late."
+            },
+            {
+              "vendor": "Demo Controls D",
+              "between": [
+                "bid",
+                "datasheet"
+              ],
+              "evidence": [
+                {
+                  "doc": "bid-d.md",
+                  "line": 4,
+                  "quote": "Delivery: 20-24 weeks"
+                },
+                {
+                  "doc": "datasheet-d.md",
+                  "line": 8,
+                  "quote": "Lead time: 26 weeks"
+                }
+              ],
+              "text": "Bid says 20-24 weeks but the datasheet says 26 weeks. The longer figure is used."
+            }
+          ]
+        },
+        "recommendedByRecheck": null
+      },
+      "units": {
+        "currency": "USD",
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 111,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0.85,
+      "confidenceMethod": "Starts at 0.95; failed citations, arithmetic mismatches and unresolved conflicts reduce it. Recomputation is independent of the specialists that produced the figures.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [],
+      "warnings": [],
+      "recommendedActions": [
+        "A person resolves the disagreements"
+      ],
+      "humanReviewRequired": false,
+      "execution": {
+        "status": "completed",
+        "serverMs": 4,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it."
+    }
+  },
+  {
+    "call": {
+      "tool": "analyse_bid_package",
+      "arguments": {
+        "sample": "beta-chiller",
+        "goal": "Chiller package"
+      }
+    },
+    "roundTripMs": 7,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "analyse_bid_package",
+      "agentId": "bid_package_conductor",
+      "jobId": "call_154435cb83",
+      "projectId": null,
+      "packageId": "air cooled chiller",
+      "inputs": [
+        {
+          "name": "bid-p.md",
+          "sha": "587bb5998ca478f1"
+        },
+        {
+          "name": "bid-q.md",
+          "sha": "900a92c4ed8250b3"
+        },
+        {
+          "name": "datasheet-p.md",
+          "sha": "7792733a19de0219"
+        },
+        {
+          "name": "datasheet-q.md",
+          "sha": "5a2135a62828bea0"
+        },
+        {
+          "name": "project.md",
+          "sha": "4d795c629de4b892"
+        },
+        {
+          "name": "scope.csv",
+          "sha": "01b01d217cda03c5"
+        },
+        {
+          "name": "spec.md",
+          "sha": "5bdf22662fbcb5b0"
+        },
+        {
+          "name": "vendors.csv",
+          "sha": "645df94822be634a"
+        }
+      ],
+      "findings": [
+        {
+          "vendor": "Demo Thermal Q",
+          "code": "safety_over_limit",
+          "severity": "block",
+          "text": "Safety rate 2.6 is above the limit 2 (default, no policy line).",
+          "evidence": [
+            {
+              "doc": "vendors.csv",
+              "line": 3,
+              "quote": "Demo Thermal Q,2028-08-31,2.6,0,7,1"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Cooling P",
+          "code": "excluded_scope",
+          "severity": "warn",
+          "text": "installation is excluded; allowance 900000 added.",
+          "evidence": [
+            {
+              "doc": "bid-p.md",
+              "line": 7,
+              "quote": "Excluded: installation"
+            },
+            {
+              "doc": "scope.csv",
+              "line": 2,
+              "quote": "installation,900000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Thermal Q",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "installation is not mentioned (possible hidden exclusion); allowance 900000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 2,
+              "quote": "installation,900000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Thermal Q",
+          "code": "silent_scope",
+          "severity": "warn",
+          "text": "commissioning is not mentioned (possible hidden exclusion); allowance 350000 added.",
+          "evidence": [
+            {
+              "doc": "scope.csv",
+              "line": 3,
+              "quote": "commissioning,350000,synthetic estimator allowance"
+            }
+          ]
+        },
+        {
+          "vendor": "Demo Thermal Q",
+          "code": "deviates",
+          "severity": "block",
+          "text": "R2 Refrigerant: offered \"R-134a\", required \"R-513A\".",
+          "evidence": [
+            {
+              "doc": "spec.md",
+              "line": 3,
+              "quote": "R2. Refrigerant: R-513A"
+            },
+            {
+              "doc": "datasheet-q.md",
+              "line": 4,
+              "quote": "Refrigerant: R-134a"
+            }
+          ]
+        }
+      ],
+      "calculated": {
+        "recommended": "Demo Cooling P",
+        "ranking": [
+          {
+            "vendor": "Demo Cooling P",
+            "eligible": true,
+            "reasonsAgainst": [],
+            "openPoints": [],
+            "quoted": 21800000,
+            "levelled": 22700000,
+            "latestArrival": "2027-06-28",
+            "floatWeeks": 2.4,
+            "prequalification": "pass",
+            "deviations": 0,
+            "missing": 0
+          },
+          {
+            "vendor": "Demo Thermal Q",
+            "eligible": false,
+            "reasonsAgainst": [
+              "failed pre-qualification",
+              "1 specification deviation(s)"
+            ],
+            "openPoints": [
+              "scope item not mentioned"
+            ],
+            "quoted": 19500000,
+            "levelled": 20750000,
+            "latestArrival": "2027-05-31",
+            "floatWeeks": 6.4,
+            "prequalification": "fail",
+            "deviations": 1,
+            "missing": 0
+          }
+        ],
+        "verification": {
+          "citationsChecked": 37,
+          "citationsFailed": [],
+          "recomputed": 2,
+          "arithmeticFailed": [],
+          "conflicts": [
+            {
+              "vendor": "Demo Thermal Q",
+              "between": [
+                "bid_leveling",
+                "technical_compliance / delivery_risk / pre-qualification"
+              ],
+              "evidence": [
+                {
+                  "doc": "spec.md",
+                  "line": 3,
+                  "quote": "R2. Refrigerant: R-513A"
+                },
+                {
+                  "doc": "datasheet-q.md",
+                  "line": 4,
+                  "quote": "Refrigerant: R-134a"
+                },
+                {
+                  "doc": "vendors.csv",
+                  "line": 3,
+                  "quote": "Demo Thermal Q,2028-08-31,2.6,0,7,1"
+                }
+              ],
+              "text": "Demo Thermal Q is cheapest but is not eligible: failed pre-qualification; 1 specification deviation(s)."
+            }
+          ]
+        }
+      },
+      "units": {
+        "currency": "INR",
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 37,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0.95,
+      "confidenceMethod": "Starts at 0.95; each open point on the recommended vendor, each unresolved conflict, any failed citation or arithmetic check, and a budget overrun reduce it.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [],
+      "warnings": [],
+      "recommendedActions": [
+        "Person to review the recommendation of Demo Cooling P"
+      ],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 2,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.",
+      "why": [
+        "Demo Cooling P has the lowest levelled price (22700000) among vendors that pass pre-qualification, specification and delivery checks.",
+        "Latest arrival 2027-06-28, 2.4 week(s) of float."
+      ],
+      "needsHumanReview": false
+    }
+  },
+  {
+    "call": {
+      "tool": "calculate_material_requirements",
+      "arguments": {
+        "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+        "horizonDays": 7
+      }
+    },
+    "roundTripMs": 6,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "calculate_material_requirements",
+      "agentId": "material_planning",
+      "jobId": "call_9191550ea7",
+      "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+      "packageId": null,
+      "inputs": [
+        {
+          "name": "stores:12289f7d-ee44-4921-8cf9-e265aa4de796",
+          "sha": "cf1cbb66a638b486"
+        }
+      ],
+      "findings": [],
+      "calculated": {
+        "horizonDays": 7,
+        "lines": []
+      },
+      "units": {
+        "currency": null,
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 0,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0,
+      "confidenceMethod": "Lowest confidence of the material lines; each is 0.8 from 7+ days of recorded use, 0.6 from 3+, 0.4 from building size only, 0.3 otherwise. Heuristic.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [
+        "No drawing-based quantity take-off: building-area planning norms only",
+        "Confirmed supplier delivery dates for each material are not recorded (purchase orders carry no material or quantity)"
+      ],
+      "warnings": [
+        "A usage rate from recent issues is observed; one from building size is only a planning norm"
+      ],
+      "recommendedActions": [],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 2,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it."
+    }
+  },
+  {
+    "call": {
+      "tool": "calculate_material_requirements",
+      "arguments": {
+        "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+        "horizonDays": 14
+      }
+    },
+    "roundTripMs": 5,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "calculate_material_requirements",
+      "agentId": "material_planning",
+      "jobId": "call_3492ffad8f",
+      "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+      "packageId": null,
+      "inputs": [
+        {
+          "name": "stores:12289f7d-ee44-4921-8cf9-e265aa4de796",
+          "sha": "cf1cbb66a638b486"
+        }
+      ],
+      "findings": [],
+      "calculated": {
+        "horizonDays": 14,
+        "lines": []
+      },
+      "units": {
+        "currency": null,
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 0,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0,
+      "confidenceMethod": "Lowest confidence of the material lines; each is 0.8 from 7+ days of recorded use, 0.6 from 3+, 0.4 from building size only, 0.3 otherwise. Heuristic.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [
+        "No drawing-based quantity take-off: building-area planning norms only",
+        "Confirmed supplier delivery dates for each material are not recorded (purchase orders carry no material or quantity)"
+      ],
+      "warnings": [
+        "A usage rate from recent issues is observed; one from building size is only a planning norm"
+      ],
+      "recommendedActions": [],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 1,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it."
+    }
+  },
+  {
+    "call": {
+      "tool": "calculate_material_requirements",
+      "arguments": {
+        "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+        "horizonDays": 30
+      }
+    },
+    "roundTripMs": 4,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "calculate_material_requirements",
+      "agentId": "material_planning",
+      "jobId": "call_d56b94f2a1",
+      "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+      "packageId": null,
+      "inputs": [
+        {
+          "name": "stores:12289f7d-ee44-4921-8cf9-e265aa4de796",
+          "sha": "cf1cbb66a638b486"
+        }
+      ],
+      "findings": [],
+      "calculated": {
+        "horizonDays": 30,
+        "lines": []
+      },
+      "units": {
+        "currency": null,
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 0,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0,
+      "confidenceMethod": "Lowest confidence of the material lines; each is 0.8 from 7+ days of recorded use, 0.6 from 3+, 0.4 from building size only, 0.3 otherwise. Heuristic.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [
+        "No drawing-based quantity take-off: building-area planning norms only",
+        "Confirmed supplier delivery dates for each material are not recorded (purchase orders carry no material or quantity)"
+      ],
+      "warnings": [
+        "A usage rate from recent issues is observed; one from building size is only a planning norm"
+      ],
+      "recommendedActions": [],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 1,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it."
+    }
+  },
+  {
+    "call": {
+      "tool": "generate_procurement_plan",
+      "arguments": {
+        "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796"
+      }
+    },
+    "isError": false,
+    "result": {
+      "project": {
+        "id": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+        "name": "Verification House"
+      },
+      "asOf": "2026-12-06",
+      "boqLines": 0,
+      "materials": [],
+      "enquiries": [],
+      "lateOrders": [],
+      "workforce": [],
+      "cost": {
+        "budget": null,
+        "actual": 0,
+        "committed": 0,
+        "proposed": 0,
+        "withinBudget": null
+      },
+      "missing": [
+        "No BOQ lines entered",
+        "No material forecast: set the building area in Stores",
+        "No quotations entered for this project",
+        "No labour requirement posted for this project",
+        "No cost budget approved"
+      ],
+      "method": "Rules over your own records. Material need uses planning norms by building area, not a quantity take-off from drawings."
+    }
+  }
+]

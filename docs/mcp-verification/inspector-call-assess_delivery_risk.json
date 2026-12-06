@@ -1,0 +1,321 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"schema\":\"buildcose.specialist-result/1.0\",\"tool\":\"assess_delivery_risk\",\"agentId\":\"delivery_risk\",\"jobId\":\"call_25d8f13da1\",\"projectId\":null,\"packageId\":\"480 V switchgear\",\"inputs\":[{\"name\":\"bid-a.md\",\"sha\":\"30799299e61692a4\"},{\"name\":\"bid-b.md\",\"sha\":\"b713826e6911e4b6\"},{\"name\":\"bid-c.md\",\"sha\":\"f0b6f550610556cb\"},{\"name\":\"bid-d.md\",\"sha\":\"51f8bad0464c7be1\"},{\"name\":\"datasheet-a.md\",\"sha\":\"305444fee5203ef7\"},{\"name\":\"datasheet-b.md\",\"sha\":\"4ffd04fd09f6d88b\"},{\"name\":\"datasheet-c.md\",\"sha\":\"3f976c246a766973\"},{\"name\":\"datasheet-d.md\",\"sha\":\"8696abe1706a0da3\"},{\"name\":\"policy.md\",\"sha\":\"9d9e0cba37eefc02\"},{\"name\":\"project.md\",\"sha\":\"25b494f080202541\"},{\"name\":\"scope.csv\",\"sha\":\"f468f979fe0cc9a7\"},{\"name\":\"spec.md\",\"sha\":\"a3c6987380c24fa8\"},{\"name\":\"vendors.csv\",\"sha\":\"09078c73809bb2c0\"}],\"findings\":[{\"vendor\":\"Demo Power Systems A\",\"code\":\"thin_float\",\"severity\":\"warn\",\"text\":\"Only 1.4 weeks of float (minimum wanted 2).\",\"evidence\":[{\"doc\":\"bid-a.md\",\"line\":6,\"quote\":\"Delivery: 18-22 weeks\"},{\"doc\":\"project.md\",\"line\":6,\"quote\":\"Submittal review: 3 weeks\"},{\"doc\":\"project.md\",\"line\":7,\"quote\":\"Shipping: 2 weeks\"}]},{\"vendor\":\"Demo Switchgear B\",\"code\":\"late_history\",\"severity\":\"warn\",\"text\":\"Late on 50% of past orders.\",\"evidence\":[{\"doc\":\"vendors.csv\",\"line\":3,\"quote\":\"Demo Switchgear B,2028-06-30,1.4,0,8,4\"}]},{\"vendor\":\"Demo Electric C\",\"code\":\"late\",\"severity\":\"block\",\"text\":\"Latest arrival 2027-11-15 is 6.6 weeks after the required date 2027-09-30.\",\"evidence\":[{\"doc\":\"bid-c.md\",\"line\":4,\"quote\":\"Delivery: 24-30 weeks\"},{\"doc\":\"project.md\",\"line\":6,\"quote\":\"Submittal review: 3 weeks\"},{\"doc\":\"project.md\",\"line\":7,\"quote\":\"Shipping: 2 weeks\"}]},{\"vendor\":\"Demo Controls D\",\"code\":\"lead_time_conflict\",\"severity\":\"warn\",\"text\":\"Bid says 20-24 weeks but the datasheet says 26 weeks. The longer figure is used.\",\"evidence\":[{\"doc\":\"bid-d.md\",\"line\":4,\"quote\":\"Delivery: 20-24 weeks\"},{\"doc\":\"datasheet-d.md\",\"line\":8,\"quote\":\"Lead time: 26 weeks\"}]},{\"vendor\":\"Demo Controls D\",\"code\":\"late\",\"severity\":\"block\",\"text\":\"Latest arrival 2027-10-18 is 2.6 weeks after the required date 2027-09-30.\",\"evidence\":[{\"doc\":\"bid-d.md\",\"line\":4,\"quote\":\"Delivery: 20-24 weeks\"},{\"doc\":\"project.md\",\"line\":6,\"quote\":\"Submittal review: 3 weeks\"},{\"doc\":\"project.md\",\"line\":7,\"quote\":\"Shipping: 2 weeks\"}]}],\"calculated\":{\"vendors\":{\"Demo Power Systems A\":{\"risk\":\"medium\",\"leadWeeks\":[18,22],\"earliestArrival\":\"2027-08-23\",\"latestArrival\":\"2027-09-20\",\"floatWeeks\":1.4,\"reviewWeeks\":3,\"shippingWeeks\":2,\"evidence\":[{\"doc\":\"bid-a.md\",\"line\":6,\"quote\":\"Delivery: 18-22 weeks\"},{\"doc\":\"project.md\",\"line\":6,\"quote\":\"Submittal review: 3 weeks\"},{\"doc\":\"project.md\",\"line\":7,\"quote\":\"Shipping: 2 weeks\"}]},\"Demo Switchgear B\":{\"risk\":\"medium\",\"leadWeeks\":[20,20],\"earliestArrival\":\"2027-09-06\",\"latestArrival\":\"2027-09-06\",\"floatWeeks\":3.4,\"reviewWeeks\":3,\"shippingWeeks\":2,\"evidence\":[{\"doc\":\"bid-b.md\",\"line\":6,\"quote\":\"Delivery: 20 weeks\"},{\"doc\":\"project.md\",\"line\":6,\"quote\":\"Submittal review: 3 weeks\"},{\"doc\":\"project.md\",\"line\":7,\"quote\":\"Shipping: 2 weeks\"}]},\"Demo Electric C\":{\"risk\":\"high\",\"leadWeeks\":[24,30],\"earliestArrival\":\"2027-10-04\",\"latestArrival\":\"2027-11-15\",\"floatWeeks\":-6.6,\"reviewWeeks\":3,\"shippingWeeks\":2,\"evidence\":[{\"doc\":\"bid-c.md\",\"line\":4,\"quote\":\"Delivery: 24-30 weeks\"},{\"doc\":\"project.md\",\"line\":6,\"quote\":\"Submittal review: 3 weeks\"},{\"doc\":\"project.md\",\"line\":7,\"quote\":\"Shipping: 2 weeks\"}]},\"Demo Controls D\":{\"risk\":\"high\",\"leadWeeks\":[20,26],\"earliestArrival\":\"2027-09-06\",\"latestArrival\":\"2027-10-18\",\"floatWeeks\":-2.6,\"reviewWeeks\":3,\"shippingWeeks\":2,\"evidence\":[{\"doc\":\"bid-d.md\",\"line\":4,\"quote\":\"Delivery: 20-24 weeks\"},{\"doc\":\"project.md\",\"line\":6,\"quote\":\"Submittal review: 3 weeks\"},{\"doc\":\"project.md\",\"line\":7,\"quote\":\"Shipping: 2 weeks\"}]}},\"specialistStatus\":\"ok\"},\"units\":{\"currency\":\"USD\",\"dates\":\"ISO 8601\",\"durations\":\"weeks unless stated\"},\"evidence\":{\"citationsChecked\":24,\"citationsFailed\":0,\"note\":\"Each citation is re-opened in the source document and the quoted text must appear on that line.\"},\"confidence\":0.85,\"confidenceMethod\":\"Starts at 0.90 and loses points for each unreadable price, missing date, conflicting source or failed citation; see findings and missingInformation.\",\"confidenceNote\":\"Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.\",\"missingInformation\":[],\"warnings\":[],\"recommendedActions\":[],\"humanReviewRequired\":true,\"execution\":{\"status\":\"completed\",\"serverMs\":6,\"modelResponseMs\":null,\"model\":\"none (rule-based)\",\"inputTokens\":0,\"outputTokens\":0,\"estimatedCostUsd\":0},\"approval\":\"This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.\",\"specialistVersion\":\"1.0\"}"
+    }
+  ],
+  "structuredContent": {
+    "schema": "buildcose.specialist-result/1.0",
+    "tool": "assess_delivery_risk",
+    "agentId": "delivery_risk",
+    "jobId": "call_25d8f13da1",
+    "projectId": null,
+    "packageId": "480 V switchgear",
+    "inputs": [
+      {
+        "name": "bid-a.md",
+        "sha": "30799299e61692a4"
+      },
+      {
+        "name": "bid-b.md",
+        "sha": "b713826e6911e4b6"
+      },
+      {
+        "name": "bid-c.md",
+        "sha": "f0b6f550610556cb"
+      },
+      {
+        "name": "bid-d.md",
+        "sha": "51f8bad0464c7be1"
+      },
+      {
+        "name": "datasheet-a.md",
+        "sha": "305444fee5203ef7"
+      },
+      {
+        "name": "datasheet-b.md",
+        "sha": "4ffd04fd09f6d88b"
+      },
+      {
+        "name": "datasheet-c.md",
+        "sha": "3f976c246a766973"
+      },
+      {
+        "name": "datasheet-d.md",
+        "sha": "8696abe1706a0da3"
+      },
+      {
+        "name": "policy.md",
+        "sha": "9d9e0cba37eefc02"
+      },
+      {
+        "name": "project.md",
+        "sha": "25b494f080202541"
+      },
+      {
+        "name": "scope.csv",
+        "sha": "f468f979fe0cc9a7"
+      },
+      {
+        "name": "spec.md",
+        "sha": "a3c6987380c24fa8"
+      },
+      {
+        "name": "vendors.csv",
+        "sha": "09078c73809bb2c0"
+      }
+    ],
+    "findings": [
+      {
+        "vendor": "Demo Power Systems A",
+        "code": "thin_float",
+        "severity": "warn",
+        "text": "Only 1.4 weeks of float (minimum wanted 2).",
+        "evidence": [
+          {
+            "doc": "bid-a.md",
+            "line": 6,
+            "quote": "Delivery: 18-22 weeks"
+          },
+          {
+            "doc": "project.md",
+            "line": 6,
+            "quote": "Submittal review: 3 weeks"
+          },
+          {
+            "doc": "project.md",
+            "line": 7,
+            "quote": "Shipping: 2 weeks"
+          }
+        ]
+      },
+      {
+        "vendor": "Demo Switchgear B",
+        "code": "late_history",
+        "severity": "warn",
+        "text": "Late on 50% of past orders.",
+        "evidence": [
+          {
+            "doc": "vendors.csv",
+            "line": 3,
+            "quote": "Demo Switchgear B,2028-06-30,1.4,0,8,4"
+          }
+        ]
+      },
+      {
+        "vendor": "Demo Electric C",
+        "code": "late",
+        "severity": "block",
+        "text": "Latest arrival 2027-11-15 is 6.6 weeks after the required date 2027-09-30.",
+        "evidence": [
+          {
+            "doc": "bid-c.md",
+            "line": 4,
+            "quote": "Delivery: 24-30 weeks"
+          },
+          {
+            "doc": "project.md",
+            "line": 6,
+            "quote": "Submittal review: 3 weeks"
+          },
+          {
+            "doc": "project.md",
+            "line": 7,
+            "quote": "Shipping: 2 weeks"
+          }
+        ]
+      },
+      {
+        "vendor": "Demo Controls D",
+        "code": "lead_time_conflict",
+        "severity": "warn",
+        "text": "Bid says 20-24 weeks but the datasheet says 26 weeks. The longer figure is used.",
+        "evidence": [
+          {
+            "doc": "bid-d.md",
+            "line": 4,
+            "quote": "Delivery: 20-24 weeks"
+          },
+          {
+            "doc": "datasheet-d.md",
+            "line": 8,
+            "quote": "Lead time: 26 weeks"
+          }
+        ]
+      },
+      {
+        "vendor": "Demo Controls D",
+        "code": "late",
+        "severity": "block",
+        "text": "Latest arrival 2027-10-18 is 2.6 weeks after the required date 2027-09-30.",
+        "evidence": [
+          {
+            "doc": "bid-d.md",
+            "line": 4,
+            "quote": "Delivery: 20-24 weeks"
+          },
+          {
+            "doc": "project.md",
+            "line": 6,
+            "quote": "Submittal review: 3 weeks"
+          },
+          {
+            "doc": "project.md",
+            "line": 7,
+            "quote": "Shipping: 2 weeks"
+          }
+        ]
+      }
+    ],
+    "calculated": {
+      "vendors": {
+        "Demo Power Systems A": {
+          "risk": "medium",
+          "leadWeeks": [
+            18,
+            22
+          ],
+          "earliestArrival": "2027-08-23",
+          "latestArrival": "2027-09-20",
+          "floatWeeks": 1.4,
+          "reviewWeeks": 3,
+          "shippingWeeks": 2,
+          "evidence": [
+            {
+              "doc": "bid-a.md",
+              "line": 6,
+              "quote": "Delivery: 18-22 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        "Demo Switchgear B": {
+          "risk": "medium",
+          "leadWeeks": [
+            20,
+            20
+          ],
+          "earliestArrival": "2027-09-06",
+          "latestArrival": "2027-09-06",
+          "floatWeeks": 3.4,
+          "reviewWeeks": 3,
+          "shippingWeeks": 2,
+          "evidence": [
+            {
+              "doc": "bid-b.md",
+              "line": 6,
+              "quote": "Delivery: 20 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        "Demo Electric C": {
+          "risk": "high",
+          "leadWeeks": [
+            24,
+            30
+          ],
+          "earliestArrival": "2027-10-04",
+          "latestArrival": "2027-11-15",
+          "floatWeeks": -6.6,
+          "reviewWeeks": 3,
+          "shippingWeeks": 2,
+          "evidence": [
+            {
+              "doc": "bid-c.md",
+              "line": 4,
+              "quote": "Delivery: 24-30 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        },
+        "Demo Controls D": {
+          "risk": "high",
+          "leadWeeks": [
+            20,
+            26
+          ],
+          "earliestArrival": "2027-09-06",
+          "latestArrival": "2027-10-18",
+          "floatWeeks": -2.6,
+          "reviewWeeks": 3,
+          "shippingWeeks": 2,
+          "evidence": [
+            {
+              "doc": "bid-d.md",
+              "line": 4,
+              "quote": "Delivery: 20-24 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 6,
+              "quote": "Submittal review: 3 weeks"
+            },
+            {
+              "doc": "project.md",
+              "line": 7,
+              "quote": "Shipping: 2 weeks"
+            }
+          ]
+        }
+      },
+      "specialistStatus": "ok"
+    },
+    "units": {
+      "currency": "USD",
+      "dates": "ISO 8601",
+      "durations": "weeks unless stated"
+    },
+    "evidence": {
+      "citationsChecked": 24,
+      "citationsFailed": 0,
+      "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+    },
+    "confidence": 0.85,
+    "confidenceMethod": "Starts at 0.90 and loses points for each unreadable price, missing date, conflicting source or failed citation; see findings and missingInformation.",
+    "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+    "missingInformation": [],
+    "warnings": [],
+    "recommendedActions": [],
+    "humanReviewRequired": true,
+    "execution": {
+      "status": "completed",
+      "serverMs": 6,
+      "modelResponseMs": null,
+      "model": "none (rule-based)",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "estimatedCostUsd": 0
+    },
+    "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.",
+    "specialistVersion": "1.0"
+  }
+}
