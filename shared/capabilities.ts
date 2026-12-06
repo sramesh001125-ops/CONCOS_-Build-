@@ -1,4 +1,4 @@
-// The capability and limitations register for version 4.0, section by section against the master prompt.
+// The capability and limitations register for version 4.1, section by section against the master prompt.
 // The Limitations screen and docs/requirements-matrix.md are both made from this list.
 export const STATES = {
   T: 'Implemented and tested', U: 'Implemented but untested', P: 'Partially implemented', S: 'Simulated',
@@ -119,6 +119,7 @@ export const CAPABILITIES: Capability[] = [
     ['Saved jobs, pause, resume and duplicate prevention', 'T'],
     ['Cancel a running job', 'N'],
     ['One-sentence workforce planning across addas and mastri teams', 'P', 'Makes a job post and requests; does not run the full 17 steps from one sentence'],
+    ['Eight procurement specialists callable over MCP with one JSON schema', 'T', 'New in 4.1; rule-based unless a model key is set; material need uses area norms, no reservations or confirmed deliveries recorded'],
     ['MCP tools with sign-in and no approval tool', 'T', 'Tested with the official MCP SDK client, not with a third-party product such as Amber'],
   ]),
   ...rows('42-47 Technology', [
