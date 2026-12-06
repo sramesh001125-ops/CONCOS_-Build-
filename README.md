@@ -31,6 +31,8 @@ Wage payment records (UPI and bank), labour addas and daily availability, mastri
 ## What is partial or not built
 See [the requirement-by-requirement matrix](docs/requirements-matrix.md), also inside the app at Capabilities and limitations. In short: no real SMS, phone verification, payouts, offline entry, country packs or AI reading of photos. Records are permanent only when `DATABASE_URL` points to PostgreSQL.
 
+MCP (version 4.1): eight procurement specialists are callable on their own at `POST /mcp` (see [MCP](docs/mcp.md)); there is no ordering or approval tool.
+
 Documents: [matrix](docs/requirements-matrix.md), [acceptance report](docs/acceptance-report.md), [walkthrough check](docs/walkthrough-check.md), [security](docs/security.md), [registers of modules and agents](docs/registers.md), [API](docs/API.md), [MCP](docs/mcp.md), [payments](docs/payments.md), [deployment, backup and recovery](docs/deployment.md), [competition disclosure](docs/competition.md).
 
 ## Run

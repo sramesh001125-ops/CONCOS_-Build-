@@ -315,7 +315,8 @@ test('MCP: needs sign-in, lists tools, runs a job, has no approval tool', async 
   const out: any = await client.callTool({ name: 'start_job', arguments: { goal: 'check stock and deliveries', projectId: pid } });
   assert.ok(out.structuredContent.steps.length > 1);
   const level: any = await client.callTool({ name: 'level_bids', arguments: { bids: [{ vendor: 'A', amount: 10, leadDays: 1, exclusions: [{ item: 'x', cost: null }] }, { vendor: 'B', amount: 12, leadDays: 1, exclusions: [] }] } });
-  assert.equal(level.structuredContent.needsHuman, true);
+  assert.equal(level.structuredContent.calculated.needsHuman, true);
+  assert.equal(level.structuredContent.humanReviewRequired, true);
   await client.close();
 });
 

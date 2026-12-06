@@ -9,12 +9,13 @@ import { books } from '../accounts.ts';
 import { workforceSearch } from '../rozgar.ts';
 import { describeAgents } from './checks.ts';
 import { projectPlan } from '../procure/plan.ts';
+import { registerProcurementTools } from '../procure/tools.ts';
 import { startJob, getJob, listJobs, resumeJob, levelOnly } from './orchestrator.ts';
 
 const reply = (data: object) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }], structuredContent: data as Record<string, unknown> });
 
 export function buildMcp(c: Ctx) {
-  const server = new McpServer({ name: 'ramyos-buildcose', version: '4.0.0' });
+  const server = new McpServer({ name: 'ramyos-buildcose', version: '4.1.0' });
   const tool = (name: string, description: string, shape: z.ZodRawShape, fn: (a: any) => Promise<object> | object) =>
     server.registerTool(name, { description, inputSchema: z.object(shape) }, async (a: any) => {
       try { const out = await fn(a); c.db.flush(); return reply(out); }
@@ -50,9 +51,8 @@ export function buildMcp(c: Ctx) {
   tool('resume_job', 'Continue a paused or failed job, or check the records again. Actions are never repeated.', { jobId: z.string(), recheck: z.boolean().optional() }, (a) => resumeJob(c, a.jobId, a.recheck));
   tool('procurement_plan', 'Material need, stock, levelled quotations, vendor checks, delivery risk, workforce and verification checks for one project. Read only; ordering needs a person in the web screen.',
     { projectId: z.string() }, (a) => projectPlan(c, a.projectId));
-  tool('level_bids', 'Compare bids like for like by adding the cost of what each leaves out.',
-    { bids: z.array(z.object({ vendor: z.string(), amount: z.number(), leadDays: z.number(), exclusions: z.array(z.object({ item: z.string(), cost: z.number().nullable() })).default([]) })).min(2).max(20) },
-    (a) => levelOnly(a.bids));
+  tool('generate_procurement_plan', 'Material need, stock, levelled quotations, vendor checks, delivery risk, workforce and verification checks for one project (same as procurement_plan). Read only.', { projectId: z.string() }, (a) => projectPlan(c, a.projectId));
+  registerProcurementTools(tool, c);
   return server;
 }
 

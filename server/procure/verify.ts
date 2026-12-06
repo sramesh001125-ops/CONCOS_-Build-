@@ -22,7 +22,7 @@ export function citationOk(docs: Doc[], e: Evidence): boolean {
   return line !== undefined && squash(line).includes(squash(e.quote));
 }
 
-function evidenceIn(value: unknown, out: Evidence[] = []): Evidence[] {
+export function evidenceIn(value: unknown, out: Evidence[] = []): Evidence[] {
   if (Array.isArray(value)) value.forEach((v) => evidenceIn(v, out));
   else if (value && typeof value === 'object') {
     const o = value as Record<string, unknown>;
