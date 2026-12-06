@@ -75,7 +75,9 @@ export async function measureRuns(runs: number) {
   return {
     package: 'alpha-switchgear (fictional)', runs,
     ruleBased: { model: 'none', runs: rule.length, endToEndMs: summary(rule.map((r) => r.endToEndMs)), costUsd: 0, recommended: [...new Set(rule.map((r) => r.recommended))] },
-    modelAssisted: keyed ? { model: MODEL, runs: model.length, endToEndMs: summary(model.map((r) => r.endToEndMs)), modelResponseMs: summary(model.map((r) => r.modelMs)), inputTokens: summary(model.map((r) => r.inputTokens)), outputTokens: summary(model.map((r) => r.outputTokens)),
+    modelAssisted: keyed && model.every((r) => r.modelCalls === 0)
+      ? { status: 'failed', model: MODEL, reason: 'A key is set but no model call succeeded, so there is no model time or cost to report. Check the key and the model name.', notes: [...new Set(model.flatMap((r) => r.notes))].map((n) => String(n).slice(0, 200)) }
+      : keyed ? { status: 'measured', model: MODEL, runs: model.length, endToEndMs: summary(model.map((r) => r.endToEndMs)), modelResponseMs: summary(model.map((r) => r.modelMs)), inputTokens: summary(model.map((r) => r.inputTokens)), outputTokens: summary(model.map((r) => r.outputTokens)),
       costUsd: summary(model.map((r) => r.costUsd)), modelCalls: summary(model.map((r) => r.modelCalls)), rejectedModelAnswers: summary(model.map((r) => r.rejectedModelAnswers)), recommended: [...new Set(model.map((r) => r.recommended))], notes: [...new Set(model.flatMap((r) => r.notes))],
       priceBasis: `Estimated at USD ${process.env.GEMINI_PRICE_IN || 1.5} per million input tokens and ${process.env.GEMINI_PRICE_OUT || 9} per million output tokens. These are configurable defaults, not a verified price list: check the provider's pricing page and set GEMINI_PRICE_IN / GEMINI_PRICE_OUT.` }
       : { status: 'blocked', reason: 'GEMINI_API_KEY is not set on the server, so no model-assisted run was made.' },
