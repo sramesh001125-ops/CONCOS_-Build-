@@ -119,5 +119,5 @@ test('Results match the published JSON schema; measurement reports blocked witho
   const [p] = await (await fetch(`${base}/api/projects`, { headers: { Authorization: `Bearer ${owner}` } })).json() as any[];
   const r: any = (await client.callTool({ name: 'calculate_material_requirements', arguments: { projectId: p.id, horizonDays: 30 } })).structuredContent;
   assert.ok(validate(r), JSON.stringify(validate.errors));
-  assert.ok(r.calculated.lines.every((l: any) => 'safetyStock' in l && 'recommendedOrderBy' in l && 'approvedIndentNotYetReceived' in l));
+  assert.ok((r as any).calculated.lines.every((l: any) => 'safetyStock' in l && 'recommendedOrderBy' in l && 'approvedIndentNotYetReceived' in l));
 });
