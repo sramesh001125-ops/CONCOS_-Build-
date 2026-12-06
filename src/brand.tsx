@@ -1,4 +1,4 @@
-// The BuildCOSE mark, the start-up screen and its optional sound. Static copies are in public/brand.
+// The ConCOS mark, the start-up screen and its optional sound. Static copies are in public/brand.
 import { useEffect, useState } from 'react';
 import { SAMPLE, store } from './ui.tsx';
 
@@ -12,7 +12,7 @@ export function Mark({ size = 36, inverse = false }: { size?: number; inverse?: 
 }
 
 export function Logo({ inverse = false, sub = true, size = 38 }: { inverse?: boolean; sub?: boolean; size?: number }) {
-  return <span className={`logo ${inverse ? 'inv' : ''}`}><Mark size={size} inverse={inverse} /><span><b translate="no">Build<i>COSE</i></b>{sub && <small>Intelligent construction ecosystem</small>}</span></span>;
+  return <span className={`logo ${inverse ? 'inv' : ''}`}><Mark size={size} inverse={inverse} /><span><b translate="no">Con<i>COS</i></b>{sub && <small>Intelligent construction ecosystem</small>}</span></span>;
 }
 
 /** Two soft notes. Browsers may block sound until the person has touched the page. */
@@ -47,6 +47,6 @@ export function Splash() {
       <path pathLength="1" d="M88 108V28h46v80M88 46h46M88 64h46M88 82h46M111 28v80" />
       <path pathLength="1" d="M152 108V14M142 14h46M152 28 170 14M180 14v18M146 108V72h40v36M146 90h40" />
     </svg>
-    <Mark size={56} inverse /><b translate="no">BuildCOSE</b><small>Intelligent construction ecosystem</small><em>A RaMYOS Initiative</em>
+    <Mark size={56} inverse /><b translate="no">ConCOS</b><small>Intelligent construction ecosystem</small><em>A RaMYOS Initiative</em>
   </div>;
 }

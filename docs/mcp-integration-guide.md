@@ -1,8 +1,8 @@
-# BuildCOSE MCP Integration Guide for Kaya's technical team
+# ConCOS MCP Integration Guide for Kaya's technical team
 
-Version 4.2 · 6 December 2026 · A RaMYOS Initiative · Kaya AI Grand Challenge, Round 1, Track 03
+Version 4.3 · 6 December 2026 · A RaMYOS Initiative · Kaya AI Grand Challenge, Round 1, Track 03
 
-> **BuildCOSE is designed for Amber interoperability through MCP. External MCP client testing is documented separately. Direct Amber integration has not yet been performed.**
+> **ConCOS is designed for Amber interoperability through MCP. External MCP client testing is documented separately. Direct Amber integration has not yet been performed.**
 >
 > Everything below was tested with the official MCP TypeScript SDK client and the official MCP Inspector. No Amber interface was built or simulated, and no connection to Amber is claimed.
 
@@ -10,14 +10,14 @@ Version 4.2 · 6 December 2026 · A RaMYOS Initiative · Kaya AI Grand Challenge
 
 | | |
 |---|---|
-| Path | `POST /mcp` on the BuildCOSE server |
-| Full URL | `https://<host where BuildCOSE is deployed>/mcp` |
+| Path | `POST /mcp` on the ConCOS server |
+| Full URL | `https://<host where ConCOS is deployed>/mcp` |
 | Ask the server | `GET /api/mcp-info` returns the exact endpoint for the host you reach, with no secret and no data |
 | Where it was tested | A local server started by `scripts/mcp-verify.ts` (`http://127.0.0.1:<port>/mcp`). Amber can only reach a deployed, publicly reachable HTTPS URL. Deployment is the team's step, and this guide does not claim one |
 
 ## 2. Transport
 
-MCP **Streamable HTTP**, stateless: each call is a JSON-RPC message sent by `POST`. There is no session id to keep, and no server-sent-event stream is needed. `GET /mcp` answers 405 by design. Server name `ramyos-buildcose`, version 4.2.0.
+MCP **Streamable HTTP**, stateless: each call is a JSON-RPC message sent by `POST`. There is no session id to keep, and no server-sent-event stream is needed. `GET /mcp` answers 405 by design. Server name `ramyos-buildcose`, version 4.3.0.
 
 ## 3. Authentication
 
@@ -92,11 +92,11 @@ Excerpt from `assess_delivery_risk` on the fictional alpha-switchgear package (s
 
 - **Sources**: every finding carries document, line and the quoted text; `verify_procurement_findings` re-opens them.
 - **Confidence**: 0 to 1, a heuristic score from the factors named in `confidenceMethod`. It is **not a calibrated probability**. A package with unresolved conflicts can score 0 (the fictional sample is built with traps for this).
-- **Human review**: `humanReviewRequired` is true whenever a point is open, missing, conflicting or blocked. A person approves in the BuildCOSE web app; no agent can.
+- **Human review**: `humanReviewRequired` is true whenever a point is open, missing, conflicting or blocked. A person approves in the ConCOS web app; no agent can.
 
-## 9. How Kaya's team connects Amber to BuildCOSE
+## 9. How Kaya's team connects Amber to ConCOS
 
-1. **We provide**: the deployed HTTPS URL of BuildCOSE, a dedicated `engineer` account (phone + PIN) and a short-lived token. Send us the sign-in method Amber's MCP client supports if it cannot send a custom `Authorization` header (see "Not yet known").
+1. **We provide**: the deployed HTTPS URL of ConCOS, a dedicated `engineer` account (phone + PIN) and a short-lived token. Send us the sign-in method Amber's MCP client supports if it cannot send a custom `Authorization` header (see "Not yet known").
 2. **In Amber's MCP client configuration**, add a remote server of type *Streamable HTTP* with URL `https://<host>/mcp` and header `Authorization: Bearer <token>`.
 3. **Check discovery**: Amber should list 20 tools. Read `buildcose://schemas/specialist-result/1.0` once to learn the output shape.
 4. **Smoke test**: call `assess_delivery_risk` with `{"sample": "alpha-switchgear"}`. Expect `schema: "buildcose.specialist-result/1.0"`, `citationsFailed: 0`.
@@ -122,5 +122,7 @@ console.log(out.structuredContent.humanReviewRequired);
 - Material requirements use building-area planning norms, not a drawing take-off. Reserved stock is 0 (no reservation records exist) and supplier deliveries cannot be counted (purchase orders carry no material or quantity); both are listed in `missingInformation`.
 - The model-assisted path (`useModel: true`) needs a Gemini key on the server and has not yet been measured on the deployed app.
 - Payments: no agent releases wages, places binding orders or approves its own actions; the server has no such tool.
+
+*The product was renamed from BuildCOSE to ConCOS in version 4.3. Technical identifiers (`buildcose.specialist-result/1.0`, `buildcose://schemas/...`, server name `ramyos-buildcose`) keep the earlier form so connections do not break.*
 
 *Files: docs/mcp.md (reference), schemas/specialist-result.schema.json, scripts/mcp-verify.ts, docs/mcp-verification/.*

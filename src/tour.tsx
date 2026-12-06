@@ -26,7 +26,7 @@ export function tourSteps(): Step[] {
     return s(part, who, v.id, v.label, v.help);
   });
   return [
-    land('hero', 'What BuildCOSE is', 'Construction operating system and employment platform.'),
+    land('hero', 'What ConCOS is', 'Construction operating system and employment platform.'),
     land('solutions', 'One platform, every stakeholder', 'Six entry points. What is not built yet is labelled.'),
     land('how', 'Construction lifecycle', 'From tender to maintenance, with what works today.'),
     land('agents', 'AI agents', 'The managing agent and specialists, with a fictional example.'),
@@ -215,7 +215,7 @@ export function Tour() {
         for (const part of doc.splitTextToSize(text, 515)) { if (y > 800) { doc.addPage(); y = 60; } doc.text(part, 40, y); y += pt * 1.45; }
       };
       doc.setFillColor(25, 46, 76); doc.rect(0, 0, 595, 190, 'F'); ink('#ffffff');
-      await line('BuildCOSE', 28, true); y += 4; await line('Comprehensive Integrated Construction Operating System & Employment Platform', 12);
+      await line('ConCOS', 28, true); y += 4; await line('Comprehensive Integrated Construction Operating System & Employment Platform', 12);
       await line('From Tender to Handover. From Site to Balance Sheet.', 11); await line(`Product walkthrough, version ${VERSION}. A RaMYOS Initiative.`, 11);
       ink('#172a46'); y = 220;
       await line(`Made by the app on ${new Date().toLocaleDateString('en-IN')}. All names and figures are invented samples.`);
@@ -278,7 +278,7 @@ export function Tour() {
       if (!shots) throw new Error('no screen could be captured on this device. Use the ready copy.');
       doc.addPage('a4', 'portrait'); y = 60; await line('Capture check', 14, true); await line(`${shots} of ${list.length} screens captured and checked.`);
       if (missed.length) { await line('Not captured (left out rather than printed blank):', 11, true); for (const m of missed) await line(`- ${m}`); }
-      const name = `BuildCOSE_Walkthrough_v${VERSION}.pdf`;
+      const name = `ConCOS_Walkthrough_v${VERSION}.pdf`;
       const file = new File([doc.output('blob')], name, { type: 'application/pdf' });
       setPdf({ url: URL.createObjectURL(file), name, file, shots, missed });
       say(missed.length ? `PDF made. ${missed.length} screen(s) could not be captured.` : 'PDF is ready. Tap Download.');

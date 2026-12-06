@@ -29,5 +29,5 @@ if (process.env.NODE_ENV === 'production') {
   app.use(vite.middlewares);
 }
 const port = Number(process.env.PORT ?? 3000);
-app.listen(port, '0.0.0.0', () => console.log(`BuildCOSE on http://localhost:${port}`));
+app.listen(port, '0.0.0.0', () => console.log(`ConCOS on http://localhost:${port}`));
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { db.flush(); db.close().finally(() => process.exit(0)); });

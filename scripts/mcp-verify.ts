@@ -1,4 +1,4 @@
-// Verifies BuildCOSE's MCP server with an independent client: the official MCP SDK client over real HTTP,
+// Verifies ConCOS's MCP server with an independent client: the official MCP SDK client over real HTTP,
 // and (with --inspector) the official MCP Inspector in command-line mode. Writes docs/mcp-verification/.
 // This is NOT Amber. Amber has not connected. Run: node --import tsx scripts/mcp-verify.ts [--inspector]
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -100,11 +100,11 @@ if (withInspector) {
 const sdk = JSON.parse(readFileSync('node_modules/@modelcontextprotocol/client/package.json', 'utf8')).version;
 const failed = checks.filter((c) => !c.ok).length;
 const run = { ranAt: new Date().toISOString(), client: `@modelcontextprotocol/client ${sdk} (official MCP TypeScript SDK)`, inspector: withInspector ? '@modelcontextprotocol/inspector, CLI mode' : 'not run', amberTested: false,
-  statement: 'BuildCOSE is designed for Amber interoperability through MCP. External MCP client testing is documented separately. Direct Amber integration has not yet been performed.',
+  statement: 'ConCOS is designed for Amber interoperability through MCP. External MCP client testing is documented separately. Direct Amber integration has not yet been performed.',
   server: serverInfo, capabilities: caps, connectionInfo: info, passed: checks.length - failed, failed, checks, tools: tools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })), inspectorSummary: inspector };
 writeFileSync(`${OUT}/verification-run.json`, JSON.stringify(run, null, 2));
 writeFileSync(`${OUT}/tool-call-transcript.json`, JSON.stringify(transcript, null, 2));
-writeFileSync(`${OUT}/verification-report.md`, `# BuildCOSE MCP verification (version 4.2)
+writeFileSync(`${OUT}/verification-report.md`, `# ConCOS MCP verification (version 4.3)
 
 Run: ${run.ranAt}
 Client: ${run.client}${withInspector ? '\nAlso: official MCP Inspector, CLI mode' : ''}

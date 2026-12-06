@@ -61,7 +61,7 @@ AI reading of photos
 AI use
 AI workforce planning
 AbortError
-About BuildCOSE
+About ConCOS
 About Rs {0} of work may be unbilled (progress {1}%)
 About the supplier desk
 About {0} km away, outside the worker's range
@@ -330,10 +330,10 @@ Budget and cash flow
 Budget left
 Budget less spent and committed
 Budget, spending, progress, materials and workers.
-BuildCOSE
-BuildCOSE home
-BuildCOSE on http://localhost:{0}
-BuildCOSE_Walkthrough_v{0}.pdf
+ConCOS
+ConCOS home
+ConCOS on http://localhost:{0}
+ConCOS_Walkthrough_v{0}.pdf
 Building my house
 Built from the same records.
 Built-up area (sq ft)
@@ -366,7 +366,7 @@ Cash plan is positive for 90 days
 Cash received
 Cash short by Rs {0} within {1} days
 Catalogue, enquiries, quotations and delivery notes.
-Catalogue, enquiries, quotations, orders and delivery notes. Suppliers are not verified by BuildCOSE.
+Catalogue, enquiries, quotations, orders and delivery notes. Suppliers are not verified by ConCOS.
 Categories and vouchers only
 Category
 Category name
@@ -825,7 +825,7 @@ Half day
 Handover checklist
 Handover list, client view and reports.
 Has skill: {0}
-Has work completed on BuildCOSE
+Has work completed on ConCOS
 Heard "{0}". Say a menu name.
 Heard: {0}
 Heat check
@@ -1158,7 +1158,7 @@ New worker: fair-chance boost
 Next
 Next booking
 Next booking or request
-No Aadhaar or identity document is asked for. Nothing in this profile is verified by BuildCOSE.
+No Aadhaar or identity document is asked for. Nothing in this profile is verified by ConCOS.
 No BOQ
 No BOQ items yet
 No BOQ lines entered
@@ -1405,7 +1405,7 @@ Payment not found
 Payment recorded
 Payment records
 Payments and wages
-Payments are what the employer recorded by hand. BuildCOSE does not move or confirm money.
+Payments are what the employer recorded by hand. ConCOS does not move or confirm money.
 Payments to me
 Payout or payment gateway integration
 Pending
@@ -1969,7 +1969,7 @@ This entry is already {0}
 This field cannot be changed
 This indent is already decided
 This is more than the BOQ and the variation allow
-This is not a BuildCOSE backup file
+This is not a ConCOS backup file
 This is not a backup file
 This is the platform-wide exchange, not your own Workers register.
 This is your company's own register, private to you. To search registered workers across the platform, use
@@ -2108,7 +2108,7 @@ Wage payment
 Wage payment frequency
 Wage payment of Rs {0} recorded by the employer. Confirm when you receive it.
 Wage payments
-Wage payments are made outside BuildCOSE and recorded by a person. No payment provider is connected.
+Wage payments are made outside ConCOS and recorded by a person. No payment provider is connected.
 Wage payments to me
 Wages and settled payments
 Wages due
@@ -2143,7 +2143,7 @@ Water and utilities
 Weekly
 Weighbridge
 Welcome
-What BuildCOSE is
+What ConCOS is
 What a company does
 What a supplier can do
 What do you want decided?
@@ -2254,7 +2254,7 @@ You cannot apply to your own job
 You cannot be both hirer and worker side
 You have already confirmed
 Your 6-digit code
-Your business details are as you state them. BuildCOSE does not verify them.
+Your business details are as you state them. ConCOS does not verify them.
 Your catalogue, enquiries, quotations and orders.
 Your choices
 Your code is in Messages (practice SMS). Both the store in-charge and the manager must enter their own code.

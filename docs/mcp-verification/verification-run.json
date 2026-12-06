@@ -1,12 +1,12 @@
 {
-  "ranAt": "2026-12-06T14:24:25.527Z",
+  "ranAt": "2026-12-06T16:11:15.316Z",
   "client": "@modelcontextprotocol/client 2.4.0 (official MCP TypeScript SDK)",
   "inspector": "@modelcontextprotocol/inspector, CLI mode",
   "amberTested": false,
-  "statement": "BuildCOSE is designed for Amber interoperability through MCP. External MCP client testing is documented separately. Direct Amber integration has not yet been performed.",
+  "statement": "ConCOS is designed for Amber interoperability through MCP. External MCP client testing is documented separately. Direct Amber integration has not yet been performed.",
   "server": {
     "name": "ramyos-buildcose",
-    "version": "4.2.0"
+    "version": "4.3.0"
   },
   "capabilities": {
     "resources": {
@@ -18,8 +18,8 @@
   },
   "connectionInfo": {
     "server": "ramyos-buildcose",
-    "version": "4.2.0",
-    "endpoint": "http://127.0.0.1:34317/mcp",
+    "version": "4.3.0",
+    "endpoint": "http://127.0.0.1:44919/mcp",
     "transport": "MCP Streamable HTTP, stateless, JSON-RPC over POST",
     "authentication": "Authorization: Bearer <sign-in token>, from POST /api/auth/login (phone + PIN). Tokens last 12 hours. Roles: owner, manager, engineer for procurement tools.",
     "outputSchema": "buildcose://schemas/specialist-result/1.0 (MCP resource) and schemas/specialist-result.schema.json",
@@ -33,7 +33,7 @@
     {
       "n": "Initialize handshake over Streamable HTTP",
       "ok": true,
-      "detail": "{\"name\":\"ramyos-buildcose\",\"version\":\"4.2.0\"}"
+      "detail": "{\"name\":\"ramyos-buildcose\",\"version\":\"4.3.0\"}"
     },
     {
       "n": "No token is refused",
@@ -68,7 +68,7 @@
     {
       "n": "analyse_bid_package {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
       "ok": true,
-      "detail": "18 ms, confidence 0, humanReviewRequired true"
+      "detail": "31 ms, confidence 0, humanReviewRequired true"
     },
     {
       "n": "analyse_bid_package {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
@@ -78,7 +78,7 @@
     {
       "n": "level_bids {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
       "ok": true,
-      "detail": "19 ms, confidence 0.7, humanReviewRequired true"
+      "detail": "16 ms, confidence 0.7, humanReviewRequired true"
     },
     {
       "n": "level_bids {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
@@ -88,7 +88,7 @@
     {
       "n": "check_specification_compliance {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
       "ok": true,
-      "detail": "7 ms, confidence 0.87, humanReviewRequired true"
+      "detail": "9 ms, confidence 0.87, humanReviewRequired true"
     },
     {
       "n": "check_specification_compliance {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
@@ -108,7 +108,7 @@
     {
       "n": "assess_delivery_risk {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: returns a result that validates against the published schema",
       "ok": true,
-      "detail": "6 ms, confidence 0.85, humanReviewRequired true"
+      "detail": "7 ms, confidence 0.85, humanReviewRequired true"
     },
     {
       "n": "assess_delivery_risk {\"sample\":\"alpha-switchgear\",\"goal\":\"Get the switchgear pack: sources opened and none failed",
@@ -128,7 +128,7 @@
     {
       "n": "analyse_bid_package {\"sample\":\"beta-chiller\",\"goal\":\"Chiller package\"}: returns a result that validates against the published schema",
       "ok": true,
-      "detail": "7 ms, confidence 0.95, humanReviewRequired true"
+      "detail": "6 ms, confidence 0.95, humanReviewRequired true"
     },
     {
       "n": "analyse_bid_package {\"sample\":\"beta-chiller\",\"goal\":\"Chiller package\"}: sources opened and none failed",
@@ -136,32 +136,32 @@
       "detail": "37 citations checked"
     },
     {
-      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: returns a result that validates against the published schema",
+      "n": "calculate_material_requirements {\"projectId\":\"8ff267a1-5184-4030-b8b5-75d77175822d\",\"horizon: returns a result that validates against the published schema",
+      "ok": true,
+      "detail": "7 ms, confidence 0, humanReviewRequired true"
+    },
+    {
+      "n": "calculate_material_requirements {\"projectId\":\"8ff267a1-5184-4030-b8b5-75d77175822d\",\"horizon: sources opened and none failed",
+      "ok": true,
+      "detail": "0 citations checked"
+    },
+    {
+      "n": "calculate_material_requirements {\"projectId\":\"8ff267a1-5184-4030-b8b5-75d77175822d\",\"horizon: returns a result that validates against the published schema",
       "ok": true,
       "detail": "6 ms, confidence 0, humanReviewRequired true"
     },
     {
-      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: sources opened and none failed",
+      "n": "calculate_material_requirements {\"projectId\":\"8ff267a1-5184-4030-b8b5-75d77175822d\",\"horizon: sources opened and none failed",
       "ok": true,
       "detail": "0 citations checked"
     },
     {
-      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: returns a result that validates against the published schema",
+      "n": "calculate_material_requirements {\"projectId\":\"8ff267a1-5184-4030-b8b5-75d77175822d\",\"horizon: returns a result that validates against the published schema",
       "ok": true,
       "detail": "5 ms, confidence 0, humanReviewRequired true"
     },
     {
-      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: sources opened and none failed",
-      "ok": true,
-      "detail": "0 citations checked"
-    },
-    {
-      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: returns a result that validates against the published schema",
-      "ok": true,
-      "detail": "4 ms, confidence 0, humanReviewRequired true"
-    },
-    {
-      "n": "calculate_material_requirements {\"projectId\":\"12289f7d-ee44-4921-8cf9-e265aa4de796\",\"horizon: sources opened and none failed",
+      "n": "calculate_material_requirements {\"projectId\":\"8ff267a1-5184-4030-b8b5-75d77175822d\",\"horizon: sources opened and none failed",
       "ok": true,
       "detail": "0 citations checked"
     },

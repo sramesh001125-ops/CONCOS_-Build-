@@ -18,7 +18,7 @@ Section numbers follow the v4.0 master prompt. "Tested" means automated tests of
 - Voice input uses the browser. It is not a telephone or IVR service.
 - Phone numbers, identity, age, certificates and registration numbers are not verified.
 - Distances are straight lines between approximate area centres. There is no GPS or road distance.
-- Wage payments are made outside BuildCOSE and recorded by a person. No payment provider is connected.
+- Wage payments are made outside ConCOS and recorded by a person. No payment provider is connected.
 - Records are permanent only when the host is given a PostgreSQL address (DATABASE_URL). Without it, rebuilding the server loses them.
 - Translations are partial AI drafts that a native speaker has not reviewed. Many newer screens are in English.
 - A mastri can book a worker only inside an authority that the worker gave and can withdraw.

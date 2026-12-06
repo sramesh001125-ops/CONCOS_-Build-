@@ -31,7 +31,7 @@ test('every module and agent is in exactly one group', () => {
 });
 test('version has a What is New entry', () => {
   assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, `${VERSION}.0`);
-  assert.ok(fs.existsSync(`public/walkthrough/BuildCOSE_Walkthrough_v${VERSION}.pdf`), 'ready walkthrough PDF for this version');
+  assert.ok(fs.existsSync(`public/walkthrough/ConCOS_Walkthrough_v${VERSION}.pdf`), 'ready walkthrough PDF for this version');
 });
 test('walkthrough sample data is separate and read-only', async () => {
   const host = express(); mountSample(host);
@@ -357,7 +357,7 @@ test('languages: every locale has the same numbered entries and keeps the brand 
     assert.deepEqual(own.map((x) => x[0]), en.map((x) => x[0]), code);
     own.forEach(([id, text], i) => {
       assert.ok(text.trim(), `${code} ${id} is empty`);
-      for (const brand of ['BuildCOSE', 'RaMYOS']) if (en[i][1].includes(brand)) assert.ok(text.includes(brand), `${code} ${id} must keep ${brand}`);
+      for (const brand of ['ConCOS', 'RaMYOS']) if (en[i][1].includes(brand)) assert.ok(text.includes(brand), `${code} ${id} must keep ${brand}`);
     });
   }
 });

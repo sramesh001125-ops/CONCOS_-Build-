@@ -7,13 +7,13 @@
         "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
       }
     },
-    "roundTripMs": 18,
+    "roundTripMs": 31,
     "isError": false,
     "result": {
       "schema": "buildcose.specialist-result/1.0",
       "tool": "analyse_bid_package",
       "agentId": "bid_package_conductor",
-      "jobId": "call_e8c53aa131",
+      "jobId": "call_0606fbd2f6",
       "projectId": null,
       "packageId": "switchgear",
       "inputs": [
@@ -581,7 +581,7 @@
       "humanReviewRequired": true,
       "execution": {
         "status": "completed",
-        "serverMs": 10,
+        "serverMs": 14,
         "modelResponseMs": null,
         "model": "none (rule-based)",
         "inputTokens": 0,
@@ -603,13 +603,13 @@
         "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
       }
     },
-    "roundTripMs": 19,
+    "roundTripMs": 16,
     "isError": false,
     "result": {
       "schema": "buildcose.specialist-result/1.0",
       "tool": "level_bids",
       "agentId": "bid_leveling",
-      "jobId": "call_bc81150626",
+      "jobId": "call_e0dab2b1ee",
       "projectId": null,
       "packageId": "switchgear",
       "inputs": [
@@ -983,7 +983,7 @@
       "humanReviewRequired": true,
       "execution": {
         "status": "completed",
-        "serverMs": 1,
+        "serverMs": 2,
         "modelResponseMs": null,
         "model": "none (rule-based)",
         "inputTokens": 0,
@@ -1002,13 +1002,13 @@
         "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
       }
     },
-    "roundTripMs": 7,
+    "roundTripMs": 9,
     "isError": false,
     "result": {
       "schema": "buildcose.specialist-result/1.0",
       "tool": "check_specification_compliance",
       "agentId": "technical_compliance",
-      "jobId": "call_29ca2029bb",
+      "jobId": "call_1e83ac4fc7",
       "projectId": null,
       "packageId": "switchgear",
       "inputs": [
@@ -1652,7 +1652,7 @@
       "schema": "buildcose.specialist-result/1.0",
       "tool": "prequalify_vendor",
       "agentId": "vendor_prequalification",
-      "jobId": "call_de2ffe77d3",
+      "jobId": "call_27df019fb2",
       "projectId": null,
       "packageId": "switchgear",
       "inputs": [
@@ -1824,13 +1824,13 @@
         "goal": "Get the switchgear package, order by 2026-12-20, on site by 2027-03-01"
       }
     },
-    "roundTripMs": 6,
+    "roundTripMs": 7,
     "isError": false,
     "result": {
       "schema": "buildcose.specialist-result/1.0",
       "tool": "assess_delivery_risk",
       "agentId": "delivery_risk",
-      "jobId": "call_f46ef75f8b",
+      "jobId": "call_9d8c188b7c",
       "projectId": null,
       "packageId": "switchgear",
       "inputs": [
@@ -2152,7 +2152,7 @@
       "humanReviewRequired": true,
       "execution": {
         "status": "completed",
-        "serverMs": 2,
+        "serverMs": 1,
         "modelResponseMs": null,
         "model": "none (rule-based)",
         "inputTokens": 0,
@@ -2177,7 +2177,7 @@
       "schema": "buildcose.specialist-result/1.0",
       "tool": "verify_procurement_findings",
       "agentId": "independent_verification",
-      "jobId": "call_57aeb32809",
+      "jobId": "call_20ef7f39f3",
       "projectId": null,
       "packageId": "switchgear",
       "inputs": [
@@ -2383,13 +2383,13 @@
         "goal": "Chiller package"
       }
     },
-    "roundTripMs": 7,
+    "roundTripMs": 6,
     "isError": false,
     "result": {
       "schema": "buildcose.specialist-result/1.0",
       "tool": "analyse_bid_package",
       "agentId": "bid_package_conductor",
-      "jobId": "call_154435cb83",
+      "jobId": "call_36ce71b9a9",
       "projectId": null,
       "packageId": "air cooled chiller",
       "inputs": [
@@ -2612,90 +2612,28 @@
     "call": {
       "tool": "calculate_material_requirements",
       "arguments": {
-        "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+        "projectId": "8ff267a1-5184-4030-b8b5-75d77175822d",
         "horizonDays": 7
       }
     },
-    "roundTripMs": 6,
+    "roundTripMs": 7,
     "isError": false,
     "result": {
       "schema": "buildcose.specialist-result/1.0",
       "tool": "calculate_material_requirements",
       "agentId": "material_planning",
-      "jobId": "call_9191550ea7",
-      "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+      "jobId": "call_1c8a2e43b6",
+      "projectId": "8ff267a1-5184-4030-b8b5-75d77175822d",
       "packageId": null,
       "inputs": [
         {
-          "name": "stores:12289f7d-ee44-4921-8cf9-e265aa4de796",
+          "name": "stores:8ff267a1-5184-4030-b8b5-75d77175822d",
           "sha": "cf1cbb66a638b486"
         }
       ],
       "findings": [],
       "calculated": {
         "horizonDays": 7,
-        "lines": []
-      },
-      "units": {
-        "currency": null,
-        "dates": "ISO 8601",
-        "durations": "weeks unless stated"
-      },
-      "evidence": {
-        "citationsChecked": 0,
-        "citationsFailed": 0,
-        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
-      },
-      "confidence": 0,
-      "confidenceMethod": "Lowest confidence of the material lines; each is 0.8 from 7+ days of recorded use, 0.6 from 3+, 0.4 from building size only, 0.3 otherwise. Heuristic.",
-      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
-      "missingInformation": [
-        "No drawing-based quantity take-off: building-area planning norms only",
-        "Confirmed supplier delivery dates for each material are not recorded (purchase orders carry no material or quantity)"
-      ],
-      "warnings": [
-        "A usage rate from recent issues is observed; one from building size is only a planning norm"
-      ],
-      "recommendedActions": [],
-      "humanReviewRequired": true,
-      "execution": {
-        "status": "completed",
-        "serverMs": 2,
-        "modelResponseMs": null,
-        "model": "none (rule-based)",
-        "inputTokens": 0,
-        "outputTokens": 0,
-        "estimatedCostUsd": 0
-      },
-      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it."
-    }
-  },
-  {
-    "call": {
-      "tool": "calculate_material_requirements",
-      "arguments": {
-        "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
-        "horizonDays": 14
-      }
-    },
-    "roundTripMs": 5,
-    "isError": false,
-    "result": {
-      "schema": "buildcose.specialist-result/1.0",
-      "tool": "calculate_material_requirements",
-      "agentId": "material_planning",
-      "jobId": "call_3492ffad8f",
-      "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
-      "packageId": null,
-      "inputs": [
-        {
-          "name": "stores:12289f7d-ee44-4921-8cf9-e265aa4de796",
-          "sha": "cf1cbb66a638b486"
-        }
-      ],
-      "findings": [],
-      "calculated": {
-        "horizonDays": 14,
         "lines": []
       },
       "units": {
@@ -2736,22 +2674,84 @@
     "call": {
       "tool": "calculate_material_requirements",
       "arguments": {
-        "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
-        "horizonDays": 30
+        "projectId": "8ff267a1-5184-4030-b8b5-75d77175822d",
+        "horizonDays": 14
       }
     },
-    "roundTripMs": 4,
+    "roundTripMs": 6,
     "isError": false,
     "result": {
       "schema": "buildcose.specialist-result/1.0",
       "tool": "calculate_material_requirements",
       "agentId": "material_planning",
-      "jobId": "call_d56b94f2a1",
-      "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+      "jobId": "call_106b35d7d9",
+      "projectId": "8ff267a1-5184-4030-b8b5-75d77175822d",
       "packageId": null,
       "inputs": [
         {
-          "name": "stores:12289f7d-ee44-4921-8cf9-e265aa4de796",
+          "name": "stores:8ff267a1-5184-4030-b8b5-75d77175822d",
+          "sha": "cf1cbb66a638b486"
+        }
+      ],
+      "findings": [],
+      "calculated": {
+        "horizonDays": 14,
+        "lines": []
+      },
+      "units": {
+        "currency": null,
+        "dates": "ISO 8601",
+        "durations": "weeks unless stated"
+      },
+      "evidence": {
+        "citationsChecked": 0,
+        "citationsFailed": 0,
+        "note": "Each citation is re-opened in the source document and the quoted text must appear on that line."
+      },
+      "confidence": 0,
+      "confidenceMethod": "Lowest confidence of the material lines; each is 0.8 from 7+ days of recorded use, 0.6 from 3+, 0.4 from building size only, 0.3 otherwise. Heuristic.",
+      "confidenceNote": "Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.",
+      "missingInformation": [
+        "No drawing-based quantity take-off: building-area planning norms only",
+        "Confirmed supplier delivery dates for each material are not recorded (purchase orders carry no material or quantity)"
+      ],
+      "warnings": [
+        "A usage rate from recent issues is observed; one from building size is only a planning norm"
+      ],
+      "recommendedActions": [],
+      "humanReviewRequired": true,
+      "execution": {
+        "status": "completed",
+        "serverMs": 0,
+        "modelResponseMs": null,
+        "model": "none (rule-based)",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": 0
+      },
+      "approval": "This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it."
+    }
+  },
+  {
+    "call": {
+      "tool": "calculate_material_requirements",
+      "arguments": {
+        "projectId": "8ff267a1-5184-4030-b8b5-75d77175822d",
+        "horizonDays": 30
+      }
+    },
+    "roundTripMs": 5,
+    "isError": false,
+    "result": {
+      "schema": "buildcose.specialist-result/1.0",
+      "tool": "calculate_material_requirements",
+      "agentId": "material_planning",
+      "jobId": "call_4e30329bea",
+      "projectId": "8ff267a1-5184-4030-b8b5-75d77175822d",
+      "packageId": null,
+      "inputs": [
+        {
+          "name": "stores:8ff267a1-5184-4030-b8b5-75d77175822d",
           "sha": "cf1cbb66a638b486"
         }
       ],
@@ -2798,13 +2798,13 @@
     "call": {
       "tool": "generate_procurement_plan",
       "arguments": {
-        "projectId": "12289f7d-ee44-4921-8cf9-e265aa4de796"
+        "projectId": "8ff267a1-5184-4030-b8b5-75d77175822d"
       }
     },
     "isError": false,
     "result": {
       "project": {
-        "id": "12289f7d-ee44-4921-8cf9-e265aa4de796",
+        "id": "8ff267a1-5184-4030-b8b5-75d77175822d",
         "name": "Verification House"
       },
       "asOf": "2026-12-06",

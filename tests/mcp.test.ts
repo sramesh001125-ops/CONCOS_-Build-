@@ -135,5 +135,5 @@ test('Amber readiness: connection info, schema served over MCP, no secrets, ever
   const conflicts = out.structuredContent.findings.filter((f: any) => f.code === 'conflict');
   assert.ok(conflicts.length > 0);
   for (const f of conflicts) assert.ok(f.evidence.length > 0, `conflict without a source: ${f.text}`);
-  assert.equal(client.getServerVersion()?.version, '4.2.0');
+  assert.equal(client.getServerVersion()?.version, '4.3.0');
 });

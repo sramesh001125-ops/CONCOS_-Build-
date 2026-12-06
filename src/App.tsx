@@ -108,7 +108,7 @@ export default function App() {
         {user && <p className="who"><span translate="no">{user.name}</span><small>{user.role}{user.org ? ` · ${user.org}` : ''}</small></p>}
         <Link to="" icon="home" label={t('Home')} />
         {user && GROUPS.filter((g) => mine.some((v) => v.group === g.id)).map((g) => <div key={g.id}><p className="navhead">{t(g.name)}</p>{mine.filter((v) => v.group === g.id).map((v) => <Link key={v.id} to={v.id} icon={v.id} label={t(v.label)} />)}</div>)}
-        <p className="navhead">BuildCOSE</p>
+        <p className="navhead">ConCOS</p>
         <Link to="p/product" icon="home" label="Product page" />
         <Link to="workflow" icon="workflow" label="Work flow" />
         <Link to="modules" icon="modules" label={t('All modules')} />

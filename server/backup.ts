@@ -51,13 +51,13 @@ export function backupRoutes(db: Db, router: Router, file: string | null) {
       const { codes, tries, startCode, ...rest } = doc;
       return { kind, doc: rest };
     });
-    return { app: 'BuildCOSE', format: 1, org: db.get('org', c.user.org)?.name ?? '', orgId: c.user.org, at: new Date().toISOString(), records };
+    return { app: 'ConCOS', format: 1, org: db.get('org', c.user.org)?.name ?? '', orgId: c.user.org, at: new Date().toISOString(), records };
   });
   // Adds records that are missing. It never overwrites or deletes.
   r.post('/backup/restore', (c, req) => {
     allow(c.user, 'owner');
     const b = req.body;
-    if (b?.app !== 'BuildCOSE' || b.format !== 1 || !Array.isArray(b.records) || b.records.length > 50000) bad('This is not a BuildCOSE backup file');
+    if (!['ConCOS', 'BuildCOSE'].includes(b?.app) || b.format !== 1 || !Array.isArray(b.records) || b.records.length > 50000) bad('This is not a ConCOS backup file');
     let added = 0, skipped = 0;
     for (const x of b.records) {
       const d = x?.doc as Doc;

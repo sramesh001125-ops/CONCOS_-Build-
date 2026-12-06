@@ -11,7 +11,7 @@ const slots = (s: string) => (s.match(/\{\d\}/g) ?? []).sort().join();
 
 const SCHEMA = { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { i: { type: 'integer' }, t: { type: 'string' } }, required: ['i', 't'] } } }, required: ['items'] };
 export async function translateBatch(generate: Generate, language: string, batch: string[]): Promise<Record<string, string>> {
-  const r = await generate(`Translate these user-interface strings of a construction management and employment app into natural, plain ${language} that a site worker or small contractor in India would understand. Not word for word. Keep "BuildCOSE", "RaMYOS", "BOQ", "SMS", "PDF" and every placeholder like {0} exactly as written. Return each item's index and translation.\n${JSON.stringify(batch.map((s, i) => ({ i, s })))}`);
+  const r = await generate(`Translate these user-interface strings of a construction management and employment app into natural, plain ${language} that a site worker or small contractor in India would understand. Not word for word. Keep "ConCOS", "RaMYOS", "BOQ", "SMS", "PDF" and every placeholder like {0} exactly as written. Return each item's index and translation.\n${JSON.stringify(batch.map((s, i) => ({ i, s })))}`);
   const out: Record<string, string> = {};
   for (const x of JSON.parse(r.text).items ?? []) {
     const source = batch[x.i];

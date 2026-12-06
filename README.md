@@ -1,6 +1,6 @@
-# RaMYOS BuildCOSE: Construction Operating System with Agents and Labour Employment
+# RaMYOS ConCOS: Construction Operating System with Agents and Labour Employment
 
-**From Tender to Handover. From Site to Balance Sheet.** Version 4.2
+**From Tender to Handover. From Site to Balance Sheet.** Version 4.3
 
 Team: S Ramesh, Shanti Kiran
 
@@ -31,7 +31,7 @@ Wage payment records (UPI and bank), labour addas and daily availability, mastri
 ## What is partial or not built
 See [the requirement-by-requirement matrix](docs/requirements-matrix.md), also inside the app at Capabilities and limitations. In short: no real SMS, phone verification, payouts, offline entry, country packs or AI reading of photos. Records are permanent only when `DATABASE_URL` points to PostgreSQL.
 
-MCP (version 4.2): verified with the official MCP SDK client and Inspector (`node --import tsx scripts/mcp-verify.ts --inspector`, report in `docs/mcp-verification/`; guide in `docs/mcp-integration-guide.md`). Direct Amber integration has not yet been performed. Eight procurement specialists are callable on their own at `POST /mcp` (see [MCP](docs/mcp.md)); there is no ordering or approval tool.
+MCP (version 4.3): verified with the official MCP SDK client and Inspector (`node --import tsx scripts/mcp-verify.ts --inspector`, report in `docs/mcp-verification/`; guide in `docs/mcp-integration-guide.md`). Direct Amber integration has not yet been performed. Eight procurement specialists are callable on their own at `POST /mcp` (see [MCP](docs/mcp.md)); there is no ordering or approval tool.
 
 Documents: [matrix](docs/requirements-matrix.md), [acceptance report](docs/acceptance-report.md), [walkthrough check](docs/walkthrough-check.md), [security](docs/security.md), [registers of modules and agents](docs/registers.md), [API](docs/API.md), [MCP](docs/mcp.md), [payments](docs/payments.md), [deployment, backup and recovery](docs/deployment.md), [competition disclosure](docs/competition.md).
 
@@ -85,7 +85,7 @@ Build mode > Add files (+) > Import from GitHub > choose this repository.
 If AI Studio proposes rewriting the server or the business rules, decline and keep `server/` and `shared/` as they are.
 
 ## Releases
-Add an entry to `shared/changelog.ts` and set the same version in `package.json`. Then use Make a fresh PDF and save the file as `public/walkthrough/BuildCOSE_Walkthrough_v<version>.pdf` (the download button points there).
+Add an entry to `shared/changelog.ts` and set the same version in `package.json`. Then use Make a fresh PDF and save the file as `public/walkthrough/ConCOS_Walkthrough_v<version>.pdf` (the download button points there).
 
 ## Backup
 Server copies every 10 minutes (`data/backups`), a copy on the owner's device, and a downloadable file. No cloud backup yet. Agent jobs and open proposals are not in the backup file (server copies include them). Bid-document jobs are files in `data/procure-jobs` and are in neither.

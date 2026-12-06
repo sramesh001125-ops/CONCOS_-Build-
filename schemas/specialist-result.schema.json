@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/sramesh001125-ops/CICOSE_-Build-/schemas/specialist-result.schema.json",
-  "title": "BuildCOSE specialist result",
+  "title": "ConCOS specialist result",
   "description": "The one result every procurement specialist returns, version 1.0. Confidence is a heuristic, not a calibrated probability.",
   "type": "object",
   "required": ["schema", "tool", "agentId", "jobId", "projectId", "packageId", "inputs", "findings", "calculated", "units", "evidence", "confidence", "confidenceMethod", "missingInformation", "warnings", "recommendedActions", "humanReviewRequired", "execution", "approval"],

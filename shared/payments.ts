@@ -1,4 +1,4 @@
-// Wage payment records. BuildCOSE prepares instructions and records what people report; it never moves money.
+// Wage payment records. ConCOS prepares instructions and records what people report; it never moves money.
 export const METHODS = ['upi', 'bank', 'cash', 'other'] as const;
 export type Method = (typeof METHODS)[number];
 export const PAY_NOTICE = 'UPI and bank transfer payment records are supported. Automated payment execution requires integration with an authorised payment provider and is not live in this demonstration.';

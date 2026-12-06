@@ -21,7 +21,7 @@ after(() => {
   const cell = (s: string) => s.replace(/\|/g, '/').replace(/\n/g, ' ');
   writeFileSync('docs/exchange-test-report.md', `# Employment and Workforce Exchange: functional test report
 
-Version 4.2. Run on ${now} (India time) with \`EXCHANGE_REPORT=1 npm test\`, against the real server and a database file, with invented people.
+Version 4.3. Run on ${now} (India time) with \`EXCHANGE_REPORT=1 npm test\`, against the real server and a database file, with invented people.
 The "observed" column is what the server answered in that run.
 
 **Result: ${rows.filter((r) => r.pass).length} of ${rows.length} checks passed.**

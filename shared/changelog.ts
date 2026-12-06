@@ -1,6 +1,9 @@
 // Add an entry here for every release, newest first. The app's What's New page, the tour and the PDF read this.
 // `screens` are route names; those screens are marked "Changed" in the tour. A test keeps package.json in step.
 export const CHANGELOG: { version: string; date: string; changes: { text: string; screens?: string[] }[] }[] = [
+  { version: '4.3', date: '2026-12-06', changes: [
+    { text: 'The product is now called ConCOS (Comprehensive Integrated Construction Operating System and Employment Platform). Names, logo, backup files and PDFs use the new name. Old backup files still restore. Technical identifiers such as the result schema id keep their earlier form so existing connections are not broken.', screens: ['hero'] },
+  ] },
   { version: '4.2', date: '2026-12-06', changes: [
     { text: 'MCP interoperability verified with the official MCP SDK client and the official MCP Inspector: 32 checks, including discovery of all eight specialist tools, schema validation of every result, refusal without a token and refusal of a worker account. Amber has not connected.', screens: ['agents'] },
     { text: 'Output schema is also served through MCP itself, and GET /api/mcp-info states the endpoint, transport and sign-in needs. A downloadable MCP integration guide for Kaya\'s technical team is on the Agentic AI screen.', screens: ['agents'] },

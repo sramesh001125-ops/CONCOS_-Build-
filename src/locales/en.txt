@@ -12,14 +12,14 @@
 12|Sign out
 13|Get Started
 14|My workspace
-15|Explore BuildCOSE
+15|Explore ConCOS
 16|Watch the product demonstration
 17|A RaMYOS Initiative
 18|Comprehensive Integrated Construction Operating System & Employment Platform
 19|From Tender to Handover. From Site to Balance Sheet.
 20|Connecting construction companies, contractors, engineers, architects, suppliers, homeowners and skilled workers through one intelligent digital ecosystem.
 21|One Platform. Every Stakeholder.
-22|Choose how you want to use BuildCOSE.
+22|Choose how you want to use ConCOS.
 23|Construction Companies and Contractors
 24|Workers and Mastris
 25|Individual Employers and Hirers
@@ -261,7 +261,7 @@
 261|Choose another role
 262|Sign in to your workspace.
 263|Forgot your PIN? Self-service reset is not available in this version.
-264|New to BuildCOSE? Create an account
+264|New to ConCOS? Create an account
 265|Accounts and cash flow
 266|Four integrated divisions
 267|Construction Operating System

@@ -1,4 +1,4 @@
-// The public face: what BuildCOSE is, who it serves and what works today. Statuses come from the module list.
+// The public face: what ConCOS is, who it serves and what works today. Statuses come from the module list.
 import { useEffect, useState } from 'react';
 import { ArrowRight, Building2, HardHat, Users, House, Truck, DraftingCompass, Menu, X, Mic, UsersRound, FileSearch, UserCheck, ShieldCheck, History, PlayCircle, Download, FolderOpen, BookOpen, Handshake } from 'lucide-react';
 import { useApp } from './ui.tsx';
@@ -7,7 +7,7 @@ import { MODULES, AGENTS, GROUPS, DIVISIONS } from '../shared/catalog.ts';
 import { VERSION } from '../shared/changelog.ts';
 
 const go = (path: string) => { location.hash = '/' + path; };
-export const READY_PDF = `/walkthrough/BuildCOSE_Walkthrough_v${VERSION}.pdf`;
+export const READY_PDF = `/walkthrough/ConCOS_Walkthrough_v${VERSION}.pdf`;
 export const openSample = () => { location.href = `${location.pathname}?tour=owner`; };
 export const SECTIONS: [string, string][] = [['product', 'Product'], ['solutions', 'Solutions'], ['agents', 'AI Agents'], ['how', 'How It Works'], ['about', 'About']];
 
@@ -16,7 +16,7 @@ export const STAKEHOLDERS: { icon: typeof Building2; title: string; text: string
   { icon: HardHat, title: 'Workers and Mastris', text: 'Find work, manage bookings, attendance and earnings.', cta: 'Find work', to: 'signin/worker' },
   { icon: Users, title: 'Individual Employers and Hirers', text: 'Find and engage skilled construction workers.', cta: 'Hire workers', to: 'signin/hirer' },
   { icon: House, title: 'Individual Home Builders', text: 'Manage budget, materials, labour and construction progress.', cta: 'Start building', to: 'signin/house' },
-  { icon: Truck, title: 'Suppliers and Equipment Vendors', text: 'Catalogue, enquiries, quotations, orders and delivery notes. Suppliers are not verified by BuildCOSE.', cta: 'Open supplier desk', to: 'signin/supplier' },
+  { icon: Truck, title: 'Suppliers and Equipment Vendors', text: 'Catalogue, enquiries, quotations, orders and delivery notes. Suppliers are not verified by ConCOS.', cta: 'Open supplier desk', to: 'signin/supplier' },
   { icon: DraftingCompass, title: 'Engineers, Architects and Consultants', text: 'Drawings, queries and remarks for the projects a company shares with you.', cta: 'Register as consultant', to: 'signin/consultant' },
   { icon: Handshake, title: 'Clients', text: 'Progress, daily reports and certified bills for your project, once the company shares it.', cta: 'Client sign-up', to: 'signin/client' },
 ];
@@ -70,7 +70,7 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
   return <main className="site" style={{ padding: 0, maxWidth: 'none' }}>
     <header className="sitehead">
       <div className="wrap">
-        <button className="logobtn" onClick={() => { go(''); jump('hero'); }} aria-label="BuildCOSE home"><Logo size={36} /></button>
+        <button className="logobtn" onClick={() => { go(''); jump('hero'); }} aria-label="ConCOS home"><Logo size={36} /></button>
         <nav aria-label="Site">{nav}</nav><span className="spacer" />
         {language}
         <button className="alt wide" onClick={() => go(signedIn ? '' : 'signin/login')}>{t(signedIn ? 'My workspace' : 'Sign in')}</button>
@@ -86,7 +86,7 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
         <h1>{t('Comprehensive Integrated Construction Operating System & Employment Platform')}</h1>
         <p className="tagline">{t('From Tender to Handover. From Site to Balance Sheet.')}</p>
         <p>{t('Connecting construction companies, contractors, engineers, architects, suppliers, homeowners and skilled workers through one intelligent digital ecosystem.')}</p>
-        <div className="row"><button className="gold" onClick={() => jump('solutions')}>{t('Explore BuildCOSE')} <ArrowRight size={18} /></button>
+        <div className="row"><button className="gold" onClick={() => jump('solutions')}>{t('Explore ConCOS')} <ArrowRight size={18} /></button>
           <button className="ghost" onClick={() => go(signedIn ? '' : 'signin/choose')}>{t('Get Started')}</button>
           <button className="ghost" onClick={() => jump('demo')}><PlayCircle size={18} /> {t('Watch the product demonstration')}</button></div>
       </div>
@@ -94,7 +94,7 @@ export function Landing({ section, signedIn, language }: { section?: string; sig
     </div></section>
 
     <section className="band" id="s-solutions"><div className="wrap">
-      <h2>{t('One Platform. Every Stakeholder.')}</h2><p className="lead">{t('Choose how you want to use BuildCOSE.')}</p>
+      <h2>{t('One Platform. Every Stakeholder.')}</h2><p className="lead">{t('Choose how you want to use ConCOS.')}</p>
       <div className="stake">{STAKEHOLDERS.map((s) => <div className="card" key={s.title}>
         <span className="ico"><s.icon size={22} aria-hidden="true" /></span>
         <h3>{t(s.title)} {s.preview && <span className={`tag ${s.preview === 'Preview' ? 'Preview' : 'soon'}`}>{s.preview}</span>}</h3>

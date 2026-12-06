@@ -157,7 +157,7 @@ export function FindWorkers() {
         <Box label="Smallest team size" type="number" value={f.team} onChange={set('team')} />
         <Box label="Certification" value={f.certificate} onChange={set('certificate')} />
       </div>
-      <Tick label="Has work completed on BuildCOSE" on={!!f.verified} onChange={set('verified')} />
+      <Tick label="Has work completed on ConCOS" on={!!f.verified} onChange={set('verified')} />
       <Tick label="Shortlisted only" on={only} onChange={setOnly} />
       <Tick label="Willing to relocate" on={!!f.relocate} onChange={set('relocate')} />
       <button className="alt small" onClick={() => { setF({}); setOnly(false); }}>{t('Clear filters')}</button>
@@ -251,7 +251,7 @@ function ProfileForm({ p, reload }: { p: any; reload: () => void }) {
       <div className="filters"><Box label="Not available from" type="date" value={from} onChange={setFrom} /><Box label="Not available until" type="date" value={to} onChange={setTo} /></div>
       <button className="alt small" disabled={!from} onClick={() => { set('blocked')([...v.blocked, [from, to || from]]); setFrom(''); setTo(''); }}>{t('Add dates')}</button></div>
     <button onClick={save}>{t('Save profile')}</button>
-    <p className="hint">{t('No Aadhaar or identity document is asked for. Nothing in this profile is verified by BuildCOSE.')}</p>
+    <p className="hint">{t('No Aadhaar or identity document is asked for. Nothing in this profile is verified by ConCOS.')}</p>
   </>;
 }
 
@@ -262,7 +262,7 @@ export function Earnings() {
     <div className="kpis"><div className="card"><small className="hint">{t('Recorded as paid')}</small><br /><strong>{w.paid === null ? t('Not shared') : `₹${w.paid.toLocaleString('en-IN')}`}</strong></div><div className="card"><small className="hint">{t('Outstanding (estimate)')}</small><br /><strong>{w.outstanding === null ? t('Not shared') : `₹${w.outstanding.toLocaleString('en-IN')}`}</strong></div></div>
     <b>{t('Attendance and wages')}</b><Table head={['Date', 'Employer', 'Status', 'Wage', 'Approved']} rows={w.attendance.map((a: any) => [a.date, a.employer, a.status, a.wage, a.approved ? 'yes' : 'not yet'])} />
     <b>{t('Work history')}</b><Table head={['Work', 'Employer', 'Start', 'Days']} rows={w.history.map((h: any) => [h.title, h.employer, h.date, h.days])} /></div>)}
-    <p className="hint">{t('Payments are what the employer recorded by hand. BuildCOSE does not move or confirm money.')}</p></>;
+    <p className="hint">{t('Payments are what the employer recorded by hand. ConCOS does not move or confirm money.')}</p></>;
 }
 
 export function Mastri() {

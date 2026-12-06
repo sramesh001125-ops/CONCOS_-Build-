@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { MODULES, AGENTS, DIVISIONS, ROLES } from '../shared/catalog.ts';
 import { REGISTERS } from '../shared/registers.ts';
 const table = (head: string[], rows: (string | number)[][]) => `| ${head.join(' | ')} |\n|${head.map(() => '---').join('|')}|\n${rows.map((r) => `| ${r.join(' | ')} |`).join('\n')}\n`;
-fs.writeFileSync('docs/registers.md', `# Module and agent registers (version 4.2)
+fs.writeFileSync('docs/registers.md', `# Module and agent registers (version 4.3)
 
 ## Divisions
 ${table(['Division', 'About'], DIVISIONS.map((d) => [d.name, d.about]))}

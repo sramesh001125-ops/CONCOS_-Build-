@@ -10,7 +10,7 @@ export function SupplierDesk() {
   if (p === undefined) return <p data-loading>Loading…</p>;
   const run = (path: string, body: object, done = 'Saved') => act(async () => { await api(path, body); reP(); reI(); }, done);
   return <>
-    <p className="hint">{t('Your business details are as you state them. BuildCOSE does not verify them.')}</p>
+    <p className="hint">{t('Your business details are as you state them. ConCOS does not verify them.')}</p>
     <Add title={p ? 'Change business details' : 'Add your business details'}><Form key={p?.business ?? 'new'} button="Save" fields={[{ k: 'business', label: 'Business name', value: p?.business }, { k: 'categories', label: 'What you supply or hire out', value: p?.categories }, { k: 'area', label: 'Area served', value: p?.area }]} onSubmit={(v) => run('/supplier/profile', v)} /></Add>
     {p && <><h3>{t('My catalogue')}</h3>
       {p.items.map((i: any, k: number) => <div className="pair" key={k}><span>{i.name} · ₹{n(i.rate)} per {i.unit}{i.kind === 'rental' && ' · for hire'}</span><button className="alt small" onClick={() => run('/supplier/item', { remove: k }, 'Removed')}>{t('Remove')}</button></div>)}

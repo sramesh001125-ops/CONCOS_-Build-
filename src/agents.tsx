@@ -136,7 +136,7 @@ export function AgentMap() {
   return <>
     <div className="card flow"><b>How a job flows</b>{['Your words (typed or spoken)', 'Managing agent plans', 'Specialist agents read records', 'Findings with sources and confidence', 'A person approves', 'The normal app does the action', 'Auditor rechecks, everything is logged'].map((x, i) => <div key={x}>{i ? '↓ ' : ''}{x}</div>)}</div>
     {GROUPS.map((g) => <section key={g.id}><h3>{g.name}</h3>{data.agents.filter((a: any) => g.agents.includes(a.id)).map((a: any) => <div className="card" key={a.id}><b>{a.id}. {a.name}</b> <span className={`tag ${a.status}`}>{a.status}</span><div>{a.what}</div></div>)}</section>)}
-    <div className="card"><b>For other software (MCP)</b><p>These agents are also an MCP server at <code>/mcp</code>, using a signed-in person's token. It has no approval tool. Tested with the official MCP SDK client and MCP Inspector; <b>Amber has not been connected.</b></p><p><a href="/mcp/BuildCOSE_MCP_Integration_Guide_v4.2.pdf" download>Download the MCP integration guide (PDF)</a></p></div>
+    <div className="card"><b>For other software (MCP)</b><p>These agents are also an MCP server at <code>/mcp</code>, using a signed-in person's token. It has no approval tool. Tested with the official MCP SDK client and MCP Inspector; <b>Amber has not been connected.</b></p><p><a href="/mcp/ConCOS_MCP_Integration_Guide_v4.3.pdf" download>Download the MCP integration guide (PDF)</a></p></div>
   </>;
 }
 
