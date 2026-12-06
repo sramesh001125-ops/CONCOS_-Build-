@@ -5,6 +5,8 @@ import { createApp } from './app.ts';
 import { mountSample } from './sample.ts';
 import { recover, snapshot } from './backup.ts';
 
+// Hosts that manage GEMINI_API_KEY themselves can be bypassed with your own key under this name.
+if (process.env.BUILDCOSE_GEMINI_KEY) process.env.GEMINI_API_KEY = process.env.BUILDCOSE_GEMINI_KEY;
 const file = process.env.DB_FILE || 'data/buildcose.sqlite';
 const url = process.env.DATABASE_URL || undefined;
 const recovered = url ? null : recover(file);
