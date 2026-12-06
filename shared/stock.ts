@@ -44,7 +44,7 @@ export function oldestStockDate(moves: Move[], itemId: string): string | null {
 export interface Forecast {
   key: string; label: string; unit: string; onHand: number; used: number; totalNeed: number | null; remaining: number | null;
   perDay: number; basis: 'recent use' | 'building size' | 'none'; daysLeft: number | null; runsOut: string | null; order: number;
-  level: 'ok' | 'warn' | 'alert'; notes: string[]; confidence: number;
+  level: 'ok' | 'warn' | 'alert'; notes: string[]; confidence: number; safety: number; itemIds: string[];
 }
 
 export interface ForecastInput {
@@ -99,6 +99,6 @@ export function forecast(f: ForecastInput): Forecast[] {
       raise('warn'); notes.push('Some cement is over 90 days old. Test it and use the oldest first.');
     }
     return { key, label: g.label, unit: g.unit, onHand, used, totalNeed, remaining, perDay, basis, daysLeft,
-      runsOut: daysLeft === null ? null : addDays(f.today, daysLeft), order, level, notes, confidence } satisfies Forecast;
+      runsOut: daysLeft === null ? null : addDays(f.today, daysLeft), order, level, notes, confidence, safety: min, itemIds: g.ids } satisfies Forecast;
   });
 }

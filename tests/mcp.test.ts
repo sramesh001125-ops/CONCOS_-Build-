@@ -96,3 +96,28 @@ test('Changed documents change the answer; material tool states what is missing'
   const plan: any = await client.callTool({ name: 'generate_procurement_plan', arguments: { projectId: p.id } });
   assert.ok(!plan.isError);
 });
+
+test('Results match the published JSON schema; measurement reports blocked without a key; approved indents are shown', async () => {
+  const { default: Ajv } = await import('ajv');
+  const { readFileSync } = await import('node:fs');
+  const validate = new Ajv({ allErrors: true }).compile(JSON.parse(readFileSync('schemas/specialist-result.schema.json', 'utf8')));
+  const owner = (await ok('/auth/register-org', { orgName: 'S', name: 'O', phone: '9600100031', pin: '123456' })).token;
+  const client = await connect(owner);
+  for (const n of ['analyse_bid_package', 'level_bids', 'check_specification_compliance', 'prequalify_vendor', 'assess_delivery_risk', 'verify_procurement_findings']) {
+    const r: any = (await client.callTool({ name: n, arguments: { sample: 'beta-chiller', goal: 'Pick a vendor, order by 2026-12-15' } })).structuredContent;
+    assert.ok(validate(r), `${n}: ${JSON.stringify(validate.errors)}`);
+  }
+  const bad = { ...(((await client.callTool({ name: 'level_bids', arguments: { sample: 'beta-chiller' } })) as any).structuredContent), confidence: 7 };
+  assert.equal(validate(bad), false, 'a confidence above 1 must be rejected');
+  delete process.env.GEMINI_API_KEY;
+  const m: any = await ok('/procure/measure', { runs: 2 }, owner);
+  assert.equal(m.ruleBased.runs, 2);
+  assert.equal(m.modelAssisted.status, 'blocked');
+  const manager = (await ok('/team', { name: 'M', phone: '9600100032', pin: '123456', role: 'manager' }, owner));
+  void manager;
+  await ok('/practice', {}, owner);
+  const [p] = await (await fetch(`${base}/api/projects`, { headers: { Authorization: `Bearer ${owner}` } })).json() as any[];
+  const r: any = (await client.callTool({ name: 'calculate_material_requirements', arguments: { projectId: p.id, horizonDays: 30 } })).structuredContent;
+  assert.ok(validate(r), JSON.stringify(validate.errors));
+  assert.ok(r.calculated.lines.every((l: any) => 'safetyStock' in l && 'recommendedOrderBy' in l && 'approvedIndentNotYetReceived' in l));
+});

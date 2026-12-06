@@ -2,6 +2,9 @@
 // Document tools are stateless: they read only the documents the caller sends (or a built-in sample) and store nothing.
 // There is no ordering or approval tool; a person approves in the web screen.
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import Ajv from 'ajv';
 import { z } from 'zod';
 import type { Ctx } from '../core.ts';
 import { allow, own, bad } from '../core.ts';
@@ -9,10 +12,13 @@ import { checkDocs, loadProject, kindOf, sha, type Doc } from './docs.ts';
 import { gemini, MODEL, newUsage, costUsd } from './llm.ts';
 import { SPECIALISTS, readGoal, type Context, type SpecialistOutput } from './specialists.ts';
 import { verifyAndDecide, citationOk, evidenceIn } from './verify.ts';
-import { storeForecast } from '../stores.ts';
+import { storeForecast, setupOf, todayIST } from '../stores.ts';
+import { byProject } from '../construction.ts';
+import { addDays } from '../../shared/stock.ts';
 import { levelBids } from '../../shared/rules.ts';
 
 export const SCHEMA = 'buildcose.specialist-result/1.0';
+const validate = new Ajv({ allErrors: true }).compile(JSON.parse(readFileSync(fileURLToPath(new URL('../../schemas/specialist-result.schema.json', import.meta.url)), 'utf8')));
 const USERS = ['owner', 'manager', 'engineer'] as const;
 const ids = { vendor_prequalification: 'prequalify_vendor', bid_leveling: 'level_bids', technical_compliance: 'check_specification_compliance', delivery_risk: 'assess_delivery_risk' } as const;
 
@@ -33,27 +39,31 @@ function setup(a: any) {
   const goal = readGoal(a.goal ?? '', docs!);
   if (a.orderBy) { goal.orderBy = a.orderBy; goal.sources.orderBy = 'tool input'; }
   if (a.requiredOnSite) { goal.requiredOnSite = a.requiredOnSite; goal.sources.requiredOnSite = 'tool input'; }
-  const generate = a.useModel ? gemini() : undefined;
-  const ctx: Context = { docs: docs!, goal, generate, usage: newUsage(), notes: [] };
+  const raw = a.useModel ? gemini() : undefined;
+  const timing = { ms: 0 };
+  const generate = raw && (async (p: string) => { const t = Date.now(); try { return await raw(p); } finally { timing.ms += Date.now() - t; } });
+  const ctx: Context & { timing: { ms: number } } = { docs: docs!, goal, generate, usage: newUsage(), notes: [], timing };
   return { ctx, modelNote: a.useModel && !generate ? 'useModel was requested but no GEMINI_API_KEY is set: rule-based reading was used.' : undefined };
 }
 
 /** The common envelope. Confidence is a heuristic (see confidenceMethod), not a calibrated probability. */
 function envelope(agentId: string, tool: string, c: Ctx, a: { packageId?: string; projectId?: string; inputs: { name: string; sha: string }[]; calculated: object; findings: any[]; missing: string[]; warnings: string[];
-  actions: string[]; confidence: number; method: string; ms: number; usage?: ReturnType<typeof newUsage>; modelUsed: boolean; currency?: string; evidence?: { checked: number; failed: number }; extra?: object }) {
+  actions: string[]; confidence: number; method: string; ms: number; modelMs?: number; usage?: ReturnType<typeof newUsage>; modelUsed: boolean; currency?: string; evidence?: { checked: number; failed: number }; extra?: object }) {
   const warnings = [...a.warnings];
   const humanReview = a.confidence < 0.75 || a.missing.length > 0 || (a.evidence?.failed ?? 0) > 0 || a.findings.some((f) => f.severity === 'block');
-  return {
+  const out = {
     schema: SCHEMA, tool, agentId, jobId: `call_${randomBytes(5).toString('hex')}`, projectId: a.projectId ?? null, packageId: a.packageId ?? null,
     inputs: a.inputs, findings: a.findings, calculated: a.calculated, units: { currency: a.currency ?? null, dates: 'ISO 8601', durations: 'weeks unless stated' },
     evidence: { citationsChecked: a.evidence?.checked ?? 0, citationsFailed: a.evidence?.failed ?? 0, note: 'Each citation is re-opened in the source document and the quoted text must appear on that line.' },
     confidence: a.confidence, confidenceMethod: a.method,
     confidenceNote: 'Heuristic score from the factors named in confidenceMethod. It is not a calibrated probability.',
     missingInformation: a.missing, warnings, recommendedActions: a.actions, humanReviewRequired: humanReview,
-    execution: { status: 'completed', serverMs: a.ms, modelResponseMs: null, model: a.modelUsed ? MODEL : 'none (rule-based)', inputTokens: a.usage?.inputTokens ?? 0, outputTokens: a.usage?.outputTokens ?? 0, estimatedCostUsd: a.usage ? costUsd(a.usage) : 0 },
+    execution: { status: 'completed', serverMs: a.ms, modelResponseMs: a.modelUsed ? (a.modelMs ?? 0) : null, model: a.modelUsed ? MODEL : 'none (rule-based)', inputTokens: a.usage?.inputTokens ?? 0, outputTokens: a.usage?.outputTokens ?? 0, estimatedCostUsd: a.usage ? costUsd(a.usage) : 0 },
     approval: 'This result is advice. Orders and awards are approved only by a person in the web screen; no MCP tool does it.',
     ...a.extra,
   };
+  if (!validate(out)) throw new Error(`Internal error: result does not match ${SCHEMA}: ${JSON.stringify(validate.errors?.slice(0, 3))}`);
+  return out;
 }
 
 const method = 'Starts at 0.90 and loses points for each unreadable price, missing date, conflicting source or failed citation; see findings and missingInformation.';
@@ -69,7 +79,7 @@ async function runOne(c: Ctx, tool: string, specId: string, a: any) {
     packageId: ctx.goal.package, inputs: ctx.docs.map((d) => ({ name: d.name, sha: sha(d.text) })), calculated: { vendors: out.vendors, specialistStatus: out.status },
     findings: out.findings, missing: out.handoff, warnings: [...ctx.notes, ...(modelNote ? [modelNote] : [])], currency: ctx.goal.currency,
     actions: out.handoff.map((h) => `Ask: ${h}`), confidence: out.confidence, method: spec.id === 'bid_leveling' ? `${method} Arithmetic is recomputed by verify_procurement_findings.` : method,
-    ms: Date.now() - t, usage: ctx.usage, modelUsed: !!ctx.generate, evidence: { checked: cites.length, failed }, extra: { specialistVersion: spec.version },
+    ms: Date.now() - t, modelMs: (ctx as any).timing.ms, usage: ctx.usage, modelUsed: !!ctx.generate, evidence: { checked: cites.length, failed }, extra: { specialistVersion: spec.version },
   });
 }
 
@@ -87,7 +97,7 @@ export function registerProcurementTools(tool: (name: string, description: strin
       findings: Object.values(outputs).flatMap((o) => o.findings), missing: handoff, warnings: [...ctx.notes, ...decision.why.filter((w) => /No vendor|budget/.test(w)), ...(modelNote ? [modelNote] : [])],
       actions: decision.recommended ? [`Person to review the recommendation of ${decision.recommended}`] : ['No award recommended: resolve the missing points'], confidence: decision.confidence,
       method: 'Starts at 0.95; each open point on the recommended vendor, each unresolved conflict, any failed citation or arithmetic check, and a budget overrun reduce it.',
-      ms: Date.now() - t, usage: ctx.usage, modelUsed: !!ctx.generate, evidence: { checked: verification.citationsChecked, failed: verification.citationsFailed.length },
+      ms: Date.now() - t, modelMs: (ctx as any).timing.ms, usage: ctx.usage, modelUsed: !!ctx.generate, evidence: { checked: verification.citationsChecked, failed: verification.citationsFailed.length },
       extra: { why: decision.why, needsHumanReview: decision.needsHumanReview },
     });
   });
@@ -126,26 +136,36 @@ export function registerProcurementTools(tool: (name: string, description: strin
         missing: [], warnings: [...verification.arithmeticFailed, ...(modelNote ? [modelNote] : [])], actions: verification.conflicts.length || bad_.length ? ['A person resolves the disagreements'] : [],
         confidence: Math.max(0, 0.95 - 0.3 * Math.min(1, bad_.length + verification.citationsFailed.length) - 0.05 * verification.conflicts.length - 0.3 * Math.min(1, verification.arithmeticFailed.length)),
         method: 'Starts at 0.95; failed citations, arithmetic mismatches and unresolved conflicts reduce it. Recomputation is independent of the specialists that produced the figures.',
-        ms: Date.now() - t, usage: ctx.usage, modelUsed: !!ctx.generate, evidence: { checked: verification.citationsChecked + supplied.length, failed: verification.citationsFailed.length + bad_.length },
+        ms: Date.now() - t, modelMs: (ctx as any).timing.ms, usage: ctx.usage, modelUsed: !!ctx.generate, evidence: { checked: verification.citationsChecked + supplied.length, failed: verification.citationsFailed.length + bad_.length },
       });
     });
 
   tool('calculate_material_requirements', 'Material need for one project over a 7, 14 or 30 day horizon, from your stores and planning norms. Building-area norms, not a drawing take-off. Missing inputs are listed, not assumed.',
     { projectId: z.string(), horizonDays: z.union([z.literal(7), z.literal(14), z.literal(30)]).default(14) }, (a) => {
       allow(c.user, ...USERS);
-      const t = Date.now(), p = own(c, 'project', a.projectId), rows = storeForecast(c, a.projectId);
-      const missing = new Set<string>(['Reserved stock and confirmed incoming deliveries are not recorded per material: treated as zero', 'No drawing-based quantity take-off: building-area planning norms only']);
+      const t = Date.now(), p = own(c, 'project', a.projectId), rows = storeForecast(c, a.projectId), setup = setupOf(c.db, a.projectId);
+      const indents = byProject(c, 'indent', a.projectId).filter((i) => i.status === 'approved');
+      const today = todayIST();
+      const missing = new Set<string>(['No drawing-based quantity take-off: building-area planning norms only', 'Confirmed supplier delivery dates for each material are not recorded (purchase orders carry no material or quantity)']);
       const lines = rows.map((m) => {
         const horizon = m.perDay * a.horizonDays;
         const planned = m.remaining === null ? horizon : Math.min(horizon, m.remaining);
-        const safety = 0, net = Math.max(0, Math.round((planned + safety - m.onHand) * 100) / 100);
+        // Approved indents not yet received: supply that is asked for and approved, but no supplier has confirmed a date. Shown, not counted as confirmed incoming.
+        const approvedNotReceived = Math.round(indents.flatMap((i) => i.lines).filter((l: any) => m.itemIds.includes(l.itemId)).reduce((x: number, l: any) => x + Math.max(0, (l.approvedQty ?? 0) - (l.received ?? 0)), 0) * 100) / 100;
+        const reserved = 0; // reservations are not a recorded concept; stock is shared across the project
+        const net = Math.max(0, Math.round((planned + m.safety - Math.max(0, m.onHand - reserved)) * 100) / 100);
+        const orderBy = m.runsOut ? addDays(m.runsOut, -(setup.leadDays ?? 7)) : null;
         if (!m.perDay) missing.add(`${m.label}: no usage rate (no issues recorded and no remaining need)`);
-        return { material: m.label, unit: m.unit, totalEstimatedNeed: m.totalNeed, plannedInHorizon: Math.round(planned * 100) / 100, usableStock: m.onHand, reserved: null, confirmedIncoming: null, safetyStock: safety,
-          netRequired: net, usagePerDay: m.perDay, daysOfStock: m.daysLeft, runsOut: m.runsOut, basis: m.basis, formula: 'net = max(0, planned in horizon + safety stock − usable stock − incoming before need date)', sources: [`storeForecast:${a.projectId}`], notes: m.notes, confidence: m.confidence };
+        if (!m.safety) missing.add(`${m.label}: no minimum (safety) level set in Stores, so safety stock is 0`);
+        return { material: m.label, unit: m.unit, totalEstimatedNeed: m.totalNeed, plannedInHorizon: Math.round(planned * 100) / 100, usableStock: m.onHand, reserved, reservedNote: 'No reservation records exist; 0 means none recorded',
+          confirmedIncoming: 0, approvedIndentNotYetReceived: approvedNotReceived, safetyStock: m.safety, netRequired: net, netRequiredIfApprovedIndentsArrive: Math.max(0, Math.round((net - approvedNotReceived) * 100) / 100),
+          usagePerDay: m.perDay, daysOfStock: m.daysLeft, runsOut: m.runsOut, supplierLeadDays: setup.leadDays ?? 7, recommendedOrderBy: orderBy, orderDateIsPast: !!orderBy && orderBy < today,
+          basis: m.basis, formula: 'net = max(0, planned in horizon + safety stock − (usable stock − reserved) − confirmed incoming before the need date); planned = min(usage per day × horizon, remaining need)',
+          sources: [`storeForecast:${a.projectId}`, ...indents.map((i) => `indent:${i.id}`)], notes: m.notes, confidence: m.confidence };
       });
       return envelope('material_planning', 'calculate_material_requirements', c, { projectId: p.id, inputs: [{ name: `stores:${p.id}`, sha: sha(rows) }], calculated: { horizonDays: a.horizonDays, lines },
         findings: lines.filter((l) => l.netRequired > 0).map((l) => ({ vendor: '-', code: 'shortfall', severity: 'warn', text: `${l.material}: net ${l.netRequired} ${l.unit} needed in ${a.horizonDays} days`, evidence: [] })),
-        missing: [...missing], warnings: ['Safety stock is taken as zero unless a minimum level is set in Stores'], actions: lines.some((l) => l.netRequired > 0) ? ['Person decides what to order'] : [],
+        missing: [...missing], warnings: ['A usage rate from recent issues is observed; one from building size is only a planning norm'], actions: lines.some((l) => l.netRequired > 0) ? ['Person decides what to order'] : [],
         confidence: lines.length ? Math.min(...lines.map((l) => l.confidence)) : 0, method: 'Lowest confidence of the material lines; each is 0.8 from 7+ days of recorded use, 0.6 from 3+, 0.4 from building size only, 0.3 otherwise. Heuristic.',
         ms: Date.now() - t, modelUsed: false });
     });

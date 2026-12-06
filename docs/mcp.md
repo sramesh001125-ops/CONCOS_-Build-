@@ -36,7 +36,11 @@ Options: `goal` (plain words), `orderBy`, `requiredOnSite`, `useModel` (default 
 
 Every result has the same envelope, `schema: "buildcose.specialist-result/1.0"`: agentId, jobId, projectId, packageId, inputs (name and hash), findings, calculated, units, evidence (citations checked and failed), confidence with its method (heuristic, not a calibrated probability), missingInformation, warnings, recommendedActions, humanReviewRequired, execution (status, serverMs, model, tokens, estimated cost).
 
-Known gaps: `calculate_material_requirements` uses building-area norms and recorded issues, treats reserved stock, confirmed incoming deliveries and safety stock as unrecorded (listed in missingInformation), and has no drawing take-off. Output is checked in code for the required fields, not against a published JSON Schema file. Model response time is reported as null for rule-based runs.
+Schema: [schemas/specialist-result.schema.json](../schemas/specialist-result.schema.json) (JSON Schema draft-07). The server validates every result against it before returning; tests/mcp.test.ts validates all tools with an independent validator.
+
+Material requirements: per material it returns total estimated need, planned use in the 7, 14 or 30 day horizon, usable stock, safety stock (the minimum level set in Stores; 0 and flagged if none), approved indents not yet received (shown but NOT counted as confirmed incoming), net required, supplier lead days, recommended order-by date, formula and sources. Known gaps: no reservation records exist (reserved is 0), purchase orders carry no material or quantity so confirmed supplier deliveries cannot be counted, and there is no drawing take-off (building-area norms, flagged in missingInformation).
+
+Model measurement: `POST /api/procure/measure` (owner; button on Bid documents) runs the sample package 3 times rule-based and, if `GEMINI_API_KEY` is set, 3 times model-assisted, reporting end-to-end time, model response time, tokens and estimated cost. Without a key the model part reports `blocked`. The per-million-token prices are configurable defaults (`GEMINI_PRICE_IN`, `GEMINI_PRICE_OUT`), not a verified price list.
 
 Tested with the official client library (tests/mcp.test.ts): discovery of all eight, each call, a fake citation caught, bad inputs and a worker account refused, no token refused, changed documents give a different ranking. **Amber was not connected.**
 

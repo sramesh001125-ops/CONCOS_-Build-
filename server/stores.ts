@@ -11,7 +11,7 @@ import { r2 } from '../shared/rules.ts';
 
 export const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
-const setupOf = (db: Db, pid: string): any => db.get('storeSetup', `st_${pid}`) ?? { areaSqft: 0, leadDays: 7, progress: 0, norms: {}, minLevels: {}, custom: [] };
+export const setupOf = (db: Db, pid: string): any => db.get('storeSetup', `st_${pid}`) ?? { areaSqft: 0, leadDays: 7, progress: 0, norms: {}, minLevels: {}, custom: [] };
 const itemsOf = (setup: any): Material[] => [...MATERIALS, ...(setup.custom ?? [])];
 
 export function storeForecast(c: Ctx, pid: string) {

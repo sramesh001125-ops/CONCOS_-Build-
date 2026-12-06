@@ -32,6 +32,12 @@ export function procureRoutes(db: Db, router: Router) {
     try { return publicJob(await updateDocument(String(req.body.id), { name: String(req.body.name), text: String(req.body.text) })); }
     catch (e: any) { return bad(e.message); }
   }));
+  router.post('/procure/measure', later(db, async (c, req) => {
+    allow(c.user, 'owner');
+    const runs = Math.min(5, Math.max(1, Math.floor(Number(req.body.runs) || 3)));
+    audit(db, c.user, 'procure.measured', 'sample', null, { runs });
+    return measureRuns(runs);
+  }));
   r.post('/procure/decide', (c, req) => {
     allow(c.user, 'owner', 'manager');
     mine(c, String(req.body.id));
@@ -39,4 +45,40 @@ export function procureRoutes(db: Db, router: Router) {
     audit(db, c.user, 'procure.decided', String(req.body.actionId), null, { approve: req.body.approve === true });
     return publicJob(job);
   });
+}
+
+/** Measures the sample package rule-based and, when GEMINI_API_KEY is set, model-assisted. Owner only. Never invents a figure: no key means "blocked". */
+export async function measureRuns(runs: number) {
+  const { SPECIALISTS } = await import('./specialists.ts');
+  const { readGoal } = await import('./specialists.ts');
+  const { verifyAndDecide } = await import('./verify.ts');
+  const { gemini, MODEL, newUsage, costUsd } = await import('./llm.ts');
+  const { loadProject } = await import('./docs.ts');
+  const docs = loadProject('alpha-switchgear');
+  const goal = 'Get the switchgear package, order by 2026-12-20, on site by 2027-03-01';
+  const one = async (useModel: boolean) => {
+    const raw = useModel ? gemini() : undefined;
+    let modelMs = 0;
+    const generate = raw && (async (p: string) => { const t = Date.now(); try { return await raw(p); } finally { modelMs += Date.now() - t; } });
+    const ctx = { docs, goal: readGoal(goal, docs), generate, usage: newUsage(), notes: [] as string[] };
+    const t = Date.now();
+    const outputs: Record<string, any> = {};
+    for (const s of SPECIALISTS) outputs[s.produces] = await s.run(ctx);
+    const { decision } = verifyAndDecide(ctx, outputs);
+    return { endToEndMs: Date.now() - t, modelMs, inputTokens: ctx.usage.inputTokens, outputTokens: ctx.usage.outputTokens, modelCalls: ctx.usage.calls, rejectedModelAnswers: ctx.usage.rejected, costUsd: costUsd(ctx.usage), recommended: decision.recommended, notes: ctx.notes };
+  };
+  const summary = (xs: number[]) => (xs.length ? { min: Math.min(...xs), max: Math.max(...xs), mean: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) } : null);
+  const rule: Awaited<ReturnType<typeof one>>[] = [], model: typeof rule = [];
+  for (let i = 0; i < runs; i++) rule.push(await one(false));
+  const keyed = !!process.env.GEMINI_API_KEY;
+  if (keyed) for (let i = 0; i < runs; i++) model.push(await one(true));
+  return {
+    package: 'alpha-switchgear (fictional)', runs,
+    ruleBased: { model: 'none', runs: rule.length, endToEndMs: summary(rule.map((r) => r.endToEndMs)), costUsd: 0, recommended: [...new Set(rule.map((r) => r.recommended))] },
+    modelAssisted: keyed ? { model: MODEL, runs: model.length, endToEndMs: summary(model.map((r) => r.endToEndMs)), modelResponseMs: summary(model.map((r) => r.modelMs)), inputTokens: summary(model.map((r) => r.inputTokens)), outputTokens: summary(model.map((r) => r.outputTokens)),
+      costUsd: summary(model.map((r) => r.costUsd)), modelCalls: summary(model.map((r) => r.modelCalls)), rejectedModelAnswers: summary(model.map((r) => r.rejectedModelAnswers)), recommended: [...new Set(model.map((r) => r.recommended))], notes: [...new Set(model.flatMap((r) => r.notes))],
+      priceBasis: `Estimated at USD ${process.env.GEMINI_PRICE_IN || 1.5} per million input tokens and ${process.env.GEMINI_PRICE_OUT || 9} per million output tokens. These are configurable defaults, not a verified price list: check the provider's pricing page and set GEMINI_PRICE_IN / GEMINI_PRICE_OUT.` }
+      : { status: 'blocked', reason: 'GEMINI_API_KEY is not set on the server, so no model-assisted run was made.' },
+    measuredAt: new Date().toISOString(),
+  };
 }

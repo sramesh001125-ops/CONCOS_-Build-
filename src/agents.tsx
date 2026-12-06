@@ -161,12 +161,16 @@ const SAMPLE_GOAL = 'Pick a vendor for the switchgear package, order by 2026-12-
 export function ProcureDocs() {
   const { user } = useApp(); const act = useAct();
   const [samples] = useData<any[]>('/procure/samples'); const [jobs, reload] = useData<any[]>('/procure/jobs');
-  const [job, setJob] = useState<any>(null); const [files, setFiles] = useState<{ name: string; text: string }[]>([]); const [busy, setBusy] = useState(false);
+  const [job, setJob] = useState<any>(null); const [files, setFiles] = useState<{ name: string; text: string }[]>([]); const [busy, setBusy] = useState(false); const [meas, setMeas] = useState<any>(null);
+  const measure = async () => { setBusy(true); await act(async () => { setMeas(await api('/procure/measure', { runs: 3 })); }, 'Measured'); setBusy(false); };
   const start = async (body: object) => { setBusy(true); await act(async () => { setJob(await api('/procure/start', body)); reload(); }, 'Specialists finished'); setBusy(false); };
   const read = async (list: FileList | null) => setFiles(await Promise.all(Array.from(list ?? []).map(async (f) => ({ name: f.name.replace(/[^\w.-]/g, '-'), text: await f.text() }))));
   const d = job?.decision;
   return <>
     <div className="card"><b>Try the invented sample packages</b><div className="chips">{(samples ?? []).map((x: any) => { const name = typeof x === 'string' ? x : x.id ?? x.name; return <button key={name} className="alt" disabled={busy} onClick={() => start({ sample: name, goal: name.startsWith('alpha') ? SAMPLE_GOAL : 'Pick a vendor for this package, order by 2026-12-15' })}>{name}</button>; })}</div></div>
+    {user?.role === 'owner' && <div className="card"><b>Measure model cost and time</b><p><small>Runs the invented switchgear package 3 times without a model, and 3 times with the model when a key is set on the server. Nothing is estimated when there is no key.</small></p>
+      <button className="alt" disabled={busy} onClick={measure}>Measure now</button>
+      {meas && <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>{JSON.stringify(meas, null, 2)}</pre>}</div>}
     <details className="add"><summary><Plus size={16} aria-hidden="true" />Use your own documents</summary>
       <p><small>Text files (.md, .txt, .csv), named starting with project, scope, spec, policy, vendors, bid or datasheet.</small></p>
       <input type="file" multiple accept=".md,.txt,.csv" onChange={(e) => read(e.target.files)} />
