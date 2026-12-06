@@ -67,7 +67,7 @@ export async function measureRuns(runs: number) {
     const { decision } = verifyAndDecide(ctx, outputs);
     return { endToEndMs: Date.now() - t, modelMs, inputTokens: ctx.usage.inputTokens, outputTokens: ctx.usage.outputTokens, modelCalls: ctx.usage.calls, rejectedModelAnswers: ctx.usage.rejected, costUsd: costUsd(ctx.usage), recommended: decision.recommended, notes: ctx.notes };
   };
-  const summary = (xs: number[]) => (xs.length ? { min: Math.min(...xs), max: Math.max(...xs), mean: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) } : null);
+  const summary = (xs: number[], dp = 0) => (xs.length ? { min: Math.min(...xs), max: Math.max(...xs), mean: Math.round(10 ** dp * xs.reduce((a, b) => a + b, 0) / xs.length) / 10 ** dp } : null);
   const rule: Awaited<ReturnType<typeof one>>[] = [], model: typeof rule = [];
   for (let i = 0; i < runs; i++) rule.push(await one(false));
   const keyed = !!process.env.GEMINI_API_KEY;
@@ -78,7 +78,7 @@ export async function measureRuns(runs: number) {
     modelAssisted: keyed && model.every((r) => r.modelCalls === 0)
       ? { status: 'failed', model: MODEL, reason: 'A key is set but no model call succeeded, so there is no model time or cost to report. Check the key and the model name.', notes: [...new Set(model.flatMap((r) => r.notes))].map((n) => String(n).slice(0, 200)) }
       : keyed ? { status: 'measured', model: MODEL, runs: model.length, endToEndMs: summary(model.map((r) => r.endToEndMs)), modelResponseMs: summary(model.map((r) => r.modelMs)), inputTokens: summary(model.map((r) => r.inputTokens)), outputTokens: summary(model.map((r) => r.outputTokens)),
-      costUsd: summary(model.map((r) => r.costUsd)), modelCalls: summary(model.map((r) => r.modelCalls)), rejectedModelAnswers: summary(model.map((r) => r.rejectedModelAnswers)), recommended: [...new Set(model.map((r) => r.recommended))], notes: [...new Set(model.flatMap((r) => r.notes))],
+      costUsd: summary(model.map((r) => r.costUsd), 6), modelCalls: summary(model.map((r) => r.modelCalls)), rejectedModelAnswers: summary(model.map((r) => r.rejectedModelAnswers)), recommended: [...new Set(model.map((r) => r.recommended))], notes: [...new Set(model.flatMap((r) => r.notes))],
       priceBasis: `Estimated at USD ${process.env.GEMINI_PRICE_IN || 1.5} per million input tokens and ${process.env.GEMINI_PRICE_OUT || 9} per million output tokens. These are configurable defaults, not a verified price list: check the provider's pricing page and set GEMINI_PRICE_IN / GEMINI_PRICE_OUT.` }
       : { status: 'blocked', reason: 'GEMINI_API_KEY is not set on the server, so no model-assisted run was made.' },
     measuredAt: new Date().toISOString(),
